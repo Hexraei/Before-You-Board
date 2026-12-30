@@ -63,10 +63,13 @@ A name and a licence number can be copied by anyone, so they never count in an o
 | The real number, plus another one | Doesn't match. A real number can be copied to make a false one look right |
 | Money sent to a number that isn't the agency's | Doesn't match |
 | Only the listed number | Nothing changes. Anyone can copy it |
-| Only an email or chat name | We couldn't check it |
+| An email that isn't on the agency's record or at its own domain (Philippines) | Doesn't match |
+| A chat name, or an email where the list has none | We couldn't check it |
 | No number on the government's list, or a stand-in such as 1234567890 | We say so, and point to the office |
 
-The page then shows the agency's official number, what to ask, and a warning that an incoming call from that number proves nothing. For the Philippines it also checks whether the agency has any approved job like the one offered.
+The page then shows the agency's official number, what to ask, and a warning that an incoming call from that number proves nothing. For the Philippines it also checks whether the agency has any approved job like the one offered. For Nepal it shows how many approved jobs the agency has open.
+
+Philippine phone numbers and Nepal's jobs are read live from the government's site, only for a listed agency the offer names, and only by our own code. If the site is slow or down, the rest of the check carries on and the answer says what's missing.
 
 ## When something breaks
 

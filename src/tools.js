@@ -62,7 +62,8 @@ export const TOOLS = {
       const c = String(a.country ?? '').toUpperCase();
       if (!Object.hasOwn(live ?? {}, c)) return { ok: false, why: 'no live record for that country' };
       if (off.has(`list:${c}`) || off.has('live')) return { ok: false, why: 'site is down' };
-      return { ok: true, live: true, country: c, record: await live[c]({ name: a.name, licence: a.licence }), readAt: new Date().toISOString() };
+      const record = await live[c]({ name: a.name, licence: a.licence });
+      return { ok: true, live: true, country: c, record, readAt: record?.readAt ?? new Date().toISOString() };
     },
   },
   find_place: {

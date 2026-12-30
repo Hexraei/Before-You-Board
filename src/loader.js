@@ -2,7 +2,7 @@
 import { LISTS, agencyLinks, agencyRecord, jobAgencies, toRow } from './lists.js';
 import { licenceKey, nameKey } from './text.js';
 
-export const UA = 'BeforeYouBoard/1.0 (reads public recruiter lists once a day)';
+const UA = 'BeforeYouBoard/1.0 (reads public recruiter lists once a day)';
 /** Fewer rows than this means the page changed or was cut short. */
 const LEAST = { BD: 2000, NP: 1200, ID: 350, PH: 3000 };
 
@@ -59,7 +59,7 @@ export async function load(db, country) {
 
 const DMW = LISTS.PH.url;
 /** The Philippine directory has no download, only pages of 25 behind a form. The form's token comes with each page. */
-export async function dmw(fields, jar = {}) {
+async function dmw(fields, jar = {}) {
   const r = await fetch(DMW, fields ? { method: 'POST', headers: { 'user-agent': UA, 'content-type': 'application/x-www-form-urlencoded', referer: DMW, ...(jar.cookie ? { cookie: jar.cookie } : {}) }, body: new URLSearchParams({ context: jar.context, ...fields }), signal: AbortSignal.timeout(40000) } : { signal: AbortSignal.timeout(40000), headers: { 'user-agent': UA } });
   if (r.status !== 200) throw new Error(`the site answered ${r.status}`);
   const set = r.headers.getSetCookie?.().map((c) => c.split(';')[0]) ?? [];
@@ -120,14 +120,15 @@ export async function phJobs(position, country) {
  * Live look-up of one Philippine agency. The saved list has no phone numbers, but each agency's own page does.
  * Returns null when the site has no agency with exactly this name and licence.
  */
-export async function phAgency({ name, licence }) {
+export async function phAgency({ name, licence }, stopped = () => false) {
   const jar = {};
-  await dmw(null, jar);
-  await dmw({ action: 'agencies' }, jar);
-  const hit = agencyLinks(await dmw({ action: 'searchAgencies', agencyQuery: String(licence || name).slice(0, 160) }, jar))
+  const turn = (fields) => { if (stopped()) throw new Error('no longer needed'); return dmw(fields, jar); };
+  await turn(null);
+  await turn({ action: 'agencies' });
+  const hit = agencyLinks(await turn({ action: 'searchAgencies', agencyQuery: String(licence || name).slice(0, 160) }))
     .find((a) => nameKey(a.name) === nameKey(name) && (!licence || licenceKey(a.licence) === licenceKey(licence)));
   if (!hit) return null;
-  const r = agencyRecord(await dmw({ action: 'detail', agencyId: hit.id, row: hit.row }, jar));
+  const r = agencyRecord(await turn({ action: 'detail', agencyId: hit.id, row: hit.row }));
   if (nameKey(r.name) !== nameKey(name)) throw new Error('the page shows another agency');
   return r;
 }
@@ -164,5 +165,33 @@ export async function npJobs({ name }) {
   return { count: lots.length, jobs: lots.slice(0, 50).map((l) => ({ title: String(l.skillName ?? ''), employer: String(l.companyName ?? ''), country: String(l.countryName ?? '') })) };
 }
 
+/** The Philippine site often leaves a visitor hanging. Start again after a pause, twice at most, and take whichever answers first. */
+export const hedge = (fn, pause = 4000) => (a) => {
+  let over = false;
+  const tries = [0, 1, 2].map(async (i) => {
+    await new Promise((ok) => setTimeout(ok, i * pause));
+    if (over) throw new Error('no longer needed');
+    return fn(a, () => over);
+  });
+  return Promise.any(tries).catch((e) => { throw e.errors?.[0] ?? e; }).finally(() => { over = true; });
+};
+
+const KEEP_DAYS = 30;
+/** Keeps the last answer for each agency, with the day we read it, for when the site is down. */
+export const remember = (db, country, fn, ms = 13000) => async (a) => {
+  const key = [country, a.name, a.licence ?? ''];
+  let t;
+  try {
+    const got = await Promise.race([fn(a), new Promise((_, no) => { t = setTimeout(() => no(new Error('timeout')), ms); })]);
+    const readAt = new Date().toISOString();
+    if (got) await db.prepare('INSERT OR REPLACE INTO records(country,name,licence,body,read_at) VALUES(?,?,?,?,?)').bind(...key, JSON.stringify(got), readAt).run();
+    return got && { ...got, readAt };
+  } catch (e) {
+    const old = await db.prepare('SELECT body, read_at FROM records WHERE country = ? AND name = ? AND licence = ?').bind(...key).first();
+    if (!old || Date.now() - Date.parse(old.read_at) > KEEP_DAYS * 86400000) throw e;
+    return { ...JSON.parse(old.body), readAt: old.read_at };
+  } finally { clearTimeout(t); }
+};
+
 /** What we can ask a government site about one agency while the person waits. */
-export const LIVE = { PH: phAgency, NP: npJobs };
+export const liveFor = (db) => ({ PH: remember(db, 'PH', hedge(phAgency)), NP: npJobs });

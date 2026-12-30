@@ -310,7 +310,7 @@ function recruiterFindings({ facts, country, covered, homeName, info, partial, r
   const meet = (listed, r, byLicence) => {
     // Where the government's own page answered just now, its phone, email and status are newer than our copy.
     const now = liveOf(listed);
-    const row = now?.record && !now.record.jobs ? { ...listed, phone: now.record.phone ?? listed.phone, ...(now.record.status ? { status: now.record.status, state: stateOf(country, now.record.status) } : {}) } : listed;
+    const row = now?.record && !now.record.jobs ? { ...listed, phone: now.record.phone ?? listed.phone, ...(now.record.status && now.readAt > r.result.info.readAt ? { status: now.record.status, state: stateOf(country, now.record.status) } : {}) } : listed;
     const s = now?.record ? { ...sourceOf(r), url: now.record.jobs ? 'https://foreignjob.dofe.gov.np/Home/Index' : sourceOf(r).url, readAt: now.readAt } : sourceOf(r);
     const d = { name: row.name, licence: row.licence, status: row.status };
     if (row.state === 'inactive') add('LICENCE_NOT_ACTIVE', d, s);

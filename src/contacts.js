@@ -27,8 +27,16 @@ export function findContacts(text) {
 /** Lists hold stand-ins too: 123 agencies on Bangladesh's list have "1234567890". Those are no number at all. */
 const standIn = (n) => { const d = asciiDigits(n).replace(/\D/g, ''); return /^0*(?:1234567|9876543|7654321)/.test(d) || /^(\d)\1+$/.test(d.slice(-8)); };
 /** The numbers on a list, as the government writes them, ready to be called. */
-export const officialNumbers = (cell) => allNumbers(cell).slice(0, 4);
-const allNumbers = (cell) => [...new Set(String(cell ?? '').split(/[,;/]|\bor\b/).map((s) => s.trim()).filter((s) => phoneKey(s) && !standIn(s)))];
+export const officialNumbers = (cell) => allNumbers(cell, false).slice(0, 4);
+/** "5328 5330 to 40" is a row of lines and "local 21" is an extension. Every line in the row belongs to the agency. */
+function lines(part, spread) {
+  const m = /^(.*?)(\d+)\s*(?:to|-)\s*(\d{1,2})$/i.exec(part);
+  const from = m && Number(m[2].slice(-m[3].length));
+  if (!m || (m[1] + m[2]).replace(/\D/g, '').length < 7 || Number(m[3]) <= from) return [part.replace(/\s*\b(?:local|loc|ext)\b.*$/i, '')];
+  const stem = m[1] + m[2].slice(0, -m[3].length);
+  return Array.from({ length: spread ? Number(m[3]) - from + 1 : 1 }, (_, i) => stem + String(from + i).padStart(m[3].length, '0'));
+}
+const allNumbers = (cell, spread = true) => [...new Set(String(cell ?? '').split(/[,;/]|\bor\b/).flatMap((s) => lines(s.trim(), spread)).filter((s) => phoneKey(s) && !standIn(s)))];
 
 const digits = (v) => asciiDigits(v).replace(/\D/g, '').replace(/^0+/, '');
 /** One wrong digit, or two swapped. The kind of difference nobody notices on a phone screen. */

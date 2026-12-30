@@ -1,7 +1,7 @@
 // Background work: loading the lists and running the test offers. One job at a time, one step per alarm.
 // Jobs are rows in the "queue" table, so there is no admin page on the internet to attack.
 import { DurableObject } from 'cloudflare:workers';
-import { LIVE, UA, dmw, load, phBlock, phJobs, save } from './loader.js';
+import { liveFor, load, phBlock, phJobs, save } from './loader.js';
 import { runCase, VERSION } from './engine.js';
 import { makeAi, GEMMA } from './ai.js';
 import { hostileAsk } from './hostile.js';
@@ -55,19 +55,7 @@ export class Workbench extends DurableObject {
 
   async step(job) {
     const a = JSON.parse(job.args || '{}');
-    if (job.kind === 'peek') {
-      // TEMPORARY, remove before launch. Copies one public page of a government site we already read into our own
-      // database, so its search form can be understood. Two sites only, and only when a job is put in the queue.
-      const url = new URL(a.url);
-      if (url.protocol !== 'https:' || !['foreignjob.dofe.gov.np', 'portal.dmw.gov.ph'].includes(url.host)) return { finished: true, note: 'not one of the two sites' };
-      let body;
-      if (url.host === 'portal.dmw.gov.ph') { const jar = {}; body = await dmw(null, jar); for (const f of a.forms ?? []) body = await dmw(f, jar); } // the site moves between its public views with small forms
-      else body = await (await fetch(url, { headers: { 'user-agent': UA }, redirect: 'manual', signal: AbortSignal.timeout(40000) })).text();
-      await this.env.DB.prepare('CREATE TABLE IF NOT EXISTS peek(id INTEGER PRIMARY KEY, body TEXT)').run();
-      await this.env.DB.prepare('INSERT OR REPLACE INTO peek(id, body) VALUES(?, ?)').bind(job.id, body.slice(0, 900000)).run();
-      return { finished: true, note: `${body.length} characters` };
-    }
-    if (job.kind === 'live') return { finished: true, note: JSON.stringify(await LIVE[a.country](a)).slice(0, 880) };
+    if (job.kind === 'live') return { finished: true, note: `${await (async (t) => { const r = await liveFor(this.env.DB)[a.country](a); return `${Date.now() - t} ms ${JSON.stringify(r)}`; })(Date.now())}`.slice(0, 880) };
     if (job.kind === 'jobs') return { finished: true, note: JSON.stringify({ ...a, ...(await phJobs(a.position, a.destination)) }) };
     if (job.kind === 'load' && LISTS[a.country]?.paged) {
       const st = this.ctx.storage;

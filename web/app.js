@@ -2,7 +2,7 @@
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids.filter((k) => k !== null && k !== undefined)); return n; };
 
-const HOMES = [['BD', 'Bangladesh'], ['ID', 'Indonesia'], ['NP', 'Nepal'], ['--', '────────'], ['ET', 'Ethiopia'], ['GH', 'Ghana'], ['IN', 'India'], ['KE', 'Kenya'], ['MY', 'Malaysia'], ['MM', 'Myanmar'], ['NG', 'Nigeria'], ['PK', 'Pakistan'], ['PH', 'Philippines'], ['LK', 'Sri Lanka'], ['TH', 'Thailand'], ['UG', 'Uganda'], ['VN', 'Vietnam'], ['XX', 'Another country']];
+const HOMES = [['BD', 'Bangladesh'], ['ID', 'Indonesia'], ['NP', 'Nepal'], ['PH', 'Philippines'], ['--', '────────'], ['ET', 'Ethiopia'], ['GH', 'Ghana'], ['IN', 'India'], ['KE', 'Kenya'], ['MY', 'Malaysia'], ['MM', 'Myanmar'], ['NG', 'Nigeria'], ['PK', 'Pakistan'], ['LK', 'Sri Lanka'], ['TH', 'Thailand'], ['UG', 'Uganda'], ['VN', 'Vietnam'], ['XX', 'Another country']];
 const LANGS = [['', 'The language of the offer'], ['English', 'English'], ['Bengali', 'বাংলা'], ['Nepali', 'नेपाली'], ['Hindi', 'हिन्दी'], ['Tamil', 'தமிழ்'], ['Indonesian', 'Bahasa Indonesia'], ['Filipino', 'Filipino'], ['Swahili', 'Kiswahili']];
 const AGENT = { intake: 'Plain code', reader: 'Reader', planner: 'Planner', recruiter: 'Recruiter', route: 'Route', job: 'Job', challenger: 'Challenger', decider: 'Rules', writer: 'Writer' };
 const SWITCH = [

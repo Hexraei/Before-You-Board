@@ -44,7 +44,7 @@ export const agencyLinks = (html) => [...html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr
 export function agencyRecord(html) {
   const f = Object.fromEntries([...html.matchAll(/<dt>([\s\S]*?)<\/dt>\s*<dd>([\s\S]*?)<\/dd>/g)].map((m) => [clean(m[1]).toLowerCase(), clean(m[2])]));
   const get = (k) => (f[k] && !/^not recorded$/i.test(f[k]) ? f[k] : null);
-  return { name: clean(/class="profile"[\s\S]*?<h2[^>]*>([\s\S]*?)<\/h2>/.exec(html)?.[1] ?? ''), licence: get('license number'), status: get('license status'), phone: get('contact number'), email: get('email address'), website: get('website'), validTo: get('license expiration date') };
+  return { name: clean(/class="profile"[\s\S]*?<h2[^>]*>([\s\S]*?)<\/h2>/.exec(html)?.[1] ?? ''), licence: get('license number'), status: get('license status'), phone: get('contact number'), email: get('email address'), website: /<dt>Website<\/dt>\s*<dd>[^<]*<a[^>]*href="([^"]+)"/i.exec(html)?.[1] ?? get('website'), validTo: get('license expiration date') };
 }
 
 export const COVERED = Object.keys(LISTS);

@@ -18,7 +18,7 @@ export function makeDb({ readAt = new Date().toISOString(), rows, siteCount, dat
     for (const a of list) ins.run(...toRow(c, a));
     raw.prepare('INSERT INTO lists VALUES(?,?,?,?,?,?)').run(c, `${c} office`, `https://example.test/${c}`, readAt, rows?.[c] ?? list.length, siteCount?.[c] ?? null);
   }
-  const run = (sql, v) => ({ all: async () => ({ results: raw.prepare(sql).all(...v) }), first: async () => raw.prepare(sql).get(...v) ?? null });
+  const run = (sql, v) => ({ all: async () => ({ results: raw.prepare(sql).all(...v) }), first: async () => raw.prepare(sql).get(...v) ?? null, run: async () => raw.prepare(sql).run(...v) });
   return { raw, prepare: (sql) => ({ ...run(sql, []), bind: (...v) => run(sql, v) }) };
 }
 

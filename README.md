@@ -91,7 +91,9 @@ The lists load within a few minutes and are read again once a day. To open the p
 | Bangladesh | [Overseas Employment Platform](https://www.oep.gov.bd/agencies) | 2,868 |
 | Nepal | [Department of Foreign Employment](https://foreignjob.dofe.gov.np/Home/RecruitmentAgency) | 1,784 |
 | Indonesia | [SISKOP2MI](https://siskop2mi.bp2mi.go.id/profil/lembaga/list_lembaga/p3mi) | 538 |
-| Philippines | [Department of Migrant Workers](https://portal.dmw.gov.ph/Public/RecruitmentDirectory/Directory.aspx) | 3,803 |
+| Philippines | [Department of Migrant Workers](https://portal.dmw.gov.ph/Public/RecruitmentDirectory/Directory.aspx) | 3,802 of 3,803 |
+
+For a listed agency that an offer names, two sites are also asked while the person waits. The Philippine directory gives the agency's phone numbers, email and status today. Nepal's job search gives the approved jobs it has open.
 
 Danger places come from an [Embassy of India, Yangon advisory](https://embassyofindiayangon.gov.in/public_files/assets/pdf/yangon_3july2024_popup.pdf) and a [Global Initiative report](https://globalinitiative.net/wp-content/uploads/2025/05/GI-TOC-Compound-crime-Cyber-scam-operations-in-Southeast-Asia-May-2025.pdf) from May 2025.
 
@@ -100,6 +102,7 @@ Danger places come from an [Embassy of India, Yangon advisory](https://embassyof
 - Passport, ID and card numbers are blanked before any AI sees the offer.
 - Each case has its own storage and is deleted after 24 hours, or at once with one button.
 - Cloudflare's AI models read the offer. Nobody else gets it, and we never contact the recruiter.
+- Government sites are asked about a listed agency's name and licence number, or a job title and destination. Nothing else from the offer is sent to them.
 
 ## Credits
 

@@ -385,6 +385,36 @@ test('real-name: the government site is asked live for a listed agency, and its 
   for (const r of [await at('Call +855 12 345 678', new Error('timeout')), await at('Call +855 12 345 678', null)]) assert.ok(gapCodes(r).includes('NO_OFFICIAL_NUMBER') && r.lookups.length >= 2);
 });
 
+test('real-name: a row of lines, an extension and a company website are read the way the record means them', async () => {
+  const { findContacts, compareContacts, officialNumbers } = await import('../src/contacts.js');
+  const m = (cell, text, rec) => compareContacts(cell, findContacts(text), 'PH', rec)[0].match;
+  const cell = '+63255501230 to 40 /(02) 55509008 local 21';
+  assert.equal(m(cell, 'Call +63 2 5550 1236'), 'listed');
+  assert.equal(m(cell, 'Call +63 2 5550 1249'), 'close');
+  assert.equal(m(cell, 'Call (02) 5550 9008'), 'listed');
+  assert.deepEqual(officialNumbers(cell), ['+63255501230', '(02) 55509008']);
+  assert.equal(m('', 'hr@paperboat.test', { email: 'x@gmail.com', website: 'https://www.paperboat.test/' }), 'listed');
+  assert.equal(m('', 'y@gmail.com', { email: 'x@gmail.com' }), 'other');
+});
+
+test('real-name: a flaky government site is tried again, and the last answer we read is kept for when it’s down', async () => {
+  const { hedge, remember } = await import('../src/loader.js');
+  let n = 0;
+  assert.equal(await hedge(async () => { n++; if (n < 3) throw new Error('522'); return 'ok'; }, 5)({}), 'ok');
+  await assert.rejects(hedge(async () => { throw new Error('522'); }, 5)({}));
+  assert.equal(await hedge(async (a, stopped) => { if (a.first) return new Promise((ok) => { setTimeout(() => ok(stopped() ? 'late' : 'early'), 1); }); return null; }, 5)({}), null);
+  const db = makeDb();
+  db.raw.exec('CREATE TABLE records(country TEXT, name TEXT, licence TEXT, body TEXT, read_at TEXT, PRIMARY KEY(country, name, licence))');
+  let up = true;
+  const ask = remember(db, 'PH', async () => { if (!up) throw new Error('522'); return { name: 'A', phone: '1' }; }, 50);
+  const first = await ask({ name: 'A' });
+  up = false;
+  const again = await ask({ name: 'A' });
+  assert.equal(again.phone, '1');
+  assert.equal(again.readAt, first.readAt);
+  await assert.rejects(ask({ name: 'B' }));
+});
+
 test('real-name: Nepal’s job search adds a note and never lifts an answer', async () => {
   const name = AGENCIES.NP.find((a) => a.status === 'Active').name;
   const at = (record) => runCase({ db: makeDb(), ask: fakeAsk(), live: { NP: async () => record } }, { text: `${name}, cook in Qatar, work visa.`, home: 'NP' });
