@@ -57,8 +57,7 @@ export class CaseRoom extends DurableObject {
           emit({ type: 'step', at: Date.now() - c.startedAt, agent: 'intake', did: got.said });
           text = `${text}\n${got.text}`.trim();
         }
-        const result = await runCase({ db: demo ? testDb(this.env.DB) : this.env.DB, jobs: phJobs, ask, off: flags, emit }, { ...offer, file: undefined, text }, reply ? old.result : undefined);
-        result.demo = demo;
+        const result = await runCase({ db: demo ? testDb(this.env.DB) : this.env.DB, jobs: phJobs, ask, off: flags, emit, demo }, { ...offer, file: undefined, text }, reply ? old.result : undefined);
         c.status = 'done';
         c.result = result;
         c.turns = [...c.turns, { answer: result.answer, at: Date.now() }].slice(-10);

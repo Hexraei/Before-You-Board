@@ -40,7 +40,7 @@ fetch('/samples.json').then((r) => r.json()).then((list) => {
   for (const s of list) $('samples').append(el('button', { type: 'button', className: 'quiet', textContent: s.name, onclick: () => { $('text').value = s.text; $('home').value = s.home; clearFile(); $('text').focus(); } }));
 }).catch(() => {});
 fetch('/api/lists').then((r) => r.json()).then((list) => {
-  if (Array.isArray(list) && list.length) $('lists').textContent = `Lists we hold: ${list.map((l) => `${l.country} (${l.rows.toLocaleString('en')} agencies, read ${day(l.readAt)})`).join(', ')}.`;
+  if (Array.isArray(list) && list.length) $('lists').textContent = `Lists we hold: ${list.map((l) => `${l.country} (${l.rows.toLocaleString('en')}${l.siteCount > l.rows ? ` of ${l.siteCount.toLocaleString('en')}` : ''} agencies, read ${day(l.readAt)})`).join(', ')}.`;
 }).catch(() => {});
 
 let file = null;
@@ -175,10 +175,10 @@ function showCall(r, w) {
   $('call').hidden = !c;
   if (!c) return;
   const where = c.source && /^https:\/\//.test(c.source.url) ? el('p', { className: 'src' }, el('a', { href: c.source.url, target: '_blank', rel: 'noopener noreferrer', textContent: c.source.authority }), `, read ${day(c.source.readAt)}`) : null;
-  const say = [r.facts.job?.value, r.facts.work_place?.value, ...c.checks.map((x) => x.value)].filter(Boolean).slice(0, 5);
+  const say = [r.facts.job?.value, r.facts.work_place?.value, ...c.checks.filter((x) => x.match !== 'listed').map((x) => x.value)].filter(Boolean).slice(0, 5);
   $('call').replaceChildren(
     el('h3', { textContent: w.title }), el('p', { className: 'who', textContent: c.name }),
-    ...(c.numbers.length ? [el('p', { textContent: w.lead }), ...c.numbers.map((n) => el('a', { className: 'dial', href: `tel:${n.replace(/[^\d+]/g, '')}`, textContent: n })), el('blockquote', { textContent: w.ask }), ...(say.length ? [el('p', { className: 'small', textContent: `${w.read}: ${say.join(' · ')}` })] : []), el('p', { textContent: w.fake })] : [el('p', { textContent: w.none }), el('blockquote', { textContent: w.ask })]),
+    ...(c.numbers.length ? [el('p', { textContent: w.lead }), ...c.numbers.map((n) => (r.demo ? el('span', { className: 'dial', textContent: n }) : el('a', { className: 'dial', href: `tel:${n.replace(/[^\d+]/g, '')}`, textContent: n }))), el('blockquote', { textContent: w.ask }), ...(say.length ? [el('p', { className: 'small', textContent: `${w.read}: ${say.join(' · ')}` })] : []), el('p', { textContent: w.fake })] : [el('p', { textContent: w.none }), el('blockquote', { textContent: w.ask })]),
     el('p', { textContent: w.no }), where ?? '');
 }
 $('english').onclick = () => { english = !english; show(); };

@@ -213,16 +213,17 @@ export async function runCase(env, offer, prior) {
     if (unresolved.length) gap('CHECK_SKIPPED');
   }
 
+  if (caller) say('intake', `Compared ${contacts.length ? `${contacts.length} contact${contacts.length > 1 ? 's' : ''} in the offer` : 'the offer'} with the government’s record for ${caller.name}. ${caller.checks.some((c) => c.match === 'other' || c.match === 'close') ? 'Something doesn’t match.' : 'Nothing here shows who really wrote it.'}`);
+
   // 9. Fixed rules choose the answer.
   const verdict = decide(findings, gaps, prior?.answer);
   say('decider', `${HEAD[verdict.answer]}. Fixed rules chose this from the findings. No AI is used in this step.`, { because: verdict.because });
   const out = {
     version: VERSION, answer: verdict.answer, because: verdict.because, held: verdict.held, was: prior?.answer ?? null, trapped: code.trapped || !!prior?.trapped,
-    contacts, caller, facts, licences: licences().filter((l) => sure().has(licenceKey(l))), findings, gaps, home: country, lookups: done(), refusals: box.refusals(), trace, replies: (prior?.replies ?? 0) + (prior ? 1 : 0), ms: now() - start,
-    questions: verdict.answer === 'stop' ? [] : pickQuestions({ licence: facts.licence, employer: facts.employer, visa: facts.visa?.value }, findings, gaps),
+    demo: !!env.demo, contacts, caller, facts, licences: licences().filter((l) => sure().has(licenceKey(l))), findings, gaps, home: country, lookups: done(), refusals: box.refusals(), trace, replies: (prior?.replies ?? 0) + (prior ? 1 : 0), ms: now() - start,
+    questions: verdict.answer === 'stop' ? [] : questionsFor(facts, findings, gaps),
     view: view(verdict, facts, findings, gaps),
   };
-  if (caller) say('intake', `Compared ${contacts.length ? `${contacts.length} contact${contacts.length > 1 ? 's' : ''} in the offer` : 'the offer'} with the government’s record for ${caller.name}. ${caller.checks.some((c) => c.match === 'other' || c.match === 'close') ? 'Something doesn’t match.' : 'Nothing here shows who really wrote it.'}`);
   env.emit?.({ type: 'answer', result: out });
 
   // 10. The Writer translates the finished sentences. Any that fail a check stay in English.
@@ -387,6 +388,8 @@ function routeFindings({ facts, code, results, all, add }) {
 
 const ORDER = ['stop', 'doesnt_match', 'note'];
 
+const questionsFor = (facts, findings, gaps) => pickQuestions({ licence: facts.licence ?? findings.some((f) => f.code === 'LICENCE_ACTIVE'), employer: facts.employer, visa: facts.visa?.value }, findings, gaps);
+
 /** The finished page, in English. Everything the person reads is built here. */
 export function view(verdict, facts, findings, gaps) {
   const lines = findings.map((f) => ({ code: f.code, level: verdict.because.includes(f.code) ? 'main' : LEVEL[f.code], text: FINDING[f.code](f.d), source: f.source ?? null }))
@@ -397,7 +400,7 @@ export function view(verdict, facts, findings, gaps) {
     held: verdict.held ? 'Their new message answers something, but it doesn’t undo what we found before.' : null,
     findings: lines,
     gaps: gaps.map((g) => ({ code: g.code, text: GAP[g.code](g.d) })),
-    questions: verdict.answer === 'stop' ? [] : pickQuestions({ licence: facts.licence, employer: facts.employer, visa: facts.visa?.value }, findings, gaps).map((k) => ({ ask: QUESTION[k][0], good: QUESTION[k][1] })),
+    questions: verdict.answer === 'stop' ? [] : questionsFor(facts, findings, gaps).map((k) => ({ ask: QUESTION[k][0], good: QUESTION[k][1] })),
   };
 }
 
