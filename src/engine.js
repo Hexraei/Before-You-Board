@@ -115,6 +115,8 @@ export async function runCase(env, offer, prior) {
     const put = (c, d, s) => add(c, d, 'rules', s);
     caller = recruiterFindings({ facts, country, covered, homeName, info, partial, results, all, prior, licences: licences(), sure: sure(), seenNames, contacts, add: put, gap: (c, d) => gap(c, d, 'rules') });
     routeFindings({ facts, code, results, all, lure: findLure(all, country), land: findLureLand(all, country), add: put });
+    // Asking for money is ordinary for a licensed agency. Without a name it is the reason for the answer, so the sentence says so.
+    if (gaps.some((g) => g.code === 'NO_AGENCY')) for (const f of findings) if (f.code === 'FEE_ASKED') f.d = { ...f.d, nobody: true };
     if (prior) {
       for (const c of changes(prior.facts, told)) put('STORY_CHANGED', c);
       for (const f of prior.findings) if (LEVEL[f.code] !== 'note' && !['AGENCY_NOT_FOUND', 'LICENCE_NOT_FOUND'].includes(f.code)) put(f.code, f.d, f.source);

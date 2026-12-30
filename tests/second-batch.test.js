@@ -21,7 +21,9 @@ test('second batch: any job in Cambodia is a warning when nobody is named, and o
 });
 
 test('second batch: money asked and no agency named is a warning, and a named agency with a fee is not', async () => {
-  assert.equal((await run('Welder in Poland. Processing fee 300,000 pesos.', 'PH')).answer, 'doesnt_match');
+  const r = await run('Welder in Poland. Processing fee 300,000 pesos.', 'PH');
+  assert.equal(r.answer, 'doesnt_match');
+  assert.match(r.view.findings.find((f) => f.code === 'FEE_ASKED').text, /which agency they are/);
   assert.notEqual((await run('Testwing Overseas Ltd., RL9001, 01700000001. Welder in Oman, work visa. Service charge 90,000 taka.', 'BD')).answer, 'doesnt_match');
   for (const t of ['Deposit 800,000 rupees for paperwork', 'Tk560,000 in total', 'Rs 2.5 lakh to be paid', 'The cost is Tk 400,000', 'It costs Rs800,000']) assert.ok(findFee(t), t);
   for (const t of ['Salary Tk 80,000 a month', 'Medical costs are paid by the company', 'No service charge', 'Free of cost. Salary 90,000 rupees']) assert.ok(!findFee(t), t);
