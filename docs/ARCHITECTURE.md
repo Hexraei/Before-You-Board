@@ -69,7 +69,7 @@ A name and a licence number can be copied by anyone, so they never count in an o
 
 The page then shows the agency's official number, what to ask, and a warning that an incoming call from that number proves nothing. For the Philippines it also checks whether the agency has any approved job like the one offered. For Nepal it shows how many approved jobs the agency has open.
 
-Philippine phone numbers and Nepal's jobs are read live from the government's site, only for a listed agency the offer names, and only by our own code. If the site is slow or down, the rest of the check carries on and the answer says what's missing.
+Philippine phone numbers and emails are read in the background, because that site can take half a minute to answer, and each is shown with the day we read it. Nepal's jobs are asked for live, only for a listed agency the offer names. Only our own code can start these look-ups. If a site is down, the rest of the check carries on.
 
 ## When something breaks
 
