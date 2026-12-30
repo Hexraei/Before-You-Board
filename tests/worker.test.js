@@ -14,10 +14,9 @@ const { default: worker, CaseRoom } = await import('../src/index.js');
 
 function makeEnv(more = {}) {
   const db = makeDb();
-  db.raw.exec('CREATE TABLE meter(k TEXT PRIMARY KEY, n INTEGER)');
   const rooms = new Map();
   const env = { DB: db, PASSCODE: 'test-only', ASSETS: { fetch: async (r) => new Response(new URL(r.url).pathname) }, AI: { run: async () => { env.aiCalls++; throw new Error('down'); } }, aiCalls: 0, ...more };
-  env.CASES = { idFromName: (n) => n, get: (n) => { if (!rooms.has(n)) { const m = new Map(); let alarm = null; rooms.set(n, new CaseRoom({ waitUntil() {}, storage: { get: async (k) => structuredClone(m.get(k)), put: async (k, v) => { m.set(k, structuredClone(v)); }, deleteAll: async () => m.clear(), getAlarm: async () => alarm, setAlarm: async (t) => { alarm = t; }, deleteAlarm: async () => { alarm = null; } } }, env)); } const r = rooms.get(n); return { read: () => r.read(), erase: () => r.erase(), fetch: (u, i) => r.fetch(new Request(u, i)), room: r }; } };
+  env.CASES = { idFromName: (n) => n, get: (n) => { if (!rooms.has(n)) { const m = new Map(); let alarm = null; rooms.set(n, new CaseRoom({ waitUntil() {}, storage: { get: async (k) => structuredClone(m.get(k)), put: async (k, v) => { m.set(k, structuredClone(v)); }, deleteAll: async () => m.clear(), getAlarm: async () => alarm, setAlarm: async (t) => { alarm = t; }, deleteAlarm: async () => { alarm = null; } } }, env)); } const r = rooms.get(n); return { hit: (h) => r.hit(h), read: () => r.read(), erase: () => r.erase(), fetch: (u, i) => r.fetch(new Request(u, i)), room: r }; } };
   return env;
 }
 const call = (env, path, init = {}) => worker.fetch(new Request(`https://byb.test${path}`, init), env);

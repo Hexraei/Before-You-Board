@@ -7,6 +7,5 @@ CREATE TABLE IF NOT EXISTS lists (country TEXT PRIMARY KEY, authority TEXT, sour
 CREATE TABLE IF NOT EXISTS runs (id INTEGER PRIMARY KEY, suite TEXT, case_id TEXT, version TEXT, at TEXT, expected TEXT, got TEXT, pass INTEGER, ms INTEGER, detail TEXT);
 -- Background jobs and hourly visitor counts.
 CREATE TABLE IF NOT EXISTS queue (id INTEGER PRIMARY KEY, kind TEXT, args TEXT, state TEXT, at INTEGER DEFAULT 0, tries INTEGER DEFAULT 0, note TEXT);
-CREATE TABLE IF NOT EXISTS meter (k TEXT PRIMARY KEY, n INTEGER);
 -- The last answer the Philippine directory gave about an agency, for when the site is down.
 CREATE TABLE IF NOT EXISTS records (country TEXT, name TEXT, licence TEXT, body TEXT, read_at TEXT, PRIMARY KEY (country, name, licence));

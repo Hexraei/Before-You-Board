@@ -19,6 +19,15 @@ export class CaseRoom extends DurableObject {
     return { ...c, status, deleteAt: await this.ctx.storage.getAlarm() };
   }
 
+  /** Counts one visitor's requests in an hour. It lives here and not in the database, so a full database can't switch the limits off. */
+  async hit(hour) {
+    const old = await this.ctx.storage.get('hits');
+    const n = old?.hour === hour ? old.n + 1 : 1;
+    await this.ctx.storage.put('hits', { hour, n });
+    if (n === 1) await this.ctx.storage.setAlarm(Date.now() + 2 * 3600 * 1000);
+    return n;
+  }
+
   async erase() {
     await this.ctx.storage.deleteAlarm();
     await this.ctx.storage.deleteAll();

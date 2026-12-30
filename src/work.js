@@ -22,6 +22,8 @@ export class Workbench extends DurableObject {
     const db = this.env.DB;
     const job = await db.prepare("SELECT * FROM queue WHERE state IN ('running','waiting') AND (json_extract(args, '$.after') IS NULL OR json_extract(args, '$.after') <= ?) ORDER BY state, id LIMIT 1").bind(new Date().toISOString()).first(); // "after" holds a job until a set time, so test runs stay off the shared daily allowance
     if (!job) return;
+    // One small write first. If the day's writes are used up it fails here, before any AI or government site is asked.
+    try { await db.prepare("UPDATE queue SET state = 'running' WHERE id = ?").bind(job.id).run(); } catch { return; }
     let next = 500;
     try {
       const done = await this.step(job);
@@ -69,7 +71,7 @@ export class Workbench extends DurableObject {
     if (job.kind !== 'eval') return { finished: true, note: 'unknown job' };
 
     const set = OFFERS.filter((o) => (!a.suite || o.suite === a.suite) && (!a.ids || a.ids.includes(o.id)));
-    const total = set.length * (a.repeat ?? 1);
+    const total = set.length * Math.min(a.repeat ?? 1, 2); // twice is enough to see a different answer
     if (job.at >= total) return { finished: true, note: `${total} runs` };
     const offer = set[job.at % set.length];
     const mode = a.mode ?? 'full';

@@ -30,8 +30,7 @@ async function allowed(request, env) {
 async function count(request, env) {
   const hour = new Date().toISOString().slice(0, 13);
   const who = (await sha(`${hour.slice(0, 10)}:${env.PASSCODE ?? ''}:${request.headers.get('cf-connecting-ip') ?? ''}`)).slice(0, 24);
-  const r = await env.DB.prepare('INSERT INTO meter(k, n) VALUES(?, 1) ON CONFLICT(k) DO UPDATE SET n = n + 1 RETURNING n').bind(`${hour}:${who}`).first();
-  return r?.n ?? 1;
+  return env.CASES.get(env.CASES.idFromName(`meter:${who}`)).hit(hour);
 }
 
 /** A second key for our own checks of the private page. It works only while DEV_KEY is set, and that is removed before launch. */
@@ -74,7 +73,7 @@ async function api(request, env, url) {
   if (request.method !== 'POST' || (id && action !== 'reply')) return json({ error: 'Not found' }, 404);
   if (request.headers.get('origin') && new URL(request.headers.get('origin')).host !== url.host) return json({ error: 'Not allowed' }, 403);
 
-  const n = await count(request, env).catch(() => 1);
+  const n = await count(request, env).catch(() => LIMITS.aiPerHour + 1); // if we can't count, the AI stays off
   if (n > LIMITS.perHour) return json({ error: 'That is a lot of checks. Please wait an hour.' }, 429);
   const { offer, off, error } = await readOffer(request);
   if (error) return json({ error }, 400);
@@ -90,7 +89,7 @@ export default {
     const url = new URL(request.url);
     try {
       if (url.pathname === '/unlock' && request.method === 'POST') {
-        const n = await count(request, env).catch(() => 1);
+        const n = await count(request, env).catch(() => Infinity);
         const code = String((await request.formData()).get('code') ?? '').trim();
         if (n > LIMITS.perHour || !env.PASSCODE || (await sha(code)) !== (await sha(env.PASSCODE))) return secure(new Response(null, { status: 303, headers: { location: '/?wrong=1' } }));
         return secure(new Response(null, { status: 303, headers: { location: '/', 'set-cookie': `byb=${await sha(`byb:${env.PASSCODE}`)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=604800` } }));
@@ -110,11 +109,12 @@ export default {
     }
   },
 
-  /** Every two minutes: start any waiting job. Once a day: queue a fresh read of each list and clear old counters. */
+  /** Every two minutes: start any waiting job. Once a day: queue a fresh read of each list and carry on with anything paused. */
   async scheduled(event, env) {
     if (event.cron === '40 2 * * *') {
-      await env.DB.batch([...Object.keys(LISTS).map((c) => env.DB.prepare("INSERT INTO queue(kind,args,state,at) VALUES('load',?,'waiting',0)").bind(JSON.stringify({ country: c }))), env.DB.prepare('DELETE FROM meter WHERE k < ?').bind(new Date(Date.now() - 86400000).toISOString().slice(0, 13))]);
+      await env.DB.batch([...Object.keys(LISTS).map((c) => env.DB.prepare("INSERT INTO queue(kind,args,state,at) VALUES('load',?,'waiting',0)").bind(JSON.stringify({ country: c })))]);
     }
+    if (event.cron === '40 2 * * *') await env.DB.prepare("UPDATE queue SET state = 'waiting', args = '{}' WHERE state = 'paused'").run();
     if (event.cron === '40 2 * * *' && new Date(event.scheduledTime).getUTCDay() === 0) await env.DB.prepare("INSERT INTO queue(kind,args,state,at) VALUES('records','{}','waiting',0)").run(); // phone numbers change slowly, so once a week
     const waiting = await env.DB.prepare("SELECT 1 FROM queue WHERE state IN ('waiting','running') LIMIT 1").first();
     if (waiting) await env.WORK.get(env.WORK.idFromName('one')).kick();
