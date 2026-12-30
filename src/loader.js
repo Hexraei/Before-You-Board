@@ -60,7 +60,7 @@ async function dmw(fields, jar = {}) {
   return html;
 }
 
-export const PAGES_PER_STEP = 30;
+export const PAGES_PER_STEP = 8;
 /** Reads one block of pages. Slow on purpose, so the site isn't strained. */
 export async function phBlock(from) {
   const jar = {};
@@ -70,7 +70,7 @@ export async function phBlock(from) {
   const last = Math.ceil((siteCount ?? 0) / 25);
   const rows = [];
   for (let p = from; p < Math.min(from + PAGES_PER_STEP, last); p++) {
-    if (p > 0) { html = await dmw({ action: 'page', page: String(p) }, jar); await new Promise((ok) => setTimeout(ok, 250)); }
+    if (p > 0) { html = await dmw({ action: 'page', page: String(p) }, jar); await new Promise((ok) => setTimeout(ok, 800)); }
     const got = LISTS.PH.parse(html);
     if (!got.length) throw new Error(`page ${p + 1} had no rows`);
     rows.push(...got);

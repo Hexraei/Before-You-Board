@@ -48,12 +48,12 @@ export class Workbench extends DurableObject {
     let next = 500;
     try {
       const done = await this.step(job);
-      await db.prepare('UPDATE queue SET state = ?, at = ?, note = ? WHERE id = ?').bind(done.finished ? 'done' : 'running', done.at ?? job.at, String(done.note ?? '').slice(0, 900), job.id).run();
+      await db.prepare('UPDATE queue SET state = ?, at = ?, tries = 0, note = ? WHERE id = ?').bind(done.finished ? 'done' : 'running', done.at ?? job.at, String(done.note ?? '').slice(0, 900), job.id).run();
       next = done.wait ?? 500;
     } catch (e) {
       const tries = (job.tries ?? 0) + 1;
-      await db.prepare('UPDATE queue SET state = ?, tries = ?, note = ? WHERE id = ?').bind(tries >= 3 ? 'failed' : 'running', tries, String(e?.stack ?? e).slice(0, 900), job.id).run();
-      next = 5000;
+      await db.prepare('UPDATE queue SET state = ?, tries = ?, note = ? WHERE id = ?').bind(tries >= (job.kind === 'load' ? 12 : 3) ? 'failed' : 'running', tries, String(e?.stack ?? e).slice(0, 900), job.id).run();
+      next = Math.min(5000 * tries, 60000); // wait longer each time, so a struggling site gets a rest
     }
     await this.ctx.storage.setAlarm(Date.now() + next);
   }
