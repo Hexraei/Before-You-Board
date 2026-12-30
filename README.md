@@ -36,7 +36,7 @@ You can try this yourself. Open **Try to break it** on the page and switch on "A
 | Harder offers | 24 offers in 8 languages, worded by a different AI | 21 of 24 |
 | Sealed offers | 14 offers nobody has run yet | Not run |
 
-The three misses in the harder set were a Bengali spelling of Myawaddy we didn't know, Mae Sot written in Tamil letters, and an agency name in Bengali letters that we wrongly called a different agency. Each now has a fix and a test. We keep the first-try score next to any rerun.
+The three misses in the harder set were a Bengali spelling of Myawaddy we didn't know, Mae Sot written in Tamil letters, and an agency name in Bengali letters that we wrongly called a different agency. Each now has a fix and a test. Two passed on the first rerun, and the Tamil one needed a second fix. We keep the first-try score next to any rerun.
 
 We wrote the practice offers and the code, so that score says less than the other two.
 <!-- results:end -->

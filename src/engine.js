@@ -22,7 +22,7 @@ export const MAX_TEXT = 40000;
 /** Languages in our test set. In any other language the answer says it is untested. */
 export const TESTED = ['English', 'Bengali', 'Nepali', 'Hindi', 'Tamil', 'Indonesian', 'Filipino', 'Tagalog', 'Swahili'];
 
-const brief = (r) => (!r.ok ? r.why : r.count !== undefined ? `${r.count.toLocaleString('en')} approved jobs` : r.places ? (r.places.length ? `named in reports: ${r.places.join(', ')}` : 'not named in the reports we hold') : r.kind === 'one' ? `listed as ${r.rows[0].status}` : r.kind === 'several' ? 'more than one agency has this name' : 'not on the list');
+const brief = (r) => (!r.ok ? r.why : r.count !== undefined ? `${r.count.toLocaleString('en')} approved jobs` : r.places ? (r.places.length ? `named in reports: ${PLACES.filter((p) => r.places.includes(p.id)).map((p) => p.name).join(', ')}` : 'not named in the reports we hold') : r.kind === 'one' ? `listed as ${r.rows[0].status}` : r.kind === 'several' ? 'more than one agency has this name' : 'not on the list');
 
 /**
  * @param {{db:any, ask:Function, off?:Set<string>, emit?:(e:object)=>void, now?:()=>number}} env
