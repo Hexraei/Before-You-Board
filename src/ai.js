@@ -43,8 +43,10 @@ export function makeAi(binding, ctx = {}) {
         if (json) return { json, model };
         last = 'the reply was not usable';
       } catch (e) {
-        last = e?.message ?? String(e);
-        if (/4006|neurons|daily free allocation/i.test(last)) { spent = true; throw new AiDown('the AI allowance is used up'); }
+        const why = e?.message ?? String(e);
+        last = e instanceof AiDown ? why : 'the model gave an error';
+        ctx.log?.(model, why);
+        if (/4006|neurons|daily free allocation/i.test(why)) { spent = true; throw new AiDown('the AI allowance is used up'); }
       }
     }
     throw new AiDown(last);

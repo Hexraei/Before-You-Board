@@ -102,7 +102,7 @@ export async function runCase(env, offer, prior) {
     if (c.repeat) { say(c.agent, `Asked again for something already looked up. Used the first answer.`, { guard: 'repeat' }); return; }
     if (c.refused) { say(c.agent, `Asked for “${c.tool}” and was refused: ${c.refused}.`, { guard: 'refused' }); return; }
     results.push(c);
-    say(c.agent, `Looked up “${c.args.licence || c.args.name}”${c.args.country ? ` in ${LISTS[c.args.country.toUpperCase()]?.country ?? c.args.country}` : ''}: ${brief(c.result)}.`, { tool: c.tool, args: c.args, required: c.required, lookupMs: c.ms, list: c.result.info?.authority, readAt: c.result.info?.readAt });
+    say(c.agent, `Looked up “${c.args.licence || (seenNames.includes(c.args.name) && c.result.rows?.[0]?.name) || c.args.name}”${c.args.country ? ` in ${LISTS[c.args.country.toUpperCase()]?.country ?? c.args.country}` : ''}: ${brief(c.result)}.`, { tool: c.tool, args: c.args, required: c.required, lookupMs: c.ms, list: c.result.info?.authority, readAt: c.result.info?.readAt });
   });
   const done = () => results.map((r) => ({ tool: r.tool, args: r.args, result: brief(r.result) }));
   const licences = () => [...new Map([facts.licence?.value, ...code.licences, ...(prior?.licences ?? [])].filter(Boolean).map((l) => [licenceKey(l), l])).values()].slice(0, 4);
