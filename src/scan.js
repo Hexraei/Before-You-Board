@@ -163,3 +163,16 @@ export const findFee = (text) => FEE.test(text) && !NOFEE.test(text) && !DENIED.
 export function scan(text, marks) {
   return { places: findPlaces(text), tricks: findTricks(text, marks), visa: findVisa(text), licences: findLicences(text), maybe: maybeLicences(text), phones: findPhones(text), fee: findFee(text), job: jobKind(text), trapped: soundsTrapped(text) };
 }
+
+/** The exact words behind a finding, so the page can underline them in the offer. It never changes an answer. */
+export function markWords(text) {
+  const out = [];
+  const all = (re) => { for (const m of text.matchAll(new RegExp(re.source, [...new Set(`${re.flags}g`)].join('')))) out.push(m[0].trim()); };
+  for (const [re] of TRICKS) all(re);
+  const visa = findVisa(text);
+  if (visa) all(VISA.find((v) => v[0] === visa)[1]);
+  if (findFee(text)) all(FEE);
+  const t = text.toLowerCase();
+  for (const p of findPlaces(text)) for (const w of p.words) { const i = t.indexOf(w); if (i >= 0) out.push(text.slice(i, i + w.length)); }
+  return [...new Set(out)].filter((w) => w.length > 1 && w.length < 160).slice(0, 14);
+}

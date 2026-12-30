@@ -9,7 +9,7 @@ import { FAILURES, PUBLISHED, STUDIES } from './failures.js';
 
 export { CaseRoom, Workbench };
 
-const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
+const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
 const LIMITS = { aiPerHour: 15, perHour: 60 };
 const SWITCHES = new Set(['ai', 'ai:reader', 'ai:planner', 'ai:challenger', 'ai:writer', 'hostile', ...Object.keys(LISTS).flatMap((c) => [`list:${c}`, `partial:${c}`, `old:${c}`])]);
 
@@ -97,7 +97,7 @@ export default {
       const dev = await devDoor(env, url);
       if (dev) return secure(dev);
       if (!(await allowed(request, env))) {
-        if (['/style.css', '/icon.svg'].includes(url.pathname)) return secure(await env.ASSETS.fetch(request));
+        if ((['/style.css', '/icon.svg'].includes(url.pathname) || url.pathname.startsWith('/fonts/'))) return secure(await env.ASSETS.fetch(request));
         if (url.pathname.startsWith('/api/')) return secure(json({ error: 'This page is locked.' }, 401));
         return secure(await env.ASSETS.fetch(new Request(new URL('/locked', url))));
       }

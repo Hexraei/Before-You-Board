@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffb3c4">
+<title>How we tested Before You Board</title><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="./style.css">
+</head>
+<body class="proof">
+<header class="top"><a class="brand" href="./">Before<br>You Board</a><a class="toplink" href="./">Check an offer</a></header>
+<main>
+  <div class="head"><h1>We tried to break it</h1><p>AI agents make mistakes, and scammers write to fool them. We forced every failure we could find and kept the score, misses included.</p></div>
+  <section class="band sun"><div id="counts"></div></section>
+  <section class="band white" id="runs"><h2>Test offers</h2><p id="runs-empty">The full test run starts on December 31. Its results will show here, including the ones we got wrong.</p><div id="runs-body"></div></section>
+  <section class="band dark"><h2>Every failure we know about</h2><p class="wall-note">Tap one. Pink means fixed code stops it whatever the AI says. Yellow means it’s less likely but can still happen. Red means we can’t fix it.</p><div id="wall"></div></section>
+  <section class="band white" id="published"><h2>Checked against published lists</h2></section>
+  <section class="band white" id="studies"><h2>Research we built on</h2></section>
+</main>
+<footer><p>Before You Board can’t tell you an offer is safe. It isn’t a government service.</p></footer>
+<script src="./proof.js" type="module"></script>
+</body>
+</html>

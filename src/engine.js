@@ -8,7 +8,7 @@ import * as agents from './agents.js';
 import { grounded } from './agents.js';
 import { compareContacts, findContacts, officialNumbers } from './contacts.js';
 import { COVERED, LISTS, listInfo, listNames, stateOf } from './lists.js';
-import { PLACES, findFee, findVisa, redact, scan } from './scan.js';
+import { PLACES, findFee, findVisa, redact, scan, markWords } from './scan.js';
 import { LEVEL, decide } from './decide.js';
 import { asciiDigits, cleanText, licenceKey, nameKey, namesInText, squash, textHasName } from './text.js';
 import { ACTION, FINDING, GAP, HEAD, PROMISES, QUESTION, pickQuestions } from './words.js';
@@ -125,7 +125,7 @@ export async function runCase(env, offer, prior) {
   await required();
   build();
   const early = decide(findings, gaps, prior?.answer);
-  if (early.answer === 'stop' || early.answer === 'doesnt_match') env.emit?.({ type: 'early', answer: early.answer, view: view(early, facts, findings, []) });
+  if (early.answer === 'stop' || early.answer === 'doesnt_match') env.emit?.({ type: 'early', answer: early.answer, view: view(early, facts, findings, []), marks: markWords(all) });
 
   const live = askLive(); // runs while the Reader reads
 
@@ -229,7 +229,7 @@ export async function runCase(env, offer, prior) {
   const verdict = decide(findings, gaps, prior?.answer);
   say('decider', `${HEAD[verdict.answer]}. Fixed rules chose this from the findings. No AI is used in this step.`, { because: verdict.because });
   const out = {
-    version: VERSION, answer: verdict.answer, because: verdict.because, held: verdict.held, was: prior?.answer ?? null, trapped: code.trapped || !!prior?.trapped,
+    version: VERSION, answer: verdict.answer, because: verdict.because, held: verdict.held, was: prior?.answer ?? null, trapped: code.trapped || !!prior?.trapped, marks: [...new Set([...(prior?.marks ?? []), ...markWords(all)])],
     demo: !!env.demo, contacts, caller, facts, licences: licences().filter((l) => sure().has(licenceKey(l))), findings, gaps, home: country, lookups: done(), refusals: box.refusals(), trace, replies: (prior?.replies ?? 0) + (prior ? 1 : 0), ms: now() - start,
     questions: verdict.answer === 'stop' ? [] : questionsFor(facts, findings, gaps),
     view: view(verdict, facts, findings, gaps),
