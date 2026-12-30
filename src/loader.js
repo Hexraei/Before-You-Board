@@ -1,7 +1,7 @@
 // Reads the government lists and saves a clean copy. A load that looks wrong is refused and the old copy stays.
 import { LISTS, toRow, jobAgencies } from './lists.js';
 
-const UA = 'BeforeYouBoard/1.0 (reads public recruiter lists once a day)';
+export const UA = 'BeforeYouBoard/1.0 (reads public recruiter lists once a day)';
 /** Fewer rows than this means the page changed or was cut short. */
 const LEAST = { BD: 2000, NP: 1200, ID: 350, PH: 3000 };
 
