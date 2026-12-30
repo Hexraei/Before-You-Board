@@ -170,6 +170,7 @@ function openCase() {
   $('ask').hidden = true; $('case').hidden = false; $('bribe').hidden = true; $('held').hidden = true;
   $('form').classList.remove('torn');
   for (const id of ['help', 'ask-them', 'reply', 'english', 'broken', 'call', 'made-up', 'stamp']) $(id).hidden = true;
+  document.querySelector('.ticket.done .body').style.paddingBottom = '';
   $('trace').replaceChildren(); $('found').replaceChildren(); $('office').replaceChildren();
   document.querySelector('.paper').hidden = true;
   document.body.dataset.kind = 'ask';
@@ -245,8 +246,10 @@ let stamped = '';
 function fit() {
   const h = $('head'); if ($('stamp').hidden) return;
   h.style.fontSize = '100px';
-  const room = document.querySelector('.scene').clientWidth * (innerWidth >= 900 ? 0.56 : 0.9);
-  h.style.fontSize = `${Math.min(innerWidth >= 900 ? 150 : 120, (100 * room) / h.offsetWidth)}px`;
+  const room = document.querySelector('.scene').clientWidth * (innerWidth >= 900 ? 0.56 : 0.8);
+  h.style.fontSize = `${Math.min(innerWidth >= 900 ? 150 : 104, (100 * room) / h.offsetWidth)}px`;
+  // On a phone the stamp lands under the words, so the marked ones stay readable.
+  document.querySelector('.ticket.done .body').style.paddingBottom = innerWidth >= 900 ? '' : `${h.offsetHeight + 6}px`;
 }
 addEventListener('resize', fit);
 document.fonts?.ready.then(fit);

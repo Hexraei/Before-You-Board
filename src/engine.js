@@ -15,7 +15,7 @@ import { ACTION, FINDING, GAP, HEAD, PROMISES, QUESTION, pickQuestions } from '.
 import { makeToolbox } from './tools.js';
 import { bookFor } from './phrasebook.js';
 
-export const VERSION = '5';
+export const VERSION = '6';
 const LIMIT_MS = 45000;
 /** How much text the agents read. The code checks read all of it, up to MAX_TEXT. */
 export const AGENT_TEXT = 8000;
@@ -134,7 +134,7 @@ export async function runCase(env, offer, prior) {
   try {
     const r = await agents.reader(env.ask, text);
     facts = r.facts;
-    say('reader', `Facts found: ${FACT_KEYS.filter((k) => facts[k]).length}.${r.dropped.length ? ` Dropped ${r.dropped.join(', ').replaceAll('_', ' ')} because those words aren’t in the offer.` : ''}`, { facts: plain(facts), guard: r.dropped.length ? 'grounding' : undefined });
+    say('reader', `Facts found: ${FACT_KEYS.filter((k) => facts[k]).length}.${r.dropped.length ? ` Dropped ${r.dropped.join(', ').replaceAll('_', ' ')} because those words aren’t in the offer.` : ''}${r.retried ? ' Asked twice, because the first reply didn’t show the exact words.' : ''}`, { facts: plain(facts), guard: r.dropped.length ? 'grounding' : undefined });
   } catch (e) {
     readerUp = false;
     gap('READER_DOWN');

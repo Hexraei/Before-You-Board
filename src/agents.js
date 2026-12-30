@@ -121,7 +121,18 @@ const short = (f) => JSON.stringify(Object.fromEntries(Object.entries(f).filter(
 
 export async function reader(ask, text) {
   const { json, model } = await ask('reader', READER, wrap(text), { max: 1000 });
-  return { ...checkFacts(text, json), model };
+  const first = checkFacts(text, json);
+  if (first.dropped.length < 2) return { ...first, model };
+  // Now and then the model gives the facts without the words they came from. It gets one more try, and the same check.
+  try {
+    const again = await ask('reader', READER, `${wrap(text)}\nYour last reply: ${JSON.stringify(json).slice(0, 2500)}\nSome quotes in it are missing or are not in the offer. Send the whole JSON again. Give every fact as {"value","quote"}, and copy each quote letter for letter from the offer, in the script the offer is written in.`, { max: 1000, ms: 8000 });
+    const second = checkFacts(text, again.json);
+    const facts = { ...second.facts };
+    for (const f of FACTS) facts[f] = first.facts[f] ?? second.facts[f];
+    facts.language ??= first.facts.language;
+    for (const k of ['places', 'noticed']) if (!facts[k].length) facts[k] = first.facts[k];
+    return { facts, dropped: first.dropped.filter((f) => !facts[f]), retried: true, model };
+  } catch { return { ...first, model }; }
 }
 
 export async function planner(ask, facts, home) {
