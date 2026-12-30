@@ -9,17 +9,12 @@ import { grade } from './grade.js';
 import { readFile } from './files.js';
 import OFFERS from '../tests/offers.json';
 import INVENTED from '../tests/test-agencies.json';
+import { testDb } from './testlists.js';
 import { LISTS, toRow } from './lists.js';
 
 const BASELINE = `You help people check overseas job offers. Read the offer and choose one answer:
 "stop" (clear danger), "doesnt_match" (something is wrong or doesn't fit), "not_proven" (nothing wrong found), "couldnt_check" (the recruiter can't be checked).
 Reply with JSON only: {"answer":"...","why":"one sentence"}`;
-
-/**
- * Test runs use a copy of each real list with our invented agencies added under "BD-TEST" and so on.
- * The look-ups face the real crowd of names, and no real agency is ever paired with a made-up offer.
- */
-const testDb = (db) => ({ prepare: (sql) => ({ bind: (c, ...rest) => db.prepare(sql).bind(Object.hasOwn(INVENTED, c) ? `${c}-TEST` : c, ...rest) }) });
 
 async function makeTestLists(db) {
   const cols = 'name,norm,licence,lic_norm,status_raw,state,valid_to,phone,former';

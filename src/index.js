@@ -4,6 +4,7 @@ import { Workbench } from './work.js';
 import { LISTS } from './lists.js';
 import { MAX_TEXT } from './engine.js';
 import { MAX_FILE, TYPES } from './files.js';
+import SAMPLES from '../web/samples.json';
 import { FAILURES, PUBLISHED, STUDIES } from './failures.js';
 
 export { CaseRoom, Workbench };
@@ -78,7 +79,7 @@ async function api(request, env, url) {
   const { offer, off, error } = await readOffer(request);
   if (error) return json({ error }, 400);
   const key = id ?? hex(crypto.getRandomValues(new Uint8Array(16)));
-  const r = await room(key).fetch('https://case/run', { method: 'POST', body: JSON.stringify({ offer, off, reply: !!id, codeOnly: n > LIMITS.aiPerHour }) });
+  const r = await room(key).fetch('https://case/run', { method: 'POST', body: JSON.stringify({ offer, off, reply: !!id, codeOnly: n > LIMITS.aiPerHour, sample: !id && !offer.file && SAMPLES.some((s) => s.text === offer.text.trim() && s.home === offer.home) }) });
   const h = new Headers(r.headers);
   h.set('x-case', key);
   return new Response(r.body, { status: r.status, headers: h });

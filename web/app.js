@@ -79,7 +79,7 @@ async function run(path, text, f) {
   $('go').disabled = true;
   $('ask').hidden = true;
   $('case').hidden = false;
-  for (const id of ['help', 'ask-them', 'reply', 'english', 'broken']) $(id).hidden = true;
+  for (const id of ['help', 'ask-them', 'reply', 'english', 'broken', 'call', 'made-up']) $(id).hidden = true;
   $('trace').replaceChildren(); $('found').replaceChildren(); $('office').replaceChildren();
   $('steps').open = true;
   setVerdict('wait', isReply ? 'Checking their reply' : 'Checking', isReply ? 'Checking their reply' : 'Checking this offer', 'You can watch each step below.');
@@ -112,7 +112,7 @@ async function run(path, text, f) {
 function onEvent(ev) {
   if (ev.type === 'step') addStep(ev);
   if (ev.type === 'early') { setVerdict(ev.answer, 'Still checking, and this can only get stricter', ev.view.head, ev.view.action); }
-  if (ev.type === 'answer') { current.result = ev.result; english = false; show(); }
+  if (ev.type === 'answer') { current.result = ev.result; current.sample = samples.some((s) => s.text === $('text').value.trim()); english = false; show(); }
   if (ev.type === 'translated' && ev.translated) { current.translated = ev.translated; show(); }
   if (ev.type === 'failed') setVerdict('couldnt_check', 'Not finished', 'This check didn’t finish', ev.error);
 }
@@ -164,7 +164,9 @@ function show() {
   $('questions').replaceChildren(...v.questions.map((q) => el('li', {}, q.ask, el('span', { textContent: q.good }))));
   $('copy').onclick = async () => { await navigator.clipboard?.writeText(v.questions.map((q, i) => `${i + 1}. ${q.ask}`).join('\n')).catch(() => {}); $('copy').textContent = 'Copied'; setTimeout(() => { $('copy').textContent = 'Copy the questions'; }, 1500); };
   $('reply').hidden = false;
-  $('answer').value = '';
+  const s = samples.find((x) => x.reply && x.text === $('text').value.trim());
+  $('answer').value = s && !r.replies ? s.reply : '';
+  $('made-up').hidden = !current.sample && !r.demo;
 }
 const CALL = { title: 'Is it really them?', lead: 'Anyone can copy an agency’s name and licence. Call the agency yourself, on this number from the government’s list.', ask: 'Did your office make this offer, and does the person who wrote to me work for you?', read: 'Read them this from the offer', fake: 'A call that comes to you from this number proves nothing, because caller numbers can be faked. Hang up and dial it yourself.', none: 'We have no government phone number for this agency. Get it from the office below, and don’t use the one in the offer.', no: 'If they say no, tell the government office that someone is using the agency’s name.' };
 /** The main next step when an offer names a real agency: ring the agency on the government's number, never the offer's. */

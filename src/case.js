@@ -5,6 +5,7 @@ import { makeAi } from './ai.js';
 import { hostileAsk } from './hostile.js';
 import { readFile } from './files.js';
 import { phJobs } from './loader.js';
+import { testDb } from './testlists.js';
 
 export const KEEP_MS = 24 * 3600 * 1000;
 const STALE_MS = 90 * 1000;
@@ -27,13 +28,14 @@ export class CaseRoom extends DurableObject {
 
   /** Streams each step as one line of JSON while the case runs. */
   async fetch(request) {
-    const { offer, off, reply, codeOnly } = await request.json();
+    const { offer, off, reply, codeOnly, sample } = await request.json();
     const old = await this.ctx.storage.get('case');
     if (reply && !old?.result) return Response.json({ error: 'This case is gone or didn’t finish. Start a new check.' }, { status: 404 });
     if (old?.status === 'running' && Date.now() - old.startedAt < STALE_MS) return Response.json({ error: 'This case is still running.' }, { status: 409 });
 
+    const demo = reply ? !!old?.demo : !!sample;
     // Saved before the first step, so a crash leaves a case that says it didn't finish.
-    const c = { status: 'running', startedAt: Date.now(), offer: { home: offer.home, homeName: offer.homeName, language: offer.language }, off, result: old?.result ?? null, turns: old?.turns ?? [] };
+    const c = { status: 'running', demo, startedAt: Date.now(), offer: { home: offer.home, homeName: offer.homeName, language: offer.language }, off, result: old?.result ?? null, turns: old?.turns ?? [] };
     await this.ctx.storage.put('case', c);
     if (!old) await this.ctx.storage.setAlarm(Date.now() + KEEP_MS);
 
@@ -55,7 +57,8 @@ export class CaseRoom extends DurableObject {
           emit({ type: 'step', at: Date.now() - c.startedAt, agent: 'intake', did: got.said });
           text = `${text}\n${got.text}`.trim();
         }
-        const result = await runCase({ db: this.env.DB, jobs: phJobs, ask, off: flags, emit }, { ...offer, file: undefined, text }, reply ? old.result : undefined);
+        const result = await runCase({ db: demo ? testDb(this.env.DB) : this.env.DB, jobs: phJobs, ask, off: flags, emit }, { ...offer, file: undefined, text }, reply ? old.result : undefined);
+        result.demo = demo;
         c.status = 'done';
         c.result = result;
         c.turns = [...c.turns, { answer: result.answer, at: Date.now() }].slice(-10);
