@@ -54,7 +54,7 @@ There is no answer that says an offer is safe. The rules are in `src/decide.js`,
 
 ## When the agency's name is real
 
-A name and a licence number can be copied by anyone, so they never count in an offer's favour. `src/contacts.js` finds every phone, WhatsApp link, payment number, email and chat name in the offer. No AI is involved.
+A name and a licence number can be copied by anyone, so they never count in an offer's favour. `src/contacts.js` finds every phone, WhatsApp link, payment number, email and chat name in the offer. No AI is involved. It also reads numbers written to slip past a filter, such as "eight five five one…", 8️⃣5️⃣5️⃣ or 855\*12\*345\*678, and leaves out pay ranges, working hours and dates.
 
 | In the offer | What the person is told |
 |---|---|

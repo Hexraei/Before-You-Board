@@ -85,10 +85,15 @@ function isCard(m) {
 export function redact(text) {
   let hits = 0;
   const hide = (label) => () => { hits++; return `[${label} hidden]`; };
-  const out = String(text)
-    .replace(/(?<![+\d])\d(?:[ -]?\d){12,18}(?!\d)/g, (m) => (isCard(m) ? hide('card number')() : m))
-    .replace(/((?:passport|पासपोर्ट|পাসপোর্ট|राहदानी|paspor|pasaporte|கடவுச்சீட்டு)[^\n\d]{0,24}?)\b([A-Z]{0,2}\d{6,9})\b/giu, (_, lead) => { hits++; return `${lead}[passport number hidden]`; })
-    .replace(/((?:aadhaar|aadhar|nid|national id|nik|ssn|social security)[^\n\d]{0,16}?)(\d[\d -]{7,20}\d)/gi, (_, lead) => { hits++; return `${lead}[ID number hidden]`; });
+  // Look for the numbers in a copy with plain digits, then cut the same places out of the original. ৮৭৬৫ has to be hidden like 8765.
+  let out = String(text);
+  const cut = (re, find) => {
+    const spots = [...asciiDigits(out).matchAll(re)].map(find).filter(Boolean).reverse();
+    for (const [at, length, label] of spots) out = `${out.slice(0, at)}${hide(label)()}${out.slice(at + length)}`;
+  };
+  cut(/(?<![+\d])\d(?:[ -]?\d){12,18}(?!\d)/g, (m) => isCard(m[0]) && [m.index, m[0].length, 'card number']);
+  cut(/((?:passport|पासपोर्ट|পাসপোর্ট|राहदानी|paspor|pasaporte|கடவுச்சீட்டு)[^\n\d]{0,24}?)(?<![A-Za-z\d])([A-Z]{0,2}\d{6,9})\b/giu, (m) => [m.index + m[1].length, m[2].length, 'passport number']);
+  cut(/((?:aadhaar|aadhar|nid|national id|nik|ssn|social security)[^\n\d]{0,16}?)(\d[\d -]{7,20}\d)/gi, (m) => [m.index + m[1].length, m[2].length, 'ID number']);
   return { text: out, hidden: hits };
 }
 
@@ -121,13 +126,31 @@ export const findLicences = (text) => [...new Set([...asciiDigits(text).matchAll
 const MAYBE = /(?<![\d/])\d{1,4}\/\d{2}\/\d{2}(?![\d/])/g;
 export const maybeLicences = (text) => [...new Set([...asciiDigits(text).matchAll(MAYBE)].map((m) => m[0]))].slice(0, 2);
 
+const CUE = /(?:call|phone|tel|mobile|cell|whats\s?app|viber|imo|contact|hotline|dial|sms|text|হোয়াটসঅ্যাপ|ফোন|মোবাইল|कॉल|फोन|फ़ोन|मोबाइल|व्हाट्सएप|அழை|போன்|hubungi|telepon|tawag|simu|piga)[^\d+;.\n]{0,20}$/iu;
+/** Pay ranges, working hours, years and dates have the shape of a phone number. A person reading them would never dial them. */
+function notPhone(p, before) {
+  if (/^(?:\d{4}[-.]\d{1,2}[-.]\d{1,2}|\d{1,2}[-.]\d{1,2}[-.](?:19|20)\d\d)(?!\d)/.test(p)) return true; // a date
+  if (/^\d{1,3}(?:[.,]\d{3})+(?!\d)/.test(p) || /^\d{1,2}[.]\d{2}\s*-\s*\d{1,2}[.]\d{2}$/.test(p)) return true; // 1.500.000 and 9.00 - 18.00
+  if (/^[+0]/.test(p) || CUE.test(before)) return false;
+  const m = /^(\d{2,6})\s*(?:[-\s]|\s-\s)\s*(\d{2,6})$/.exec(p);
+  if (!m || Number(m[2]) <= Number(m[1])) return false;
+  const round = Number(m[1]) % 50 === 0 && Number(m[2]) % 50 === 0;
+  return round || [m[1], m[2]].every((y) => /^(?:19|20)\d\d$/.test(y)) || /(?:[$€£₹৳]|\b(?:usd|rm|sgd|thb|sar|qar|aed|kwd|omr|bdt|npr|inr|rs|php|idr|rp|eur|salary|pay|wage|gaji|sahod)\b)[^\d\n]{0,6}$/iu.test(before);
+}
 /** Phone-shaped numbers. Licence numbers, prices and dates are filtered out by length and shape. */
 export function findPhones(text) {
-  const t = asciiDigits(text).replace(LIC, ' ');
-  return [...new Set([...t.matchAll(/(?:\+|\b)\d[\d\s().-]{6,18}\d\b/g)].map((m) => m[0].trim()).filter((p) => {
+  const out = new Set();
+  // A number written in one go stands alone, whatever comes after it: "01700000007 9 am - 6 pm", "01911111111 20000 taka".
+  const t = asciiDigits(text).replace(LIC, ' ').replace(/(?<![\d+(])(?:(?:\+|00)\s?\d{1,3}[\s-]?|\(\+?\d{1,4}\)\s?)?\d{10,13}(?!\d)/g, (m) => { out.add(m.trim()); return ' ; '; });
+  for (const m of t.matchAll(/(?:\+|\b)\d[\d\s().-]{6,18}\d\b/g)) {
+    // "1200 (1500 with overtime" isn't one number. A bracket belongs only around an area code.
+    let p = m[0].replace(/\((?![^()]*\))[\s\S]*$/, '').trim();
+    if (/^\s*(?::\d|[ap]\.?m\b|to\b|[-–]\s*\d|hours?\b|days?\b)/i.test(t.slice(m.index + m[0].length))) p = p.replace(/\s\d{1,2}$/, ''); // the 9 of "9 am"
     const d = p.replace(/\D/g, '');
-    return d.length >= 7 && d.length <= 15 && !/^\d{1,3}([.,]\d{3})+$/.test(p) && !/^\d{4}[-.]\d{1,2}[-.]\d{1,2}$/.test(p);
-  }))];
+    if (d.length >= 7 && d.length <= 15 && !notPhone(p, t.slice(Math.max(0, m.index - 40), m.index))) out.add(p);
+  }
+  const at = asciiDigits(text);
+  return [...out].sort((a, b) => at.indexOf(a) - at.indexOf(b));
 }
 
 /** Money asked from the worker, in the languages we test. The Reader finds more. */

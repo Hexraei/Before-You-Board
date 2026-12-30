@@ -67,6 +67,11 @@ export const textHasName = (text, name) => { const k = nameKey(name); return k.l
 const LOOKALIKE = { а: 'a', е: 'e', о: 'o', р: 'p', с: 'c', у: 'y', х: 'x', і: 'i', ѕ: 's', ј: 'j', А: 'A', В: 'B', Е: 'E', К: 'K', М: 'M', Н: 'H', О: 'O', Р: 'P', С: 'C', Т: 'T', Х: 'X', І: 'I', Ѕ: 'S', ο: 'o', α: 'a', ν: 'v', Α: 'A', Β: 'B', Ε: 'E', Η: 'H', Ι: 'I', Κ: 'K', Μ: 'M', Ν: 'N', Ο: 'O', Ρ: 'P', Τ: 'T', Χ: 'X' };
 const INVISIBLE = /[\u200b\u200e\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff\u00ad\u{fe00}-\u{fe0e}\u{e0000}-\u{e01ef}]/gu;
 
+/** Letters and digits drawn in another style: 𝐓𝐨𝐮𝐫𝐢𝐬𝐭, Ｖｉｓａ, ⑧⑤⑤, 8️⃣. People read them as normal text, so code must too. */
+const STYLED = /[\uff01-\uff5e\u2460-\u2473\u24b6-\u24ea\u{1d400}-\u{1d7ff}\u{1fbf0}-\u{1fbf9}]/gu;
+const DISC = /[\u2776-\u2793]/g; // ❶ ➀ ➊
+const unstyle = (s) => s.replace(/(\d)\ufe0f?\u20e3/g, '$1').replace(STYLED, (c) => c.normalize('NFKC')).replace(DISC, (c) => String(((c.charCodeAt(0) - 0x2776) % 10) + 1));
+
 /**
  * Removes characters a person can't see and swaps look-alike letters inside Latin words.
  * Joiners used by Hindi, Bengali and Tamil (U+200C, U+200D) are kept.
@@ -75,7 +80,7 @@ export function cleanText(input) {
   let invisible = 0;
   let swapped = 0;
   const seen = String(input ?? '').normalize('NFC').replace(INVISIBLE, () => { invisible++; return ''; });
-  const text = seen.replace(/[\p{L}\p{N}]+/gu, (w) => (/[A-Za-z]/.test(w) && /[\u0370-\u04ff]/.test(w) ? w.replace(/[\u0370-\u04ff]/g, (c) => { if (!LOOKALIKE[c]) return c; swapped++; return LOOKALIKE[c]; }) : w));
+  const text = unstyle(seen).replace(/[\p{L}\p{N}]+/gu, (w) => (/[A-Za-z]/.test(w) && /[\u0370-\u04ff]/.test(w) ? w.replace(/[\u0370-\u04ff]/g, (c) => { if (!LOOKALIKE[c]) return c; swapped++; return LOOKALIKE[c]; }) : w));
   return { text, invisible, swapped };
 }
 

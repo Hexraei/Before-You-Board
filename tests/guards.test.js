@@ -420,6 +420,33 @@ test('real-name: a flaky government site is tried again, and the last answer we 
   await assert.rejects(ask({ name: 'B' }));
 });
 
+test('real-name: a phone number can’t be hidden from the check by writing it oddly', async () => {
+  const { findContacts } = await import('../src/contacts.js');
+  const { cleanText } = await import('../src/text.js');
+  const digits = (t) => findContacts(cleanText(t).text).map((c) => c.value.replace(/\D/g, ''));
+  for (const t of ['+ 8 5 5 1 2 3 4 5 6 7 8', '8️⃣5️⃣5️⃣1️⃣2️⃣3️⃣4️⃣5️⃣6️⃣7️⃣8️⃣', '+８５５１２３４５６７８', '⑧⑤⑤①②③④⑤⑥⑦⑧', '𝟖𝟓𝟓𝟏𝟐𝟑𝟒𝟓𝟔𝟕𝟖', '85five 12 three45678', '855_12_345_678', '855/12/345/678', '855*12*345*678', '৮৫৫১২৩৪৫৬৭৮', 'eight double five one two three four five six seven eight', '+855‑12‑345‑678', 'signal.me/#p/+85512345678']) assert.deepEqual(digits(`WhatsApp ${t}`), ['85512345678'], t);
+  assert.deepEqual(digits('WhatsApp O1712O456O9'), ['01712045609']);
+  const kinds = (t) => findContacts(t).map((c) => `${c.kind}:${c.value}`).join(' ');
+  assert.equal(kinds('write to hr [at] papercrane [dot] test'), 'email:hr@papercrane.test');
+  assert.equal(kinds('join chat.whatsapp.com/AbC123 or bit.ly/3xYz'), 'chat:chat.whatsapp.com/AbC123 link:bit.ly/3xYz');
+  assert.equal(kinds('send USDT to TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE'), 'account:TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE');
+});
+
+test('real-name: pay ranges, hours and dates aren’t phone numbers, so an honest offer gets no false warning', async () => {
+  const { findContacts } = await import('../src/contacts.js');
+  for (const t of ['1500 - 2000 USD a month', 'RM 1500-2000', '9.00 - 18.00 daily', '8.30-17.30', 'Date 30-12-2026 10 am', '2026-12-30 10:30', 'from 01.01.2027 to 31.12.2028', '1.500.000 - 2.000.000 rupiah', 'age 22-35 (2027-2028)', 'contract 2027 - 2029', 'USD 1200 (1500 with overtime)', '25000-30000 taka']) assert.deepEqual(findContacts(t), [], t);
+  assert.deepEqual(findContacts('8400-4001 / 8400-4004').length, 2);
+  const r = await run(`${GOOD} Pay 1500 - 2000 a month, 9.00 - 18.00. Call 01700000001 9 am to 6 pm. Interview 05-01-2027 10 am.`);
+  assert.equal(r.answer, 'not_proven', `${codes(r)}`);
+});
+
+test('styled letters and digits are read as plain ones, and an ID in any digits is hidden', async () => {
+  const { cleanText } = await import('../src/text.js');
+  assert.equal(cleanText('𝐓𝐨𝐮𝐫𝐢𝐬𝐭 Ｖｉｓａ ❷').text, 'Tourist Visa 2');
+  assert.ok(codes(await run('Job in Bangkok. Come on 𝐭𝐨𝐮𝐫𝐢𝐬𝐭 𝐯𝐢𝐬𝐚.', fakeAsk())).includes('TOURIST_VISA'));
+  assert.equal(redact('পাসপোর্ট নম্বর ৮৭৬৫৪৩২১০').text, 'পাসপোর্ট নম্বর [passport number hidden]');
+});
+
 test('real-name: Nepal’s job search adds a note and never lifts an answer', async () => {
   const name = AGENCIES.NP.find((a) => a.status === 'Active').name;
   const at = (record) => runCase({ db: makeDb(), ask: fakeAsk(), live: { NP: async () => record } }, { text: `${name}, cook in Qatar, work visa.`, home: 'NP' });
