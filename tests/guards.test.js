@@ -345,7 +345,7 @@ test('approved jobs: the live look-up adds a note and never lifts an answer', as
   for (const [count, code] of [[0, 'JOBS_NONE'], [412, 'JOBS_APPROVED']]) {
     const r = await run('Paper Moon Agency, welder in Qatar, work visa.', fakeAsk({ reader: { agency: q('Paper Moon Agency') }, job }), { home: 'PH', homeName: 'Philippines', jobs: async () => count });
     assert.ok(codes(r).includes(code));
-    assert.equal(r.answer, 'couldnt_check');
+    assert.equal(r.answer, 'doesnt_match');
   }
 });
 

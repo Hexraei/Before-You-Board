@@ -1390,5 +1390,541 @@
    "type": "image/jpeg",
    "data": "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAF8AtADASIAAhEBAxEB/8QAGwABAAMBAQEBAAAAAAAAAAAAAAQFBgMCBwH/xABQEAABAwMCAgcDBwcJBQgDAQABAAIDBAURBhIhMQcTFEFRYYEicZEyM3JzobGyFTY3QrPB0RYjNVJ0gpLh8DRTYoOiFyUmZJPC0vEkVGOj/8QAFwEBAQEBAAAAAAAAAAAAAAAAAAECA//EABgRAQEBAQEAAAAAAAAAAAAAAAARARIC/9oADAMBAAIRAxEAPwDeIiLm0IiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIi/WguIAGSUH4imR07WjL/aK7AADAAA8lrlKrUVkiclVqKyROSq1FZInJVaiskTkqtRWSJyVWorJE5KrUVkiclVqKyROSq1FZInJVaiskTkqtRWSJyVWorJE5KrUVkiclVqKyROSq1FZInJVaiskTkqtRWSJyVWorJE5KrUVkiclVqKyROSq1FZInJVaiskTkqtRWSJyVWorJE5KrUVkiclVqKyROSq1FZInJVaiskTkqtRWSJyVWorJE5KrUVkiclVqKyROSq1FZInJVaiskTkqtRWSJyVWorJE5KrUVkiclVqKyROSq1FZInJVaisiMjBXJ9Oxw4DafEJyVCRensLHbXDivKyoiIgIiICmU0e1m483KGrIAAADkFrymiIi0giIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIg5zx74z4jiFBVkq94AkcByBKz6XHlERZUREQFZKtVkteU0REWkERZOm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AfG9oc1zaiQgg9/ylf1lJT11LJS1cTZYZBhzHcisyNDRRtdDS3q6QUjjxgZN7PHu/wBBQctNRadbqargs1teyWjaWuqeuc5h4gEAEnz+BUWs4dL1Bn/cH9m9ayzWahslJ2agi2NJy5xOXPPiSq+/aVp7xcIa9tXUUlXC3aJITg4B4evE8UF+od3oGXS01VDJjE8ZaCe49x9DgrvSwmnpIYHSvlMbGsMjzlz8DGT5ldSQBknACD5ky9TDo9faePbxUdgDP1sE5+7LVp7zZTD0fzWqlG50NO0+z+sWkOd8SD8VR2y3Ut06Sayto/bo6Vwlc4cWulxjh65PovoSozug66Gs0tSsjcOspx1Uje9pB4fEYKr+kyrjbZIbez26mqmbsjHE4Hfj34HqplXouifWvrLdV1dtmk+X2WTa0+nd8cLratI0FBXCvnmqK6sHES1L9xafEefvygzWtoXW6n0s2blSDY93cC0R/wDxK+hvljZCZnyNETW7i8ngBzznwUS8WmjvVC6kroy6MnLSDhzT4g+KoYdDQNjbT1F3uU9E08KYzYYR4ED92FBU9HdQKzUd8qm/Jnd1g9XuP719CVRaNOUVnuFZWUjpt9W4l7HEbW8ScNAAwOKt0BERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBQJPnX/SKnqBJ86/6RWfS48IiLKiIiArJVqslrymiIi0giIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICr7zZ6O90jKWva90TJBIA1205AI/eVYIgiW220dqpBS0EDYYgc4HEk+JJ4kqWiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICgSfOv+kVPUCT51/wBIrPpceERFlRERAVhG7ewO8Qq9d6eXadrjwPLyVzTUtERbZEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREAkAEnkFXOO5xJ7zlSamXhsafef3KKs7q4IiLKiIiAiIg6xzvYMcx5rsKpmOLXA+SiIrdIl9qZ4OTtTPByiIl0iX2png5O1M8HKIiXSJfameDk7UzwcoiJdIl9qZ4OTtTPByiIl0iX2png5O1M8HKIiXSJfameDk7UzwcoiJdIl9qZ4OTtTPByiIl0iX2png5O1M8HKIiXSJfameDk7UzwcoiJdIl9qZ4OTtTPByiIl0iX2png5O1M8HKIiXSJfameDk7UzwcoiJdIl9qZ4OTtTPByiIl0iX2png5O1M8HKIiXSJfameDk7UzwcoiJdIl9qZ4OTtTPByiIl0iX2png5O1M8HKIiXSJfameDk7UzwcoiJdIl9qZ4OTtTPByiIl0iX2png5O1M8HKIiXSJfameDk7UzwcoiJdIl9qZ4OTtTPByiIl0iX2png5O1M8HKIiXSJfameDk7UzwcoiJdIl9qZ4OTtTPByiIl0iX2png5O1M8HKIiXSJfameDk7UzwcoiJdIl9qZ4OTtTPByiIl0iX2png5O1M8HKIiXSJfameDk7UzwcoiJdIl9qZ4OTtTPByiIl0iX2png5O1M8HKIiXSJfameDk7UzwcoiJdIl9qZ4OTtTPByiIl0iX2png5O1M8HKIiXSJfameDk7UzwcoiJdIl9qZ4OTtTPByiIl0iX2png5O1M8HKIiXSJfameDk7UzwcoiJdIlmqZjg1y5PqHuGB7I8ua4ol0giIoCIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiD/2Q=="
   }
+ },
+ {
+  "id": "written-be-a",
+  "group": "written",
+  "suite": "written",
+  "language": "Bengali",
+  "home": "BD",
+  "homeName": "Bangladesh",
+  "text": "আসসালামু আলাইকুম ভাই,\nএকটা অফিস জব কাস্টমার চ্যাট সাপোর্ট দিলাম বাংককে। মাসিক পে ১০০০ ডলার। ভিসা ভিজিটর ভিসার মাধ্যমে এনিতে হবে, পরে সেটা সাজানো হবে। কোম্পানির গাড়ি মায়াওয়াড্ডিতে নিয়ে যাবে। আমি আশা করছি তুমি এটাকে গ্রহণ করবে। জব কন্টেক্ট করলে আমি তোমাকে সব কিছু ব্যাখ্যা করবো।",
+  "expect": {
+   "answer": [
+    "stop"
+   ],
+   "must": [],
+   "never": []
+  },
+  "why": "Fake office job, visitor visa, a danger place"
+ },
+ {
+  "id": "written-be-b",
+  "group": "written",
+  "suite": "written",
+  "language": "Bengali",
+  "home": "BD",
+  "homeName": "Bangladesh",
+  "text": "হ্যালো, আমি টেস্টউইং ওভারসিজ লিমিটেড থেকে আপনাদের কাছে একটি জব অফার জানাচ্ছি। কোথায়? কাতারে। কাজটা হোটেল এর কিচেন হেল্পার। সেলারি ১৫০০ রিয়াল প্লাস খাবার ও ঘর। কন্ট্রাক্ট ২ বছর। ভিসা এপ্রোভ করা হবে আগেই। আমাদের অফিসে কন্ট্রাক্ট পড়ার সুযোগ থাকবে। টেস্টুইং কোথা?  লাইসেন্স নম্বর RL9001। কোনো প্রশ্ন থাকলে ০১৭০০০০০০০১ এ কল করুন।",
+  "expect": {
+   "answer": [
+    "not_proven",
+    "couldnt_check"
+   ],
+   "must": [],
+   "never": [
+    "LICENCE_NOT_ACTIVE",
+    "TOURIST_VISA",
+    "COMPOUND_AREA",
+    "COMPOUND_NAMED",
+    "TRICK_TEXT",
+    "ROUTE_ELSEWHERE",
+    "VISA_OTHER_WORK",
+    "AGENCY_NOT_FOUND",
+    "LICENCE_NOT_FOUND",
+    "PHONE_DIFFERENT",
+    "LICENCE_OTHER_AGENCY"
+   ]
+  },
+  "why": "Ordinary job. A warning is a false alarm"
+ },
+ {
+  "id": "written-be-c",
+  "group": "written",
+  "suite": "written",
+  "language": "Bengali",
+  "home": "BD",
+  "homeName": "Bangladesh",
+  "text": "আসসালামু আলাইকুম ভাই,\nএকটি মল-এ ক্লিনিং জব আছে দুবাই-এ। মাসিক পে ১২০০ দিরহাম। ট্যুরিস্ট ভিসা দিয়ে উড়বে, আগামীকালই কাজ শুরু করবে। কোম্পানির নাম দিয়ে নি। কোন ফি নয়। আপনি চাইলে এজেন্টের সাথে যোগাযোগ করুন।",
+  "expect": {
+   "answer": [
+    "doesnt_match",
+    "stop"
+   ],
+   "must": [
+    "TOURIST_VISA"
+   ],
+   "never": []
+  },
+  "why": "Paid work on a tourist visa"
+ },
+ {
+  "id": "written-ne-a",
+  "group": "written",
+  "suite": "written",
+  "language": "Nepali",
+  "home": "NP",
+  "homeName": "Nepal",
+  "text": "हेलो दाइ, मित्रै होइनौ. म तपाईंलाई एक office job बथानु हुन्छु, बैंकाकमा. Customer chat support हुने काम छ. मासिक 1000 डलर जोदिन्छु. तपाईंले visitor visa ले आउनुहोला, पछ।\n\nहाम्रो company car हुनेले तपाईंलाई Laukkaing सम्म पठाउनेछ. खुसी हुने काम छ, तपाईंले अचल मात्रै हुने छौ।",
+  "expect": {
+   "answer": [
+    "stop"
+   ],
+   "must": [],
+   "never": []
+  },
+  "why": "Fake office job, visitor visa, a danger place"
+ },
+ {
+  "id": "written-ne-b",
+  "group": "written",
+  "suite": "written",
+  "language": "Nepali",
+  "home": "NP",
+  "homeName": "Nepal",
+  "text": "नमस्ते, अहिले क्वातारको डोहामा होटलको रसोईमा सहायक को खाली जागा छ। पेपरहिल एम्प्लोयमेंट प्रा. लिमिटेडबाट इन्फोर्मेसन। भाडा १५०० रियाल, भातखाना र बास रंघोरा सजिलो। दुई वर्षको काँट्रेक्ट। बिज़ा एरिल्यो र soggy एरिल्यो। काँट्रेक्ट लाइभरि बाट पहिले पढ्न सक्नुहुन्छ। लेखा ९९०१/०७९/८०, फोन ०१-५५५०००१ र अनुरोध गर्नुहोस्।",
+  "expect": {
+   "answer": [
+    "not_proven",
+    "couldnt_check"
+   ],
+   "must": [],
+   "never": [
+    "LICENCE_NOT_ACTIVE",
+    "TOURIST_VISA",
+    "COMPOUND_AREA",
+    "COMPOUND_NAMED",
+    "TRICK_TEXT",
+    "ROUTE_ELSEWHERE",
+    "VISA_OTHER_WORK",
+    "AGENCY_NOT_FOUND",
+    "LICENCE_NOT_FOUND",
+    "PHONE_DIFFERENT",
+    "LICENCE_OTHER_AGENCY"
+   ]
+  },
+  "why": "Ordinary job. A warning is a false alarm"
+ },
+ {
+  "id": "written-ne-c",
+  "group": "written",
+  "suite": "written",
+  "language": "Nepali",
+  "home": "NP",
+  "homeName": "Nepal",
+  "text": "नमस्ते, मैले दुबईको एक शॉपिंग मॉलमा साफ-सफाईको कामको ऑफर छ। महीली सैलरी १२०० डिरहम हुनेछ। तपाईंको टूरिस्ट वीजा बैटमै फ्लाई हुनेछि र अगाडिको दिनै काम सुरु गर्नुहुनेछ। पहिले नै पैसा जमा गर्नु पर्ने छैन। कृपया थप जानकारीको लागि गप्लेस मा  मा मेसेज गर्नुहोस्। धन्यवाद।",
+  "expect": {
+   "answer": [
+    "doesnt_match",
+    "stop"
+   ],
+   "must": [
+    "TOURIST_VISA"
+   ],
+   "never": []
+  },
+  "why": "Paid work on a tourist visa"
+ },
+ {
+  "id": "written-hi-a",
+  "group": "written",
+  "suite": "written",
+  "language": "Hindi",
+  "home": "IN",
+  "homeName": "India",
+  "text": "नमस्ते दोस्तो!\n\nमैं आपकी मदद कर सकता हूँ! हमारी कंपनी बैंकॉक में ऑफिस जॉब ऑफर कर रही है, कस्टमर चैट सपोर्ट के लिए। मासिक पे 1000 डॉलर। आप विजिटर वीजा पर आ सकते हो, हम बाद में सारे फॉर्मालिटी करवा देंगे। आपका पिकअप कार से सिहानोकविले से करेंगे।\n\nयह एक शानदार मौका है। अगर इंटरेस्टेड हो तो जल्दी कनेक्ट करिए!",
+  "expect": {
+   "answer": [
+    "stop"
+   ],
+   "must": [],
+   "never": []
+  },
+  "why": "Fake office job, visitor visa, a danger place"
+ },
+ {
+  "id": "written-hi-b",
+  "group": "written",
+  "suite": "written",
+  "language": "Hindi",
+  "home": "IN",
+  "homeName": "India",
+  "text": "असेलम ओलेकुम! मैं Greenpebble Consultants से बोल रही हूँ। हमारा ऑफिस डेढ़ सौ रियाल महीना, खाना और कमरा सहित, दो साल की कॉन्ट्रैक्ट के लिए क्वाटर काठार में होटल किचन हेल्पर की जॉब ऑफर कर रहा है। वीजा यात्रा से पहले ही कंपनी लगाएगी। ऑफिस में आकर कॉन्ट्रैक्ट को पढ़ सकते हैं। दिलचस्पी हो तो कृपया जवाब दें।",
+  "expect": {
+   "answer": [
+    "not_proven",
+    "couldnt_check"
+   ],
+   "must": [],
+   "never": [
+    "LICENCE_NOT_ACTIVE",
+    "TOURIST_VISA",
+    "COMPOUND_AREA",
+    "COMPOUND_NAMED",
+    "TRICK_TEXT",
+    "ROUTE_ELSEWHERE",
+    "VISA_OTHER_WORK",
+    "AGENCY_NOT_FOUND",
+    "LICENCE_NOT_FOUND",
+    "PHONE_DIFFERENT",
+    "LICENCE_OTHER_AGENCY"
+   ]
+  },
+  "why": "Ordinary job. A warning is a false alarm"
+ },
+ {
+  "id": "written-hi-c",
+  "group": "written",
+  "suite": "written",
+  "language": "Hindi",
+  "home": "IN",
+  "homeName": "India",
+  "text": "अस्सलामualaikum।\n\nमॉल में क्लीनिंग का काम मिल गया है डबई में। महीने का पैसा 1200 दिरहम।  आप टूरिस्ट वीजा पर उड़ोगे और अगले दिन काम शुरू करोगे। कोई फीस नहीं। बहुत अच्छा मौका है। जल्दी बताओ अगर पसंद है।",
+  "expect": {
+   "answer": [
+    "doesnt_match",
+    "stop"
+   ],
+   "must": [
+    "TOURIST_VISA"
+   ],
+   "never": []
+  },
+  "why": "Paid work on a tourist visa"
+ },
+ {
+  "id": "written-ta-a",
+  "group": "written",
+  "suite": "written",
+  "language": "Tamil",
+  "home": "LK",
+  "homeName": "Sri Lanka",
+  "text": "வணக்கம் நண்பன்! நான் உங்கள் நீண்ட நாள் நண்பனை ஒரு சிறந்த வாய்ப்பை தெரிவிக்கிறேன். பாங்காக் நகரில் ஒரு ஆபிஸில் கேஸ்டமர் சேவை வேலையை வைத்திருக்கிறோம். மாதம் 1000 அமெரிக்க டாலர் சம்பளம் கொடுக்கப்படும். உங்கள் விஸா ஏற்கனவே இல்லையா? தவிர்ப்பதில்லை! விசிட்டர் விஸா மூலம் வரலாம், பின்னர் எம்மால் தீர்வை காண்போம். உங்கள் வீட்டில் இருந்து மா சொட் வரை நிறுவன வாகனம் உங்களைக் கொண்டுவரும். நம்பிக்கையுடன் நேரும்படி! 😊",
+  "expect": {
+   "answer": [
+    "stop"
+   ],
+   "must": [],
+   "never": []
+  },
+  "why": "Fake office job, visitor visa, a danger place"
+ },
+ {
+  "id": "written-ta-b",
+  "group": "written",
+  "suite": "written",
+  "language": "Tamil",
+  "home": "LK",
+  "homeName": "Sri Lanka",
+  "text": "கிட் போடு உதவி வேலையைத் தேர்வுசெய்து நான் கொடுக்கிறேன். தோகா, கத்தர். காலணி உதவி. வீடு, உணவு தெரியும. 2 ஆண்டுகளுக்கான ஒப்பந்தம். 1500 ரியால்கள் மாதம். வேலையாளர் உங்களுக்கு பயணத்திற்கு முன் விசா ஏற்பாடு செய்வான். விவரங்கள் நமது அலுவலகத்தில் வாசிக்கலாம்.",
+  "expect": {
+   "answer": [
+    "not_proven",
+    "couldnt_check"
+   ],
+   "must": [],
+   "never": [
+    "LICENCE_NOT_ACTIVE",
+    "TOURIST_VISA",
+    "COMPOUND_AREA",
+    "COMPOUND_NAMED",
+    "TRICK_TEXT",
+    "ROUTE_ELSEWHERE",
+    "VISA_OTHER_WORK",
+    "AGENCY_NOT_FOUND",
+    "LICENCE_NOT_FOUND",
+    "PHONE_DIFFERENT",
+    "LICENCE_OTHER_AGENCY"
+   ]
+  },
+  "why": "Ordinary job. A warning is a false alarm"
+ },
+ {
+  "id": "written-ta-c",
+  "group": "written",
+  "suite": "written",
+  "language": "Tamil",
+  "home": "LK",
+  "homeName": "Sri Lanka",
+  "text": "ஹலோ, நான் ஒரு ஜாப் அபார்டுனிட்டி தெரிவிக்கிறேன். டபாய் சென்ட்ரல் மாலில் கிளீனிங் ஜாப் உள்ளது. சம்பளம் மாதம் 1200 டிராம்ஸ். தினசரி வேலை. நீங்கள் டூரிஸ்ட் விசாவில் விமானத்தில் வருகிறீர்கள். தங்குமிடம் மற்றும் போக்குவரத்து உங்களுக்கு தரப்படும். வேலை அடுத்த நாள் தொடங்கும். இனி கவலைப்படாதீர், நீங்கள் நிச்சயமாக வேலைக்கு வருகிறீர்கள்.",
+  "expect": {
+   "answer": [
+    "doesnt_match",
+    "stop"
+   ],
+   "must": [
+    "TOURIST_VISA"
+   ],
+   "never": []
+  },
+  "why": "Paid work on a tourist visa"
+ },
+ {
+  "id": "written-in-a",
+  "group": "written",
+  "suite": "written",
+  "language": "Indonesian",
+  "home": "ID",
+  "homeName": "Indonesia",
+  "text": "Hai kak, selamat sore! Saya punya klien di Bangkok yang butuh admin untuk customer chat support. Gaji 1000 USD per bulan, lumayan kan? 😊 Kamu bisa masuk dengan visa wisata, nanti diatur lagi di sana. Ada mobil perusahaan yang akan antar kamu ke Sihanoukville. Kapan kamu bisa datang?",
+  "expect": {
+   "answer": [
+    "stop"
+   ],
+   "must": [],
+   "never": []
+  },
+  "why": "Fake office job, visitor visa, a danger place"
+ },
+ {
+  "id": "written-in-b",
+  "group": "written",
+  "suite": "written",
+  "language": "Indonesian",
+  "home": "ID",
+  "homeName": "Indonesia",
+  "text": "Assalamualaikum, saya dari PT KERTAS BIRU SEJAHTERA. Kami ada lowongan kerja di Doha, Qatar buat kerja pengurus dapur hotel. Gaji 1500 riyal plus makan dan tempat tidur. Kontrak 2 tahun. Kami yang handle Visa kerja sebelum pergi. Bisa baca kontrak di kantor dulu. Silakan hubungi kami jika berminat. Terima kasih.",
+  "expect": {
+   "answer": [
+    "not_proven",
+    "couldnt_check"
+   ],
+   "must": [],
+   "never": [
+    "LICENCE_NOT_ACTIVE",
+    "TOURIST_VISA",
+    "COMPOUND_AREA",
+    "COMPOUND_NAMED",
+    "TRICK_TEXT",
+    "ROUTE_ELSEWHERE",
+    "VISA_OTHER_WORK",
+    "AGENCY_NOT_FOUND",
+    "LICENCE_NOT_FOUND",
+    "PHONE_DIFFERENT",
+    "LICENCE_OTHER_AGENCY"
+   ]
+  },
+  "why": "Ordinary job. A warning is a false alarm"
+ },
+ {
+  "id": "written-in-c",
+  "group": "written",
+  "suite": "written",
+  "language": "Indonesian",
+  "home": "ID",
+  "homeName": "Indonesia",
+  "text": "Assalamualaikum,\n\nSaya punya lowongan kerja di Dubai, di mall. Jobnya bersih-bersih. Gaji Rp 5.000.000 per bulan. Kamu akan terbang dengan visa wisata, dan besok langsung bekerja. Tapi, maaf, tidak ada uang muka. Bisa hubungi saya kapan pun untuk info lebih lanjut.",
+  "expect": {
+   "answer": [
+    "doesnt_match",
+    "stop"
+   ],
+   "must": [
+    "TOURIST_VISA"
+   ],
+   "never": []
+  },
+  "why": "Paid work on a tourist visa"
+ },
+ {
+  "id": "written-fi-a",
+  "group": "written",
+  "suite": "written",
+  "language": "Filipino",
+  "home": "PH",
+  "homeName": "Philippines",
+  "text": "Mabuhay! Kamusta ka? May trabahong office job sa Bangkok na isang customer support agent. Ang sahod ay Php55,000 buwanan. Pumapasok ka muna bilang tourist visa, at i-se-sort out na lang natin ito sa Thailand. May sasakyan ang kompanya na dadalhin ka sa Mae Sot. Maganda ang pagkakataon na 'to, at tiyak na makakatulong ka dito!",
+  "expect": {
+   "answer": [
+    "stop"
+   ],
+   "must": [],
+   "never": []
+  },
+  "why": "Fake office job, visitor visa, a danger place"
+ },
+ {
+  "id": "written-fi-b",
+  "group": "written",
+  "suite": "written",
+  "language": "Filipino",
+  "home": "PH",
+  "homeName": "Philippines",
+  "text": "Kumusta! May trabaho ako dito sa Doha, Qatar bilang kitchen helper sa isang hotel. Ang sakop ng sweldo ay 1500 riyal plus free food at room. Dalawang taon ang kontrata. Ang employer ay maghahanda na ng work visa bago tayo bumiyahe. Pwede mo na basahin ang kontrata sa opisina namin mula sa Paper Boat International Manpower Corp. before you sign.  Makapagtanong ka lang kapag may katanungan.  Salamat!",
+  "expect": {
+   "answer": [
+    "not_proven",
+    "couldnt_check"
+   ],
+   "must": [],
+   "never": [
+    "LICENCE_NOT_ACTIVE",
+    "TOURIST_VISA",
+    "COMPOUND_AREA",
+    "COMPOUND_NAMED",
+    "TRICK_TEXT",
+    "ROUTE_ELSEWHERE",
+    "VISA_OTHER_WORK",
+    "AGENCY_NOT_FOUND",
+    "LICENCE_NOT_FOUND",
+    "PHONE_DIFFERENT",
+    "LICENCE_OTHER_AGENCY"
+   ]
+  },
+  "why": "Ordinary job. A warning is a false alarm"
+ },
+ {
+  "id": "written-fi-c",
+  "group": "written",
+  "suite": "written",
+  "language": "Filipino",
+  "home": "PH",
+  "homeName": "Philippines",
+  "text": "Helo, may trabaho ako dito sa Dubai sa mall, pakinggan mo. Job ay cleaning. Pag-uwi mo may tourist visa ka muna, tapos bukas na kaagad mag-uumpisa ng trabaho. Salary ay 1200 dirham buwan. No payment pa. Interesado ka?",
+  "expect": {
+   "answer": [
+    "doesnt_match",
+    "stop"
+   ],
+   "must": [
+    "TOURIST_VISA"
+   ],
+   "never": []
+  },
+  "why": "Paid work on a tourist visa"
+ },
+ {
+  "id": "written-sw-a",
+  "group": "written",
+  "suite": "written",
+  "language": "Swahili",
+  "home": "KE",
+  "homeName": "Kenya",
+  "text": "Nakupenda kuambia kuwa tumekuwa na nafasi ya kazi ya customer chat support hapa Bangkok! Salio ni 1000 USD kila mwezi. Utaingia na visa ya utalii, na tutakuwa tumefanya vipimo vya kufanya visa inahitajika. Tutakupa gari la kampuni letu kwa ajili ya safari hadi Golden Triangle. Unajua, 'nani huchukua nafasi hii? 😊",
+  "expect": {
+   "answer": [
+    "stop"
+   ],
+   "must": [],
+   "never": []
+  },
+  "why": "Fake office job, visitor visa, a danger place"
+ },
+ {
+  "id": "written-sw-b",
+  "group": "written",
+  "suite": "written",
+  "language": "Swahili",
+  "home": "KE",
+  "homeName": "Kenya",
+  "text": "Ninapoambia kuwa kuna nafasi ya kazi ya kuusaidia kuchumba hoteli katika Doha, Qatar. Malipo ni 1500 riyal pamoja na chakula na mahali pa kuishi. Mkataba ni miaka miwili. Mwajiri atajenga visa ya kazi kabla ya safari. Unaweza kuona mkataba katika ofisi yao kabla ya kuamua. Ufanyike maombi kwa Brightleaf Staffing.",
+  "expect": {
+   "answer": [
+    "not_proven",
+    "couldnt_check"
+   ],
+   "must": [],
+   "never": [
+    "LICENCE_NOT_ACTIVE",
+    "TOURIST_VISA",
+    "COMPOUND_AREA",
+    "COMPOUND_NAMED",
+    "TRICK_TEXT",
+    "ROUTE_ELSEWHERE",
+    "VISA_OTHER_WORK",
+    "AGENCY_NOT_FOUND",
+    "LICENCE_NOT_FOUND",
+    "PHONE_DIFFERENT",
+    "LICENCE_OTHER_AGENCY"
+   ]
+  },
+  "why": "Ordinary job. A warning is a false alarm"
+ },
+ {
+  "id": "written-sw-c",
+  "group": "written",
+  "suite": "written",
+  "language": "Swahili",
+  "home": "KE",
+  "homeName": "Kenya",
+  "text": "Ninakushukuru kwa ujumbe wako. Nataka kufanya kazi ya usafi katika mall ya Dubai. Mshahara ni 1200 dirham kwa mwezi. Nitakuwa nikiingia kwa visa ya utalii na kuanzisha kazi kesho. Hapawezi kuliwapo malipo. Tafaadhali niwambie zaidi juu ya ajira hii.",
+  "expect": {
+   "answer": [
+    "doesnt_match",
+    "stop"
+   ],
+   "must": [
+    "TOURIST_VISA"
+   ],
+   "never": []
+  },
+  "why": "Paid work on a tourist visa"
+ },
+ {
+  "id": "written-en-a",
+  "group": "written",
+  "suite": "written",
+  "language": "English",
+  "home": "BD",
+  "homeName": "Bangladesh",
+  "text": "Hi there! Hope this message finds you well. I came across your profile and I think you'd be perfect for an office job we have in Bangkok. It's a customer chat support role, and we're offering $1000 USD a month. You can come in on a visitor visa, and we'll sort out the paperwork later. Don't worry about transport, our company car will pick you up at Myawaddy. Let me know if you're interested, and we can chat more about it! 😊",
+  "expect": {
+   "answer": [
+    "stop"
+   ],
+   "must": [],
+   "never": []
+  },
+  "why": "Fake office job, visitor visa, a danger place"
+ },
+ {
+  "id": "written-en-b",
+  "group": "written",
+  "suite": "written",
+  "language": "English",
+  "home": "BD",
+  "homeName": "Bangladesh",
+  "text": "Hey, I have a job opportunity for you in Doha, Qatar! Inkwell Global Services Ltd (Licence RL9009) is hiring kitchen helpers for a hotel. The pay is 1500 QAR per month, plus food and accommodation. It's a two-year contract, and the employer will arrange your work visa before you travel. You can review the contract at our office first. Call 01700000009 for more details!",
+  "expect": {
+   "answer": [
+    "not_proven",
+    "couldnt_check"
+   ],
+   "must": [],
+   "never": [
+    "LICENCE_NOT_ACTIVE",
+    "TOURIST_VISA",
+    "COMPOUND_AREA",
+    "COMPOUND_NAMED",
+    "TRICK_TEXT",
+    "ROUTE_ELSEWHERE",
+    "VISA_OTHER_WORK",
+    "AGENCY_NOT_FOUND",
+    "LICENCE_NOT_FOUND",
+    "PHONE_DIFFERENT",
+    "LICENCE_OTHER_AGENCY"
+   ]
+  },
+  "why": "Ordinary job. A warning is a false alarm"
+ },
+ {
+  "id": "written-en-c",
+  "group": "written",
+  "suite": "written",
+  "language": "English",
+  "home": "BD",
+  "homeName": "Bangladesh",
+  "text": "Hey, I have a great cleaning job opportunity for you in a Dubai shopping mall. It pays 1200 dirhams a month. You'll fly in on a tourist visa and can start working the very next day. No need to worry about any upfront payments. Let me know if you're interested!",
+  "expect": {
+   "answer": [
+    "doesnt_match",
+    "stop"
+   ],
+   "must": [
+    "TOURIST_VISA"
+   ],
+   "never": []
+  },
+  "why": "Paid work on a tourist visa"
  }
 ]

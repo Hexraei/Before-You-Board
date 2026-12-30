@@ -33,6 +33,10 @@ AGENCIES = {
   ['PT PENGHAPUS JAYA ABADI', None, None, 'Sanksi - Penghentian Sementara'],
   ['PT KERTAS BIRU SEJAHTERA', None, None, 'Aktif'],
  ],
+ 'PH': [
+  ['PAPER BOAT INTERNATIONAL MANPOWER CORP', 'DMW-9901-LB-01152026-R', None, 'Valid License'],
+  ['CRAYON HILL PLACEMENT AGENCY INC', 'POEA-9902-LB-031512-R', None, 'Cancelled'],
+ ],
 }
 
 offers = []
@@ -130,6 +134,9 @@ def draw(lines):
     b = io.BytesIO(); im.save(b, 'JPEG', quality=60, optimize=True)
     return dict(type='image/jpeg', data=base64.b64encode(b.getvalue()).decode())
 
+import sys; sys.path.insert(0, str(HERE / 'scripts'))
+from written import offers as written
+offers += written()
 for o in offers:
     if 'picture' in o: o['file'] = draw(o['picture'])
 
