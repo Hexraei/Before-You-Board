@@ -7,11 +7,13 @@ import { makeAi, GEMMA } from './ai.js';
 import { hostileAsk } from './hostile.js';
 import { grade } from './grade.js';
 import { readFile } from './files.js';
-import OFFERS from '../tests/offers.json';
+import WRITTEN from '../tests/offers.json';
+import REPORTED from '../tests/real-offers.json'; // what real victims were offered, as told in news, court and police reports
 import { testDb } from './testlists.js';
 import { LISTS } from './lists.js';
 import { readOn } from './reader.js';
 
+const OFFERS = [...WRITTEN, ...REPORTED];
 const BASELINE = `You help people check overseas job offers. Read the offer and choose one answer:
 "stop" (clear danger), "doesnt_match" (something is wrong or doesn't fit), "not_proven" (nothing wrong found), "couldnt_check" (the recruiter can't be checked).
 Reply with JSON only: {"answer":"...","why":"one sentence"}`;
@@ -63,7 +65,7 @@ export class Workbench extends DurableObject {
     if (job.kind === 'load') return { finished: true, note: JSON.stringify(await load(this.env.DB, a.country)) };
     if (job.kind !== 'eval') return { finished: true, note: 'unknown job' };
 
-    // "real" jobs carry their own offers: ads copied from news reports and licensed agencies. They name real agencies, so they stay in the private database and out of this repository.
+    // Genuine ads name real agencies, so a job carries them itself: they stay in the private database and out of this repository.
     const set = (a.offers ?? OFFERS).filter((o) => (!a.suite || o.suite === a.suite) && (!a.ids || a.ids.includes(o.id)));
     const total = set.length * Math.min(a.repeat ?? 1, 2); // twice is enough to see a different answer
     if (job.at >= total) return { finished: true, note: `${total} runs` };

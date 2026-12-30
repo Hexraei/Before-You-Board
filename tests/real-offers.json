@@ -1,0 +1,388 @@
+[
+ {
+  "id": "rf-01",
+  "language": "English",
+  "home": "TH",
+  "text": "Company for Overseas Job Placement to Secure a Better Future for Thai Workers\nJobs in Australia, South Korea, Japan and Taiwan.\nNo education or exam required. Guaranteed job placement. Open to men, women, and couples.\nGuaranteed salary of 90,000–150,000+ baht. Free accommodation. Free meals. Shuttle services. Annual bonuses.\nJust pack your bag—we'll handle everything for you, starting with your ride to the airport.\nProcessing fee 150,000 baht.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.thaipbs.or.th/verify/en/content/1670",
+  "suite": "real-fake"
+ },
+ {
+  "id": "rf-02",
+  "language": "English",
+  "home": "IN",
+  "text": "There is a job in Pattaya, Thailand. Sales and advertising, or jobs on betting platforms. Basic salary around Rs 1 lakh, and the package includes food and accommodation. The contract is for six months. You pay your own flight and travel, the company will reimburse you after you take up the job. The agent's charge is $540.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.thenewsminute.com/kerala/good-money-free-food-lies-that-led-kerala-graduates-into-a-cambodian-cyber-slave-camp",
+  "suite": "real-fake"
+ },
+ {
+  "id": "rf-03",
+  "language": "English",
+  "home": "BD",
+  "text": "Computer operator job in Cambodia. Salary Tk 80,000 a month. Total cost Tk 7 lakh, Tk 1 lakh to me and the rest at the agency office. The visa will say construction worker but that is only temporary. You fly from Dhaka to Phnom Penh with a stop in Thailand. Our man will meet you at the airport.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://kathmandupost.com/world/2026/07/16/how-bangladeshi-jobseekers-are-trafficked-into-cambodia-s-scam-compounds",
+  "suite": "real-fake"
+ },
+ {
+  "id": "rf-04",
+  "language": "English",
+  "home": "BD",
+  "text": "Data entry job in Cambodia. You will go on an employment visa. Eight hours of work a day.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://kathmandupost.com/world/2026/07/16/how-bangladeshi-jobseekers-are-trafficked-into-cambodia-s-scam-compounds",
+  "suite": "real-fake"
+ },
+ {
+  "id": "rf-05",
+  "language": "English",
+  "home": "BD",
+  "text": "Computer operator in Cambodia, a well-paying job. Migration cost 700,000 taka. The visa has come, it is a tourist visa instead of a work visa. You fly Dhaka to Phnom Penh.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.ucanews.com/news/lured-to-cambodia-and-trapped-in-scam-compounds/115892",
+  "suite": "real-fake"
+ },
+ {
+  "id": "rf-06",
+  "language": "English",
+  "home": "BD",
+  "text": "You can earn $1,000 per month working as a data entry officer in Cambodia. The cost is Tk 400,000. We will send you to Cambodia on a business visa, since work visas are not available there.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.tbsnews.net/node/490818",
+  "suite": "real-fake"
+ },
+ {
+  "id": "rf-07",
+  "language": "English",
+  "home": "BD",
+  "text": "Data entry job in Cambodia, nearly US$800 per month. You have a good education in engineering and you speak English. The cost is US$3,000. You will go on a tourist visa and it will be converted for your employment once you start working.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.malaysiakini.com/news/713736",
+  "suite": "real-fake"
+ },
+ {
+  "id": "rf-08",
+  "language": "English",
+  "home": "IN",
+  "text": "IT firm vacancy in Vietnam. Data entry operator, $900 a month with free meals and accommodation. Send your documents on WhatsApp. The charge to arrange the job is 150,000 rupees.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.context.news/?p=96407",
+  "suite": "real-fake"
+ },
+ {
+  "id": "rf-09",
+  "language": "English",
+  "home": "PH",
+  "text": "Hiring customer service representative in Thailand. Salary $1000. At immigration just say you are going as a tourist. A private car will pick you up when you land.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://globalnation.inquirer.net/213261/filipina-trafficking-victim-in-myanmar-paid-ransom-for-her-release-says-bi",
+  "suite": "real-fake"
+ },
+ {
+  "id": "rf-10",
+  "language": "English",
+  "home": "PH",
+  "text": "Customer service representative for an online shopping platform. You leave from Tawi-Tawi by boat to Malaysia, then travel by land to Thailand.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://tribune.net.ph/2026/03/28/trafficked-filipino-returns-home-after-scam-hub-ordeal-bi",
+  "suite": "real-fake"
+ },
+ {
+  "id": "rf-11",
+  "language": "English",
+  "home": "KE",
+  "text": "Customer care job in Bangkok. Monthly salary Sh180,000. You pay Sh200,000 to facilitate travel and other costs. You fly from Jomo Kenyatta International Airport.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://nation.africa/kenya/news/kenyan-trafficked-to-myanmar-wins-case-against-fake-recruitment-agency-5272204",
+  "suite": "real-fake"
+ },
+ {
+  "id": "rf-12",
+  "language": "English",
+  "home": "NG",
+  "text": "Customer care agents needed in Thailand. Salary up to $1,500 monthly plus accommodation and feeding. No upfront payment. Join our Telegram group and send your passport page, birth certificate, police clearance, a video of your typing test and your bank statement. We put money in your account before the visa interview and book your flight after the visa is approved.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.vanguardngr.com/2026/03/torture-in-myanmar-death-camp-nigerian-survivors-recount-their-horror-in-search-of-jobs/",
+  "suite": "real-fake"
+ },
+ {
+  "id": "rf-13",
+  "language": "Indonesian",
+  "home": "ID",
+  "text": "Lowongan marketing operator online di Thailand. Gaji Rp12 juta sampai Rp15 juta per bulan, ada komisi apabila mencapai target. Kerja 12 jam sehari, cuti pulang ke Indonesia setiap 6 bulan. Tiket pulang-pergi Jakarta–Bangkok kami siapkan. Tidak perlu visa, nanti dibekali surat tugas untuk imigrasi.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.liputan6.com/news/read/5288687/niat-kerja-malah-jadi-korban-tppo-di-myanmar-20-wni-diperintah-tipu-warga-as-dan-kanada",
+  "suite": "real-fake"
+ },
+ {
+  "id": "rf-14",
+  "language": "Indonesian",
+  "home": "ID",
+  "text": "Lowongan admin di Kamboja, jual-beli barang seperti di online shop. Gaji Rp 9 juta. Kantor di daerah Phnom Penh.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://news.detik.com/berita/d-7691199/wni-korban-tppo-di-kamboja-dijanjikan-jadi-admin-tapi-malah-disiksa",
+  "suite": "real-fake"
+ },
+ {
+  "id": "rf-15",
+  "language": "Indonesian",
+  "home": "ID",
+  "text": "Butuh operator komputer di Kamboja, bisa suami istri. Gaji Rp9 juta per bulan. Dokumen dan visa disiapkan sponsor. Tiba di Bandara Phnom Penh nanti dijemput taksi ke tempat kerja.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://megapolitan.antaranews.com/berita/476380/polri-sebut-wni-korban-tppo-di-kamboja-dijanjikan-jadi-operator-komputer",
+  "suite": "real-fake"
+ },
+ {
+  "id": "rf-16",
+  "language": "English",
+  "home": "TH",
+  "text": "Casino job abroad. 31,000 baht salary, free accommodation and two days off per month. Must be a Thai citizen aged 20-35.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.rfa.org/english/news/laos/trafficked-04112023170154.html",
+  "suite": "real-fake"
+ },
+ {
+  "id": "rf-17",
+  "language": "English",
+  "home": "LA",
+  "text": "I have work for you in Thailand. It pays 13 million kip a month, plus bonuses. You can leave whenever you want.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.rfa.org/english/news/laos/trafficked-04112023170154.html",
+  "homeName": "Laos",
+  "suite": "real-fake"
+ },
+ {
+  "id": "rf-18",
+  "language": "English",
+  "home": "TH",
+  "text": "Looking for Chinese speakers. Work in Myawaddy. Salary 50,000 baht. Free lodging and four meals a day.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://prachataienglish.com/node/10170",
+  "suite": "real-fake"
+ },
+ {
+  "id": "rf-19",
+  "language": "English",
+  "home": "TH",
+  "text": "Admin officers wanted in Poipet, Sihanoukville or Phnom Penh. 19,000–30,000 baht. Free accommodation and food, monthly bonus and birthday bonus.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://prachataienglish.com/node/10170",
+  "suite": "real-fake"
+ },
+ {
+  "id": "rf-20",
+  "language": "English",
+  "home": "TH",
+  "text": "Hotel in Poipet, Cambodia needs an admin officer for customer service, replying to chats. 13,000 baht, rising to 15,000 baht after probation.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://prachataienglish.com/node/10170",
+  "suite": "real-fake"
+ },
+ {
+  "id": "rf-21",
+  "language": "English",
+  "home": "KR",
+  "text": "Overseas job opportunity. Earn millions of won per month. $7,000 to $14,000 a month plus accommodation, meals and airfare. Couples or friends welcome. There is no such thing as assault or detention. Contact us by Telegram ID.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.koreajoongangdaily.com/korea/false-job-ads-from-southeast-asia-continue-to-surface-amid-crimes-against-korean-nationals-in-cambodia/10563494",
+  "homeName": "South Korea",
+  "suite": "real-fake"
+ },
+ {
+  "id": "rf-22",
+  "language": "English",
+  "home": "TH",
+  "text": "Looking for jobs in Poipet. First come, first served. We are open for applicants for grey work. About 200 metres from the border gate. Please contact LINE.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://winrock.org/wp-content/uploads/2024/10/HRC-FC-report_Final-10.2024.pdf",
+  "suite": "real-fake"
+ },
+ {
+  "id": "rf-23",
+  "language": "English",
+  "home": "NP",
+  "text": "I have contacts who can arrange jobs in Serbia. Here is a scan of the Serbian employment visa and the job offer letter. The cost is €3,500 per person, pay with this QR code. Give me your original passports for visa processing.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://face2news.com/news/102243-delhi-police-busted-visa-fraud-racket-targeting-nepali-citizens-luring-them-with-fake-promises-of-employment-opportuniti/",
+  "suite": "real-fake"
+ },
+ {
+  "id": "rf-24",
+  "language": "English",
+  "home": "KE",
+  "text": "Qualified house girl/boy needed, several jobs country wide. Also jobs abroad Dubai , Saudi Arabia,Qatar. Fill the form on our Facebook page and WhatsApp us.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://africacheck.org/fact-checks/meta-programme-fact-checks/beware-facebook-pages-offering-jobs-other-countries",
+  "suite": "real-fake"
+ }
+]
