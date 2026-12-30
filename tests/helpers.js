@@ -1,4 +1,5 @@
 // A stand-in for the database and for the models, so every guard can be tested without the internet.
+import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { toRow } from '../src/lists.js';
 import { AiDown } from '../src/ai.js';
@@ -7,18 +8,7 @@ export const SCHEMA = `CREATE TABLE agencies(id INTEGER PRIMARY KEY,country TEXT
 CREATE TABLE lists(country TEXT PRIMARY KEY,authority TEXT,source_url TEXT,read_at TEXT,rows INTEGER,site_count INTEGER);`;
 
 /** Invented agencies. No real company is named in a test. */
-export const AGENCIES = {
-  BD: [
-    { name: 'Testwing Overseas Ltd.', licence: 'RL9001', phone: '01700000001', status: 'Active', validTo: '01/Jan/2030' },
-    { name: 'Samplebird International (P) Ltd', licence: 'RL9002', phone: '01700000002', status: 'Cancelled', validTo: '01/Jan/2020' },
-    { name: 'Mockriver Manpower Services', licence: 'RL9003', phone: '01700000003', status: 'Suspended', validTo: null },
-    { name: 'Twinname Travels', licence: 'RL9004', phone: null, status: 'Active', validTo: null },
-    { name: 'Twinname Travels Ltd', licence: 'RL9005', phone: null, status: 'Expired', validTo: null },
-    { name: 'Fakelake Recruiting', licence: 'RL9006', phone: null, status: 'Under Review', validTo: null },
-  ],
-  NP: [{ name: 'Paperhill Employment Pvt. Ltd.', licence: '901/070/71', phone: '01-5550001', status: 'Active', validTo: null }],
-  ID: [{ name: 'PT CONTOH KARYA MANDIRI', licence: null, phone: null, status: 'Aktif', validTo: null }],
-};
+export const AGENCIES = JSON.parse(readFileSync(new URL('./test-agencies.json', import.meta.url), 'utf8'));
 
 export function makeDb({ readAt = new Date().toISOString(), rows, siteCount, data = AGENCIES } = {}) {
   const raw = new DatabaseSync(':memory:');

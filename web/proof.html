@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0b0c12">
+<title>How we tested Before You Board</title><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top"><a class="brand" href="/"><img src="/icon.svg" alt="" width="24" height="24">Before You Board</a><a href="/">Check an offer</a></header>
+<main class="wide">
+  <h1>How it fails, and what happens then</h1>
+  <p class="lead">AI agents make mistakes, and scammers write to fool them. We took five published lists of how agents fail, matched every item to this product, and built a test that forces each failure.</p>
+  <div id="counts" class="counts"></div>
+  <section id="runs"><h2>Test offers</h2><p id="runs-empty" class="note">The full test run isn’t finished. Its results will show here, including the ones we got wrong.</p><div id="runs-body"></div></section>
+  <section><h2>Every failure we know about</h2><p>“Holds in code” means fixed code keeps the promise whatever the AI says. “Less likely” means it can still happen. “Open” means we can’t fix it.</p><div id="failures"></div></section>
+  <section><h2>The published lists, item by item</h2><p>This covers every item on these five lists. It can’t cover failures nobody has written down yet.</p><div id="published"></div></section>
+  <section><h2>Research behind the design</h2><div id="studies"></div></section>
+</main>
+<footer><p>Before You Board can’t tell you an offer is safe. It isn’t a government service.</p></footer>
+<script src="/proof.js" type="module"></script>
+</body>
+</html>

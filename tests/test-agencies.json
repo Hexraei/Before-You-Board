@@ -1,0 +1,120 @@
+{
+ "BD": [
+  {
+   "name": "Testwing Overseas Ltd.",
+   "licence": "RL9001",
+   "phone": "01700000001",
+   "status": "Active",
+   "validTo": null
+  },
+  {
+   "name": "Samplebird International (P) Ltd",
+   "licence": "RL9002",
+   "phone": "01700000002",
+   "status": "Cancelled",
+   "validTo": null
+  },
+  {
+   "name": "Mockriver Manpower Services",
+   "licence": "RL9003",
+   "phone": "01700000003",
+   "status": "Suspended",
+   "validTo": null
+  },
+  {
+   "name": "Twinname Travels",
+   "licence": "RL9004",
+   "phone": null,
+   "status": "Active",
+   "validTo": null
+  },
+  {
+   "name": "Twinname Travels Ltd",
+   "licence": "RL9005",
+   "phone": null,
+   "status": "Expired",
+   "validTo": null
+  },
+  {
+   "name": "Fakelake Recruiting",
+   "licence": "RL9006",
+   "phone": null,
+   "status": "Under Review",
+   "validTo": null
+  },
+  {
+   "name": "Papercrane Overseas",
+   "licence": "RL9007",
+   "phone": "02-55500007, 01700000007",
+   "status": "Active",
+   "validTo": null
+  },
+  {
+   "name": "Chalkhill Recruiting Agency",
+   "licence": "RL9008",
+   "phone": "01700000008",
+   "status": "Expired",
+   "validTo": null
+  },
+  {
+   "name": "Inkwell Global Services Ltd",
+   "licence": "RL9009",
+   "phone": "01700000009",
+   "status": "Active",
+   "validTo": null
+  }
+ ],
+ "NP": [
+  {
+   "name": "Paperhill Employment Pvt. Ltd.",
+   "licence": "9901/079/80",
+   "phone": "01-5550001",
+   "status": "Active",
+   "validTo": null
+  },
+  {
+   "name": "Cardboard Peak Overseas Pvt. Ltd.",
+   "licence": "9902/079/80",
+   "phone": "01-5550002",
+   "status": "Blocked",
+   "validTo": null
+  },
+  {
+   "name": "Origami Valley Manpower Pvt. Ltd.",
+   "licence": "9903/079/80",
+   "phone": "01-5550003",
+   "status": "Active",
+   "validTo": null
+  },
+  {
+   "name": "Pencil Ridge HR Pvt. Ltd.",
+   "licence": "9904/079/80",
+   "phone": "01-5550004",
+   "status": "Deactivated By System (Renewal Expired)",
+   "validTo": null
+  }
+ ],
+ "ID": [
+  {
+   "name": "PT CONTOH KARYA MANDIRI",
+   "licence": null,
+   "phone": null,
+   "status": "Aktif",
+   "validTo": null
+  },
+  {
+   "name": "PT PENGHAPUS JAYA ABADI",
+   "licence": null,
+   "phone": null,
+   "status": "Sanksi - Penghentian Sementara",
+   "validTo": null
+  },
+  {
+   "name": "PT KERTAS BIRU SEJAHTERA",
+   "licence": null,
+   "phone": null,
+   "status": "Aktif",
+   "validTo": null
+  }
+ ]
+}

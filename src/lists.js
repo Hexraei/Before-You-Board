@@ -80,7 +80,8 @@ export async function findAgency(db, country, name) {
   if (key.length < 3) return { kind: 'none', rows: [], similar: [] };
   const { results } = await db.prepare('SELECT * FROM agencies WHERE country = ? AND (norm = ? OR former = ?) LIMIT 10').bind(country, key, key).all();
   let rows = results.map(row);
-  if (rows.length > 1) {
+  // The legal ending settles it only when the offer writes one. Recruiters often leave it out.
+  if (rows.length > 1 && strictKey(name) !== key) {
     const same = rows.filter((r) => strictKey(r.name) === strictKey(name));
     if (same.length === 1) rows = same;
   }

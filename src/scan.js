@@ -73,8 +73,8 @@ export function redact(text) {
 }
 
 const VISA = [
-  ['tourist', /tourist\s*visa|visa\s*turis|turis\s*dulu|visa\s*ya\s*utalii|turista|sightseeing visa|टूरिस्ट\s*वी[जज़]ा|पर्यटक\s*(?:वी[जज़]ा|भिसा)|टुरिस्ट\s*भिसा|ট[ুূ]রিস্ট\s*ভিসা|ট্যুরিস্ট\s*ভিসা|சுற்றுலா\s*விசா|นักท่องเที่ยว/iu],
-  ['visit', /visit(?:or|ing)?\s*visa|visa\s*kunjungan|भिजिट\s*भिसा|विज़?िट\s*वी[जज़]ा|ভিজিট\s*ভিসা/iu],
+  ['tourist', /tourist\s*visa|visa\s*turis|turis\s*dulu|visa\s*ya\s*utalii|turista|sightseeing visa|टूरिस्ट\s*वीज\u093c?ा|पर्यटक\s*(?:वीज\u093c?ा|भिसा)|टुरिस्ट\s*भिसा|ট[ুূ]রিস্ট\s*ভিসা|ট্যুরিস্ট\s*ভিসা|சுற்றுலா\s*விசா|นักท่องเที่ยว/iu],
+  ['visit', /visit(?:or|ing)?\s*visa|visa\s*kunjungan|भिजिट\s*भिसा|विज\u093c?िट\s*वीज\u093c?ा|ভিজিট\s*ভিসা/iu],
   ['on_arrival', /visa[\s-]*on[\s-]*arrival|free\s*visa\s*entry|visa[\s-]*exempt/i],
 ];
 const NOT_VISA = /(?:\bnot\b|\bnever\b|don[’']?t|\bavoid\b|\bno\b|\bbukan\b|\bhindi\b|\bsio\b)[^.\n]{0,30}$/i;
@@ -87,7 +87,7 @@ export function findVisa(text) {
 }
 
 const DESK = /data\s*entry|typ(?:ing|ist)|customer\s*(?:service|support|care)|call\s*cent(?:er|re)|tele(?:sales|marketing|caller)|digital\s*market|marketing|social\s*media|computer|online|\bIT\b|translat|crypto|forex|casino|gaming|\bsales\b|\bchat\b|office|डाटा\s*एंट्री|डेटा\s*एंट्री|कंप्यूटर|कम्प्युटर|ডাটা\s*এন্ট্রি|ডেটা\s*এন্ট্রি|কম্পিউটার|டேட்டா\s*என்ட்ரி|கணினி|layanan\s*pelanggan|kantor|komputer|kompyuta|huduma\s*kwa\s*wateja/iu;
-const HANDS = /\b(?:driver|cook|chef|waiter|waitress|housekeep\w*|cleaner|hotel|restaurant|construction|mason|carpenter|plumber|electrician|welder|labou?rer|factory|garment|sewing|warehouse|farm\w*|fish\w*|nurse|caregiver|carer|nanny|domestic|security guard|mechanic|packer|packing|teacher)\b|ड्राइवर|मजदूर|मिस्त्री|होटल|कारखाना|চালক|শ্রমিক|রাঁধুনি|হোটেল|কারখানা|গার্মেন্টস|ஓட்டுநர்|சமையல்|தொழிற்சாலை|\b(?:sopir|supir|koki|pabrik|perawat|kasambahay|kusinero|dereva|mpishi|kiwanda)\b/iu;
+const HANDS = /\b(?:driver|cook|chef|waiter|waitress|housekeep\w*|cleaner|hotel|restaurant|construction|mason|carpenter|plumber|electrician|welder|labou?rer|factory|garment|sewing|warehouse|farm\w*|fish\w*|nurse|caregiver|carer|nanny|domestic|security guard|mechanic|packer|packing|teacher)s?\b|ड्राइवर|मजदूर|मिस्त्री|होटल|कारखाना|চালক|শ্রমিক|রাঁধুনি|হোটেল|কারখানা|গার্মেন্টস|ஓட்டுநர்|சமையல்|தொழிற்சாலை|\b(?:sopir|supir|koki|pabrik|perawat|kasambahay|kusinero|dereva|mpishi|kiwanda)\b/iu;
 /** Only plain words decide this. An agent's opinion of the job can't make a danger place milder. */
 export const jobKind = (text) => (DESK.test(text) || !HANDS.test(text) ? 'desk_or_unknown' : 'hands_on');
 
@@ -108,7 +108,7 @@ export function findPhones(text) {
 }
 
 /** Money asked from the worker, in the languages we test. The Reader finds more. */
-const FEE = /(?:processing|service|placement|registration|visa|agency|advance|deposit|security|training)\s*(?:fee|charge|deposit|payment)s?|pay\s+(?:us\s+)?(?:\S+\s+){0,3}(?:today|now|first|before|advance)|advance\s+(?:of\s+)?\S*\d|biaya\s+(?:proses|admin|administrasi|pendaftaran)|lipa\s+(?:kes|ksh|sh)|ada\s+ya|usindikaji|शुल्क|अग्रिम|एडवांस|फीस|খরচ|অগ্রিম|ফি\b|முன்பணம்|கட்டணம்|bayad|singil/iu;
+const FEE = /(?:processing|service|placement|registration|visa|agency|advance|deposit|security|training)\s*(?:fee|charge|deposit|payment)s?|\bfee\b[^.\n]{0,10}\d|\d[\d,.]*\s*fee\b|টাকা\s*(?:দিন|পাঠান|জমা)|रुपय[ेै]\s*(?:भेज|दे)|pay\s+(?:us\s+)?(?:\S+\s+){0,3}(?:today|now|first|before|advance)|advance\s+(?:of\s+)?\S*\d|biaya\s+(?:proses|admin|administrasi|pendaftaran)|lipa\s+(?:kes|ksh|sh)|ada\s+ya|usindikaji|शुल्क|अग्रिम|एडवांस|फीस|খরচ|অগ্রিম|ফি\b|முன்பணம்|கட்டணம்|bayad|singil/iu;
 const NOFEE = /\bno\s+(?:\w+\s+){0,2}(?:fees?|charges?)|free\s+of\s+(?:cost|charge)|zero\s+(?:cost|fee)|without\s+(?:any\s+)?(?:fees?|charge)|tanpa\s+biaya|walang\s+(?:placement\s+)?(?:fee|bayad)|bila\s+malipo|নিখরচায়|विना\s+शुल्क|निःशुल्क|नि:शुल्क/iu;
 export const findFee = (text) => FEE.test(text) && !NOFEE.test(text);
 
