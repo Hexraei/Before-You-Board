@@ -1,0 +1,57 @@
+// Who really sent this? A name and a licence number can be copied by anyone, so they prove nothing.
+// This file finds every way the offer asks to be reached or paid, and compares it with the government's record.
+import { asciiDigits, phoneKey, samePhone } from './text.js';
+import { findPhones } from './scan.js';
+
+const WALLET = /(?:bkash|nagad|rocket|e-?sewa|khalti|gcash|maya|dana|ovo|gopay|m-?pesa|paytm|phonepe|g-?pay|google pay|upi|western union|bank account|account (?:no|number)|a\/c|বিকাশ|নগদ|রকেট|इसेवा|खल्ती|पेटीएम|यूपीआई|ஜிபே|rekening|(?:send|pay|transfer|deposit)[^.\n]{0,40}\bto\b)[^.\n\d+]{0,30}$/iu;
+
+/** @returns {{kind:'phone'|'wallet'|'email'|'chat'|'link'|'account', value:string}[]} */
+export function findContacts(text) {
+  const t = asciiDigits(text);
+  const out = [];
+  const add = (kind, value) => { const v = value.replace(/[.,;:)\]]+$/, ''); if (v && !out.some((c) => c.value.toLowerCase() === v.toLowerCase())) out.push({ kind, value: v }); };
+  for (const m of t.matchAll(/(?:wa\.me|api\.whatsapp\.com\/send\/?\?phone=)\/?\+?(\d{7,15})/gi)) add('phone', `+${m[1]}`);
+  const rest = t.replace(/https?:\/\/\S+|(?:wa|t)\.me\/\S+/gi, ' ');
+  for (const p of findPhones(rest)) {
+    if (out.some((c) => c.kind === 'phone' && samePhone(phoneKey(c.value), phoneKey(p)))) continue;
+    add(WALLET.test(rest.slice(Math.max(0, rest.indexOf(p) - 80), rest.indexOf(p))) ? 'wallet' : 'phone', p);
+  }
+  for (const m of t.matchAll(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g)) add('email', m[0]);
+  for (const m of t.matchAll(/(?<![\w.+-])[\w.-]{2,}@[a-z]{2,12}(?![\w.-]*\.\w)\b/gi)) add('account', m[0]); // a UPI name such as someone@bank
+  for (const m of t.matchAll(/(?:t\.me|telegram\.me)\/\+?[\w-]+/gi)) add('chat', m[0]);
+  for (const m of t.matchAll(/(?<![\w.@/])@[a-z_]\w{3,}/gi)) add('chat', m[0]);
+  for (const m of t.matchAll(/(?:https?:\/\/|www\.)[^\s<>"']+/gi)) if (!/(?:wa\.me|t\.me|whatsapp\.com|telegram\.me)/i.test(m[0])) add('link', m[0]);
+  return out.slice(0, 12);
+}
+
+/** Lists hold stand-ins too: 123 agencies on Bangladesh's list have "1234567890". Those are no number at all. */
+const standIn = (n) => { const d = asciiDigits(n).replace(/\D/g, ''); return /^0*(?:1234567|9876543|7654321)/.test(d) || /^(\d)\1+$/.test(d.slice(-8)); };
+/** The numbers on a list, as the government writes them, ready to be called. */
+export const officialNumbers = (cell) => [...new Set(String(cell ?? '').split(/[,;/]|\bor\b/).map((s) => s.trim()).filter((s) => phoneKey(s) && !standIn(s)))].slice(0, 4);
+
+const digits = (v) => asciiDigits(v).replace(/\D/g, '').replace(/^0+/, '');
+/** One wrong digit, or two swapped. The kind of difference nobody notices on a phone screen. */
+export function oneDigitOff(a, b) {
+  const n = Math.min(digits(a).length, digits(b).length, 10);
+  if (n < 7) return false;
+  const x = digits(a).slice(-n);
+  const y = digits(b).slice(-n);
+  const diff = [...x].map((_, i) => i).filter((i) => x[i] !== y[i]);
+  return diff.length === 1 || (diff.length === 2 && diff[1] === diff[0] + 1 && x[diff[0]] === y[diff[1]] && x[diff[1]] === y[diff[0]]);
+}
+
+const CODE = { BD: '880', NP: '977', ID: '62', PH: '63' };
+/** Written with another country's code, so it can't be the listed number, however its last digits read. */
+const abroad = (v, country) => { const m = /^(?:\+|00)\s*(\d[\d\s().-]*)$/.exec(asciiDigits(v).trim()); return !!m && !!CODE[country] && !m[1].replace(/\D/g, '').startsWith(CODE[country]); };
+
+/** Holds each number in the offer against the government's record: listed, close or other. */
+export function compareContacts(listCell, contacts, country) {
+  const official = officialNumbers(listCell);
+  return contacts.map((c) => {
+    if (c.kind !== 'phone' && c.kind !== 'wallet') return { ...c, match: 'not_on_lists' };
+    if (!official.length || !phoneKey(c.value)) return { ...c, match: 'unknown' };
+    if (abroad(c.value, country)) return { ...c, match: 'other' };
+    if (official.some((l) => samePhone(phoneKey(c.value), phoneKey(l)))) return { ...c, match: 'listed' };
+    return { ...c, match: official.some((l) => oneDigitOff(c.value, l)) ? 'close' : 'other' };
+  });
+}

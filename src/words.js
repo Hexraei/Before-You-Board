@@ -22,13 +22,18 @@ export const FINDING = {
   LICENCE_NOT_FOUND: (d) => `Licence ${d.licence} isn’t on ${place(d.country)}’s list.`,
   AGENCY_NOT_FOUND: (d) => `${d.claimed} isn’t on ${place(d.country)}’s list of licensed agencies.`,
   STATUS_UNCLEAR: (d) => `The government’s list shows ${d.name} as “${d.status}”. We don’t know what that means, so ask the office.`,
-  LICENCE_ACTIVE: (d) => `${d.name} has a current licence (${d.licence}). Licensed agencies have also sent people into traps, so this isn’t proof.`,
+  LICENCE_ACTIVE: (d) => `${d.name} has a current licence (${d.licence}). Anyone can copy a name and a licence number, so this isn’t proof that ${d.name} wrote to you.`,
   NAME_ACTIVE: (d) => `An agency called ${d.name} is on the government’s list as active. Anyone can use its name, so call the agency itself.`,
-  PHONE_DIFFERENT: (d) => `The phone number in the offer isn’t the one on the government’s list for ${d.name}.`,
+  PHONE_DIFFERENT: (d) => `The number ${d.given} isn’t on the government’s list for ${d.name}. Someone may be using the agency’s name.`,
+  PHONE_CLOSE: (d) => `The number ${d.given} is almost the one on the government’s list for ${d.name}, but a digit is different.`,
+  PHONE_ADDED: (d) => `One number in the offer is on the government’s list for ${d.name}, but ${d.given} isn’t. A real number can be copied to make a false one look right.`,
+  PAY_ELSEWHERE: (d) => `They want money sent to ${d.given}. That number isn’t on the government’s list for ${d.name}.`,
+  JOBS_FROM_AGENCY: (d) => `The government’s list shows ${d.name} with approved “${d.title}” jobs in ${d.destination}. The agency can tell you if this offer is one of them.`,
+  JOBS_NOT_FROM_AGENCY: (d) => `The government’s list has ${d.count} approved “${d.title}” jobs in ${d.destination} today, and none is from ${d.name}. Titles vary, so ask the agency.`,
   JOBS_APPROVED: (d) => `The government’s list has ${d.count.toLocaleString('en')} approved jobs for “${d.title}” in ${d.destination} today. That doesn’t mean this one is among them.`,
   JOBS_NONE: (d) => `The government’s list shows no approved job for “${d.title}” in ${d.destination} today. Titles vary, so ask for the approval number.`,
   LISTED_ELSEWHERE: (d) => `${d.name} is on ${place(d.country)}’s list. That licence is for hiring people there.`,
-  PHONE_SAME: (d) => `The phone number matches the one on the government’s list for ${d.name}.`,
+  PHONE_SAME: (d) => `The number ${d.given} is on the government’s list for ${d.name}. Anyone can copy it into a message, so it doesn’t show who wrote to you.`,
   COMPOUND_AREA: (d) => `The offer leads to ${d.place}. ${d.by} names it as an area where people are held and forced to run scams.`,
   COMPOUND_NAMED: (d) => `The offer mentions ${d.place}. ${d.by} names it as an area where people are held and forced to run scams.`,
   GATEWAY_TOWN: (d) => `The route goes through ${d.place}, a border town next to known scam compounds.`,
@@ -61,6 +66,9 @@ export const GAP = {
   LIST_PARTIAL: (d) => `Our copy of ${place(d.country)}’s list is missing some agencies, so not finding a name there proves nothing.`,
   NAME_NOT_IN_OFFER: (d) => `Licence ${d.licence} belongs to ${d.name}, and the offer doesn’t clearly use that name. Ask who is really hiring you.`,
   NAME_OTHER_SCRIPT: () => 'The offer writes the agency’s name in different letters from the government’s list, so we couldn’t compare them. Ask for the name in English letters and the licence number.',
+  CONTACT_NOT_LISTED: (d) => `We couldn’t check ${d.given}. The government’s list doesn’t hold email, chat or payment names.`,
+  NO_CONTACT: (d) => `The offer uses the name ${d.name} but gives no phone number we could compare, so we can’t tell who wrote it.`,
+  NO_OFFICIAL_NUMBER: (d) => `Our copy of the government’s list has no phone number for ${d.name}, so we can’t tell who wrote this.`,
   TOO_LONG: () => 'The offer is very long, so our AI only read the first part. The plain checks read all of it.',
   CHECK_SKIPPED: () => 'One of the checks that must always run didn’t finish.',
   LANGUAGE_UNTESTED: (d) => `We haven’t tested ${d.language} yet, so we may have missed something.`,
@@ -80,6 +88,17 @@ export const QUESTION = {
   approval: ['What is the government approval number for this job?', 'A good answer is a number the government office can confirm.'],
   contract: ['Can I read the signed contract at home before I pay or travel?', 'A good answer is yes, with the pay, hours and employer written in it.'],
   fee: ['What exactly is this payment for, and can I have an official receipt?', 'A good answer is a receipt from the licensed agency, for a fee the government allows.'],
+};
+
+/** The step that settles it: call the agency on the government's number, never the one in the offer. */
+export const CALL = {
+  title: 'Is it really them?',
+  lead: 'Anyone can copy an agency’s name and licence. Call the agency yourself, on this number from the government’s list.',
+  ask: 'Did your office make this offer, and does the person who wrote to me work for you?',
+  read: 'Read them this from the offer',
+  fake: 'A call that comes to you from this number proves nothing, because caller numbers can be faked. Hang up and dial it yourself.',
+  none: 'We have no government phone number for this agency. Get it from the office below, and don’t use the one in the offer.',
+  no: 'If they say no, tell the government office that someone is using the agency’s name.',
 };
 
 /** Three questions, chosen by what the offer leaves out. */

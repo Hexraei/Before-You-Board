@@ -1,5 +1,5 @@
 // The government recruiter lists: where each one lives, how to read it, and how to search the saved copy.
-import { nameKey, strictKey, licenceKey, formerName, phoneKeys, phoneKey, samePhone, similarity } from './text.js';
+import { nameKey, strictKey, licenceKey, formerName, similarity } from './text.js';
 
 /** @typedef {{name:string, licence:string|null, status:string, state:'active'|'inactive'|'unclear', validTo:string|null, phone:string|null}} Agency */
 
@@ -30,9 +30,12 @@ export const LISTS = {
     country: 'Philippines', authority: 'Department of Migrant Workers, Philippines', url: 'https://portal.dmw.gov.ph/Public/RecruitmentDirectory/Directory.aspx', hasLicence: true, hasPhone: false, paged: true,
     siteCount: (html) => Number(/Agency directory\s*(?:<[^>]+>\s*)*([\d,]+)/i.exec(html)?.[1]?.replace(/,/g, '')) || null,
     parse: (html) => tableRows(html).filter((r) => r.length === 3 && r[2]).map((r) => ({ name: r[0].replace(/\s+(?:Land|Sea)-based$/i, ''), licence: /\d/.test(r[1]) ? r[1] : null, phone: null, status: r[2], validTo: null })),
-    state: { 'Valid License': 'active', 'Valid License - Provisional': 'active', Expired: 'inactive', Cancelled: 'inactive', Delisted: 'inactive', Suspended: 'inactive', 'Ceased Operations': 'inactive', 'Denied Renewal': 'inactive', Revoked: 'inactive', Forfeited: 'inactive', Closed: 'inactive', Inactive: 'inactive' },
+    state: { 'Valid License': 'active', 'Valid License - Provisional': 'active', Expired: 'inactive', Cancelled: 'inactive', Delisted: 'inactive', Suspended: 'inactive', 'Ceased Operations': 'inactive', 'Denied Renewal': 'inactive', Revoked: 'inactive', Forfeited: 'inactive', Closed: 'inactive', Inactive: 'inactive', 'Forever Banned': 'inactive', 'Suspended (Document Processing)': 'inactive', 'Valid License - Full': 'active' },
   },
 };
+
+/** The agencies in a page of approved Philippine jobs: position, country, agency. */
+export const jobAgencies = (html) => [...new Set(tableRows(html).filter((r) => r.length === 3 && r[2]).map((r) => r[2]))];
 
 export const COVERED = Object.keys(LISTS);
 export const MAX_AGE_DAYS = 30;
@@ -96,12 +99,4 @@ export async function findAgency(db, country, name) {
   const near = await db.prepare('SELECT name, norm FROM agencies WHERE country = ? AND norm LIKE ? LIMIT 400').bind(country, key.slice(0, 3).replace(/[%_]/g, '') + '%').all();
   const similar = near.results.map((r) => ({ name: r.name, s: similarity(key, r.norm) })).filter((r) => r.s >= 0.8).sort((a, b) => b.s - a.s).slice(0, 3).map((r) => r.name);
   return { kind: 'none', rows: [], similar };
-}
-
-/** Does any phone number in the offer appear on the government's list for this agency? */
-export function comparePhones(listCell, offered) {
-  const listed = phoneKeys(listCell);
-  const given = [...new Set(offered.map(phoneKey).filter(Boolean))];
-  if (!listed.length || !given.length) return 'unknown';
-  return given.some((g) => listed.some((l) => samePhone(g, l))) ? 'same' : 'different';
 }

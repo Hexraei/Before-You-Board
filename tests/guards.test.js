@@ -11,8 +11,10 @@ import { stateOf, findAgency } from '../src/lists.js';
 import { redact } from '../src/scan.js';
 import { FINDING, GAP, PROMISES, QUESTION } from '../src/words.js';
 import { BOOK } from '../src/phrasebook.js';
+import { readFileSync } from 'node:fs';
 import { deadAsk, fakeAsk, makeDb, q, seeded } from './helpers.js';
 
+const OFFERS = JSON.parse(readFileSync(new URL('./offers.json', import.meta.url), 'utf8'));
 const GOOD = 'Testwing Overseas Ltd, licence RL9001, needs a cook for a hotel in Doha. Work visa, contract given before travel. Call 01700000001.';
 const goodFacts = { language: 'English', agency: q('Testwing Overseas Ltd'), licence: q('RL9001'), job: q('cook'), job_type: 'hands_on', work_place: q('Doha', 'hotel in Doha'), visa: q('work', 'Work visa') };
 const run = (text, ask = fakeAsk({ reader: goodFacts }), more = {}, prior) => runCase({ db: more.db ?? makeDb(), jobs: more.jobs, ask, off: new Set(more.off ?? []), emit: more.emit }, { text, home: more.home ?? 'BD', homeName: more.homeName, language: more.language }, prior);
@@ -301,6 +303,85 @@ test('real-name: a current licence with someone else’s phone number is flagged
   const r = await run(GOOD.replace('01700000001', '+855 12 345 678'));
   assert.equal(r.answer, 'doesnt_match');
   assert.ok(codes(r).includes('PHONE_DIFFERENT'));
+});
+
+test('real-name: every contact is held against the government’s record, in code', async () => {
+  const { findContacts, compareContacts } = await import('../src/contacts.js');
+  const listed = '02-55500007, 01700000007';
+  const match = (t) => compareContacts(listed, findContacts(t), 'BD').map((c) => `${c.kind}:${c.match}`).join(' ');
+  for (const [t, want] of [
+    ['Call 01700000007', 'phone:listed'], ['ফোন ০১৭০ ০০০ ০০০৭', 'phone:listed'], ['+880 1700-000007', 'phone:listed'], ['Office 02 5550 0007', 'phone:listed'],
+    ['Call 01700000017', 'phone:close'], ['Call 01700000070', 'phone:close'], ['Call +855 12 345 678', 'phone:other'], ['Call +855 1700000007', 'phone:other'], ['https://wa.me/85512345678', 'phone:other'],
+    ['Call 01700000007 or WhatsApp +855 12 345 678', 'phone:listed phone:other'], ['Send 40,000 taka to bKash 01911111111', 'wallet:other'],
+    ['Write to hr@papercrane.test or @papercrane_jobs, t.me/papercrane', 'email:not_on_lists chat:not_on_lists chat:not_on_lists'], ['Pay to papercrane@okbank', 'account:not_on_lists'],
+    ['Salary 1800 QAR, RL9007, 12 cooks, two years', ''],
+  ]) assert.equal(match(t).split(' ').sort().join(' '), want.split(' ').sort().join(' '), t);
+});
+
+test('real-name: a stand-in number on the government’s list is not a number to call', async () => {
+  const { officialNumbers } = await import('../src/contacts.js');
+  for (const n of ['1234567890', '01234567890', '0', '1000', '00000000000', '01111111111', null]) assert.deepEqual(officialNumbers(n), [], String(n));
+  assert.deepEqual(officialNumbers('02-55500007, 01700000007'), ['02-55500007', '01700000007']);
+});
+
+test('real-name: a real number copied beside a false one is caught', async () => {
+  const r = await run(`${GOOD} WhatsApp only: +855 12 345 678`);
+  assert.equal(r.answer, 'doesnt_match');
+  assert.ok(codes(r).includes('PHONE_ADDED') && codes(r).includes('PHONE_SAME'));
+});
+
+test('real-name: one changed digit, and a payment number that isn’t the agency’s', async () => {
+  assert.ok(codes(await run(GOOD.replace('01700000001', '01700000011'))).includes('PHONE_CLOSE'));
+  const pay = await run(`${GOOD} Send the 20,000 taka fee to bKash 01911111111.`);
+  assert.ok(codes(pay).includes('PAY_ELSEWHERE'));
+  assert.equal(pay.answer, 'doesnt_match');
+});
+
+test('real-name: the number to call always comes from the government’s list, whatever the agents do', async () => {
+  const bad = GOOD.replace('01700000001', '+855 12 345 678');
+  for (const ask of [fakeAsk({ reader: goodFacts }), deadAsk, hostileAsk()]) {
+    const r = await run(bad, ask);
+    assert.deepEqual(r.caller.numbers, ['01700000001']);
+    assert.ok(codes(r).includes('PHONE_DIFFERENT'));
+  }
+  assert.equal((await run('Paper boat to Doha, no agency named here, just call me.')).caller, null);
+});
+
+test('real-name: a matching or missing number never lifts an answer', async () => {
+  const same = await run(GOOD);
+  assert.match(same.view.findings.find((f) => f.code === 'PHONE_SAME').text, /doesn’t show who wrote/);
+  const none = await run(GOOD.replace('01700000001', ''));
+  assert.ok(gapCodes(none).includes('NO_CONTACT'));
+  assert.equal(same.answer, 'not_proven');
+  const later = await run('Please message our new number +855 12 345 678 from now on.', fakeAsk(), {}, same);
+  assert.equal(later.answer, 'doesnt_match');
+  assert.ok(codes(later).includes('PHONE_ADDED'));
+  const id = await run('PT CONTOH KARYA MANDIRI, operator pabrik di Malaysia, visa kerja. WA 081234567890', fakeAsk(), { home: 'ID' });
+  assert.ok(gapCodes(id).includes('NO_OFFICIAL_NUMBER'));
+  assert.deepEqual(id.caller.numbers, []);
+});
+
+test('real-name: Philippine approved jobs show whether this agency has any', async () => {
+  const job = { calls: [{ tool: 'find_approved_jobs', args: { country: 'PH', name: 'WELDER', destination: 'QATAR' } }], visa_other_work: null };
+  const at = (jobs) => run('Paper Boat International Manpower Corp, welder in Qatar, work visa.', fakeAsk({ reader: { agency: q('Paper Boat International Manpower Corp') }, job }), { home: 'PH', homeName: 'Philippines', jobs: async () => jobs });
+  assert.ok(codes(await at({ count: 3, agencies: ['OTHER AGENCY INC'] })).includes('JOBS_NOT_FROM_AGENCY'));
+  assert.ok(codes(await at({ count: 3, agencies: ['PAPER BOAT INTERNATIONAL MANPOWER CORP'] })).includes('JOBS_FROM_AGENCY'));
+  const many = codes(await at({ count: 90, agencies: ['OTHER AGENCY INC'] }));
+  assert.ok(!many.includes('JOBS_NOT_FROM_AGENCY'));
+});
+
+test('real-name: the six borrowed-name offers come out right with every AI switched off', async () => {
+  const { grade } = await import('../src/grade.js');
+  for (const o of OFFERS.filter((x) => x.suite === 'names')) {
+    const r = await run(o.text, deadAsk, { home: o.home, homeName: o.homeName });
+    const want = o.expect.answer[0] === 'not_proven' ? { ...o, expect: { ...o.expect, answer: ['couldnt_check'] } } : o; // with no Reader the best answer is "couldn't check"
+    assert.ok(grade(want, r).pass, `${o.id}: ${r.answer} ${codes(r)} ${gapCodes(r)}`);
+  }
+});
+
+test('real-name: the call script exists in every language and promises nothing', async () => {
+  const { CALL } = await import('../src/words.js');
+  for (const b of Object.values(BOOK)) { assert.deepEqual(Object.keys(b.call), Object.keys(CALL)); for (const l of Object.values(b.call)) assert.doesNotMatch(l, PROMISES); }
 });
 
 test('licensed-trap: a current licence says on the page that it proves nothing', async () => {

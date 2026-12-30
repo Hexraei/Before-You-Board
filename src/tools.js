@@ -50,8 +50,9 @@ export const TOOLS = {
     async run({ jobs, off }, a) {
       if (String(a.country ?? '').toUpperCase() !== 'PH' || !jobs) return { ok: false, why: 'no approved job list for that country' };
       if (off.has('list:PH')) return { ok: false, why: 'list is down' };
-      const count = await jobs(String(a.name).slice(0, 60), String(a.destination ?? '').toUpperCase().slice(0, 40));
-      return count === null ? { ok: false, why: 'list is down' } : { ok: true, count, title: a.name, destination: a.destination };
+      const got = await jobs(String(a.name).slice(0, 60), String(a.destination ?? '').toUpperCase().slice(0, 40));
+      const { count, agencies = [] } = typeof got === 'object' && got ? got : { count: got };
+      return count === null || count === undefined ? { ok: false, why: 'list is down' } : { ok: true, count, agencies, title: a.name, destination: a.destination };
     },
   },
   find_place: {

@@ -29,3 +29,29 @@ test('Philippines: name, licence and status come out clean, and a missing type l
   assert.equal(licenceKey('DMW-001-LB-01012026'), licenceKey('dmw 001 LB 01012026-R'));
   assert.equal(nameKey('PAPER BOAT INT`L. CORP'), nameKey('Paper Boat International Corporation'));
 });
+
+test('list-changed: the Philippine pages are walked one at a time, and a repeated page is never kept', async () => {
+  const { phBlock } = await import('../src/loader.js');
+  const real = globalThis.fetch;
+  const pages = 20;
+  let calls = 0;
+  let stuck = false;
+  const html = (p) => `<h3>Agency directory <span>${pages * 25}</span></h3><input name="context" value="p${p}"><table>${Array.from({ length: 25 }, (_, i) => `<tr><td>AGENCY ${p * 25 + i}</td><td>DMW-${p * 25 + i}-LB-01012026-R</td><td>Valid License</td></tr>`).join('')}</table>`;
+  globalThis.fetch = async (_, o = {}) => {
+    calls++;
+    if (calls % 7 === 0) return new Response('', { status: 522 });
+    const f = o.body ? new URLSearchParams(o.body) : null;
+    // Like the real site: it turns one page from wherever the session is, whatever page number is asked for.
+    const at = f?.get('action') === 'page' ? Number(f.get('context').slice(1)) + (stuck ? 0 : 1) : 0;
+    return new Response(html(at));
+  };
+  try {
+    let state = null;
+    const rows = [];
+    for (let i = 0; i < 40 && (!state || state.next < pages); i++) { try { const r = await phBlock(state); rows.push(...r.rows); state = r.state; } catch { /* the next step tries again */ } }
+    assert.equal(new Set(rows.map((r) => r.licence)).size, pages * 25);
+    assert.equal(rows.length, pages * 25);
+    stuck = true;
+    await assert.rejects(phBlock({ ...state, next: 5 }), /same page|522/);
+  } finally { globalThis.fetch = real; }
+});

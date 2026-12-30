@@ -52,6 +52,22 @@ There is no answer that says an offer is safe. The rules are in `src/decide.js`,
 
 "Not proven" needs three things that code checks itself: a fresh and complete list, an active record on it, and that record's name in the offer.
 
+## When the agency's name is real
+
+A name and a licence number can be copied by anyone, so they never count in an offer's favour. `src/contacts.js` finds every phone, WhatsApp link, payment number, email and chat name in the offer. No AI is involved.
+
+| In the offer | What the person is told |
+|---|---|
+| A number that isn't on the government's list for that agency | Doesn't match. Someone may be using the name |
+| The listed number with one digit changed or two swapped | Doesn't match, and which number to compare |
+| The real number, plus another one | Doesn't match. A real number can be copied to make a false one look right |
+| Money sent to a number that isn't the agency's | Doesn't match |
+| Only the listed number | Nothing changes. Anyone can copy it |
+| Only an email or chat name | We couldn't check it |
+| No number on the government's list, or a stand-in such as 1234567890 | We say so, and point to the office |
+
+The page then shows the agency's official number, what to ask, and a warning that an incoming call from that number proves nothing. For the Philippines it also checks whether the agency has any approved job like the one offered.
+
 ## When something breaks
 
 | What breaks | What happens |
@@ -82,5 +98,5 @@ The full list, with the test that forces each one, is in [FAILURES.md](FAILURES.
 - We hold lists for four countries. For everyone else the answer says so.
 - The list of danger places comes from an embassy warning and a May 2025 report. New places won't be on it.
 - A licensed agency can still send someone into a trap. No list can show that in advance.
-- We can't prove who is typing. A scammer can use a real agency's name, and a changed phone number is only a hint.
+- We can't prove who is typing. We compare every phone and payment number with the government's record and give the agency's official number to call. An insider, an out-of-date number, or a scammer who copies the real number and nothing else gets past that check, so the call is the step that settles it.
 - The fixed lines in seven languages were written with AI help and not yet checked by native speakers.

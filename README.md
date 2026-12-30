@@ -19,6 +19,7 @@ The message being checked is written by someone who may want to fool the checker
 - Agents look for facts and ask for look-ups. They never choose the answer.
 - Each fact needs the exact words from the offer, or code drops it.
 - "Not proven", the mildest answer, needs a current licence that code found on a fresh and complete list.
+- A real agency's name proves nothing, because anyone can copy it. Code compares every phone and payment number with the government's record, and the page gives the agency's official number to call.
 - When a source is down, old or has rows missing, "not found" stops counting as evidence.
 
 We took five published lists of how agent systems fail, matched all 68 items to this product, and wrote a test that forces each of our 40 failures. Some can't be fixed, and [docs/FAILURES.md](docs/FAILURES.md) says which.

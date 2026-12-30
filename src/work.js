@@ -60,13 +60,14 @@ export class Workbench extends DurableObject {
 
   async step(job) {
     const a = JSON.parse(job.args || '{}');
-    if (job.kind === 'jobs') return { finished: true, note: JSON.stringify({ ...a, count: await phJobs(a.position, a.destination) }) };
+    if (job.kind === 'jobs') return { finished: true, note: JSON.stringify({ ...a, ...(await phJobs(a.position, a.destination)) }) };
     if (job.kind === 'load' && LISTS[a.country]?.paged) {
-      if (job.at === 0) for (const k of (await this.ctx.storage.list({ prefix: 'block:' })).keys()) await this.ctx.storage.delete(k);
-      const { rows, siteCount, last, next } = await phBlock(job.at);
-      await this.ctx.storage.put(`block:${String(job.at).padStart(5, '0')}`, rows);
-      if (next < last) return { at: next, wait: 2000, note: `${next} of ${last} pages` };
-      const done = await save(this.env.DB, a.country, [...(await this.ctx.storage.list({ prefix: 'block:' })).values()].flat(), siteCount);
+      const st = this.ctx.storage;
+      if (job.at === 0) { for (const k of (await st.list({ prefix: 'block:' })).keys()) await st.delete(k); await st.delete('walk'); }
+      const { rows, pages, state } = await phBlock((await st.get('walk')) ?? null);
+      await st.put({ [`block:${String(job.at).padStart(5, '0')}`]: rows, walk: state });
+      if (state.next < pages) return { at: state.next, wait: 2000, note: `${state.next} of ${pages} pages` };
+      const done = await save(this.env.DB, a.country, [...(await st.list({ prefix: 'block:' })).values()].flat(), state.siteCount);
       return { finished: true, note: JSON.stringify(done) };
     }
     if (job.kind === 'load') return { finished: true, note: JSON.stringify(await load(this.env.DB, a.country)) };

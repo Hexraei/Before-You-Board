@@ -6,6 +6,7 @@ const SUITE = [
   ['full:final-sealed', '14 sealed offers, run once with the code frozen'],
   ['full:w1', '24 offers worded by a different AI, first try'],
   ['full:final-written', 'The same 24 after we fixed the misses'],
+  ['full:final-names', '6 offers that borrow a real agency’s name'],
   ['full:final-dev', '46 practice offers we built with'],
   ['code:final', 'All 60 with the AI switched off'],
   ['hostile:final', 'All 60 with every agent taken over'],

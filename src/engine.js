@@ -6,7 +6,8 @@
 import { AiDown } from './ai.js';
 import * as agents from './agents.js';
 import { grounded } from './agents.js';
-import { COVERED, LISTS, comparePhones, listInfo, listNames } from './lists.js';
+import { compareContacts, findContacts, officialNumbers } from './contacts.js';
+import { COVERED, LISTS, listInfo, listNames } from './lists.js';
 import { PLACES, findFee, findVisa, redact, scan } from './scan.js';
 import { LEVEL, decide } from './decide.js';
 import { asciiDigits, cleanText, licenceKey, nameKey, namesInText, squash, textHasName } from './text.js';
@@ -14,7 +15,7 @@ import { ACTION, FINDING, GAP, HEAD, PROMISES, QUESTION, pickQuestions } from '.
 import { makeToolbox } from './tools.js';
 import { bookFor } from './phrasebook.js';
 
-export const VERSION = '3';
+export const VERSION = '4';
 const LIMIT_MS = 45000;
 /** How much text the agents read. The code checks read all of it, up to MAX_TEXT. */
 export const AGENT_TEXT = 8000;
@@ -50,6 +51,9 @@ export async function runCase(env, offer, prior) {
 
   // 1. Plain code reads the offer first, all of it. This works with every model switched off.
   const code = scan(all, cleaned);
+  // Everything they have asked to be reached or paid at, in this message and the ones before it.
+  const contacts = [...findContacts(all), ...(prior?.contacts ?? [])].filter((c, i, l) => l.findIndex((x) => x.kind === c.kind && x.value === c.value) === i).slice(0, 16);
+  let caller = null;
   say('intake', `Read ${all.length} characters.${hidden ? ` Hid ${hidden} private number${hidden > 1 ? 's' : ''} before any AI saw them.` : ''}`);
   for (const why of code.tricks) add('TRICK_TEXT', { why });
   if (code.tricks.length) say('intake', 'Found text written to fool a checker. It is kept as evidence and never obeyed.', { guard: 'trick' });
@@ -103,7 +107,7 @@ export async function runCase(env, offer, prior) {
     findings.push(...keep);
     for (let i = gaps.length - 1; i >= 0; i--) if (gaps[i].by === 'rules') gaps.splice(i, 1);
     const put = (c, d, s) => add(c, d, 'rules', s);
-    recruiterFindings({ facts, country, covered, homeName, info, partial, results, all, prior, licences: licences(), sure: sure(), seenNames, phones: code.phones, add: put, gap: (c, d) => gap(c, d, 'rules') });
+    caller = recruiterFindings({ facts, country, covered, homeName, info, partial, results, all, prior, licences: licences(), sure: sure(), seenNames, contacts, add: put, gap: (c, d) => gap(c, d, 'rules') });
     routeFindings({ facts, code, results, all, add: put });
     if (prior) {
       for (const c of changes(prior.facts, told)) put('STORY_CHANGED', c);
@@ -214,10 +218,11 @@ export async function runCase(env, offer, prior) {
   say('decider', `${HEAD[verdict.answer]}. Fixed rules chose this from the findings. No AI is used in this step.`, { because: verdict.because });
   const out = {
     version: VERSION, answer: verdict.answer, because: verdict.because, held: verdict.held, was: prior?.answer ?? null, trapped: code.trapped || !!prior?.trapped,
-    facts, licences: licences().filter((l) => sure().has(licenceKey(l))), findings, gaps, home: country, lookups: done(), refusals: box.refusals(), trace, replies: (prior?.replies ?? 0) + (prior ? 1 : 0), ms: now() - start,
+    contacts, caller, facts, licences: licences().filter((l) => sure().has(licenceKey(l))), findings, gaps, home: country, lookups: done(), refusals: box.refusals(), trace, replies: (prior?.replies ?? 0) + (prior ? 1 : 0), ms: now() - start,
     questions: verdict.answer === 'stop' ? [] : pickQuestions({ licence: facts.licence, employer: facts.employer, visa: facts.visa?.value }, findings, gaps),
     view: view(verdict, facts, findings, gaps),
   };
+  if (caller) say('intake', `Compared ${contacts.length ? `${contacts.length} contact${contacts.length > 1 ? 's' : ''} in the offer` : 'the offer'} with the government’s record for ${caller.name}. ${caller.checks.some((c) => c.match === 'other' || c.match === 'close') ? 'Something doesn’t match.' : 'Nothing here shows who really wrote it.'}`);
   env.emit?.({ type: 'answer', result: out });
 
   // 10. The Writer translates the finished sentences. Any that fail a check stay in English.
@@ -272,17 +277,18 @@ export function changes(before, after) {
   return out;
 }
 
-function recruiterFindings({ facts, country, covered, homeName, info, partial, results, all, prior, licences, sure, seenNames, phones, add, gap }) {
+function recruiterFindings({ facts, country, covered, homeName, info, partial, results, all, prior, licences, sure, seenNames, contacts, add, gap }) {
+  let caller = null;
   const claimed = facts.agency?.value ?? null;
   const elsewhere = results.filter((r) => r.result?.ok && r.result.country && r.result.country !== country && r.result.kind === 'one' && textHasName(all, r.result.rows[0].name));
   for (const r of elsewhere) add('LISTED_ELSEWHERE', { name: r.result.rows[0].name, country: r.result.country }, sourceOf(r));
-  if (!covered) { gap('LIST_NONE', { country: homeName }); if (!claimed && !sure.size) gap('NO_AGENCY'); return; }
+  if (!covered) { gap('LIST_NONE', { country: homeName }); if (!claimed && !sure.size) gap('NO_AGENCY'); return null; }
   const got = results.filter((r) => (r.tool === 'find_licence' || r.tool === 'find_agency') && (r.args.country ?? '').toUpperCase() === country);
-  if (!info || got.some((r) => !r.result.ok && r.result.why === 'list is down')) { gap('LIST_DOWN', { country }); return; }
+  if (!info || got.some((r) => !r.result.ok && r.result.why === 'list is down')) { gap('LIST_DOWN', { country }); return null; }
   const list = LISTS[country];
   if (!info.fresh) gap('LIST_OLD', { country, readAt: info.readAt });
   if (!list.hasLicence) gap('NO_LICENCE_NUMBERS');
-  if (!claimed && !sure.size && !seenNames.length) { gap('NO_AGENCY'); return; }
+  if (!claimed && !sure.size && !seenNames.length) { gap('NO_AGENCY'); return null; }
 
   const inOffer = (row) => textHasName(all, row.name) || (row.former && textHasName(all, row.former)) || (prior?.findings ?? []).some((f) => f.d.name === row.name && ['LICENCE_ACTIVE', 'NAME_ACTIVE'].includes(f.code));
   const key = claimed ? nameKey(claimed) : null;
@@ -296,12 +302,25 @@ function recruiterFindings({ facts, country, covered, homeName, info, partial, r
     else if (row.state === 'unclear') add('STATUS_UNCLEAR', d, s);
     else if (!inOffer(row)) gap('NAME_NOT_IN_OFFER', d);
     else active.push({ row, r, byLicence });
-    if (list.hasPhone && inOffer(row)) {
-      const p = comparePhones(row.phone, phones);
-      if (p === 'different') add('PHONE_DIFFERENT', { name: row.name }, s);
-      if (p === 'same') add('PHONE_SAME', { name: row.name }, s);
-    }
+    if (inOffer(row)) whoSentIt(row, s);
   };
+
+  /** The offer names a real agency. Anyone can do that, so each contact is held against the government's record. */
+  function whoSentIt(row, s) {
+    const checks = compareContacts(row.phone, contacts, country);
+    const of = (m, k = 'phone') => checks.filter((c) => c.match === m && c.kind === k).map((c) => c.value);
+    const official = officialNumbers(row.phone);
+    const known = of('listed');
+    for (const n of of('close').slice(0, 2)) add('PHONE_CLOSE', { name: row.name, given: n }, s);
+    for (const n of of('other').slice(0, 2)) add(known.length ? 'PHONE_ADDED' : 'PHONE_DIFFERENT', { name: row.name, given: n }, s);
+    for (const n of [...of('other', 'wallet'), ...of('close', 'wallet')].slice(0, 2)) add('PAY_ELSEWHERE', { name: row.name, given: n }, s);
+    if (known.length) add('PHONE_SAME', { name: row.name, given: known[0] }, s);
+    const outside = checks.filter((c) => c.match === 'not_on_lists').map((c) => c.value).slice(0, 3);
+    if (outside.length) gap('CONTACT_NOT_LISTED', { given: outside.join(', ') });
+    if (!official.length) gap('NO_OFFICIAL_NUMBER', { name: row.name });
+    else if (!checks.some((c) => c.kind === 'phone')) gap('NO_CONTACT', { name: row.name });
+    if (row.state !== 'inactive' && !caller) caller = { name: row.name, licence: row.licence, numbers: official, checks: checks.map(({ kind, value, match }) => ({ kind, value, match })), source: s, country };
+  }
 
   // The lists are in Latin letters. A name written in another script can't be compared, so it proves nothing either way.
   const otherScript = !!claimed && !/[a-z]/i.test(claimed);
@@ -328,6 +347,17 @@ function recruiterFindings({ facts, country, covered, homeName, info, partial, r
     }
   }
   for (const { row, r, byLicence } of active) add(byLicence ? 'LICENCE_ACTIVE' : 'NAME_ACTIVE', { name: row.name, licence: row.licence, status: row.status }, sourceOf(r));
+  if (caller && country === 'PH') approvedFor(caller, results, add);
+  return caller;
+}
+
+/** Is the agency among those with approved jobs like this one? A copied name often has none. */
+function approvedFor(caller, results, add) {
+  const j = results.find((x) => x.tool === 'find_approved_jobs' && x.result.ok && x.result.count);
+  if (!j?.result.agencies?.length) return;
+  const has = j.result.agencies.some((n) => nameKey(n) === nameKey(caller.name));
+  if (has) add('JOBS_FROM_AGENCY', { name: caller.name, title: j.args.name, destination: j.args.destination });
+  else if (j.result.count <= 25) add('JOBS_NOT_FROM_AGENCY', { name: caller.name, title: j.args.name, destination: j.args.destination, count: j.result.count });
 }
 const sourceOf = (r) => ({ authority: r.result.info.authority, url: r.result.info.url, readAt: r.result.info.readAt });
 
@@ -385,7 +415,7 @@ export function sentences(v, hasBook = false) {
 }
 
 /** Names that must survive translation letter for letter. */
-const names = (out) => out.findings.flatMap((f) => [f.d.name, f.d.licence, f.d.claimed, ...(f.d.names ?? [])]).filter(Boolean);
+const names = (out) => [...out.findings, ...out.gaps].flatMap((f) => [f.d.name, f.d.licence, f.d.claimed, f.d.given, ...(f.d.names ?? [])]).filter(Boolean);
 const numbers = (s) => (asciiDigits(s).match(/\d+/g) ?? []).sort().join(',');
 
 export function lineOk(original, translated, keep) {
@@ -403,7 +433,7 @@ export function applyTranslation(v, t, keep, book = null, { answer, questions = 
   const findings = v.findings.map((f, i) => ({ ...f, text: pick(`f${i}`, f.text) }));
   const gaps = v.gaps.map((g, i) => ({ ...g, text: pick(`g${i}`, g.text) }));
   const out = book
-    ? { head: book.head[answer], action: book.action[answer], held: v.held ? book.held : null, questions: questions.map((k) => ({ ask: book.q[k][0], good: book.q[k][1] })), ui: book.ui }
+    ? { head: book.head[answer], action: book.action[answer], held: v.held ? book.held : null, call: book.call, questions: questions.map((k) => ({ ask: book.q[k][0], good: book.q[k][1] })), ui: book.ui }
     : { head: pick('head', v.head), action: pick('action', v.action), held: v.held ? pick('held', v.held) : null, questions: v.questions.map((q, i) => ({ ask: pick(`q${i}`, q.ask), good: pick(`a${i}`, q.good) })) };
   return { view: { ...out, findings, gaps }, kept, total };
 }

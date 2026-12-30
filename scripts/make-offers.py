@@ -136,7 +136,8 @@ def draw(lines):
 
 import sys; sys.path.insert(0, str(HERE / 'scripts'))
 from written import offers as written
-offers += written()
+from names import offers as names
+offers += written() + names()
 for o in offers:
     if 'picture' in o: o['file'] = draw(o['picture'])
 

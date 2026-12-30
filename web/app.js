@@ -155,6 +155,8 @@ function show() {
   }
   if (v.gaps.length) { box.append(el('h3', { textContent: ui.gaps })); for (const g of v.gaps) box.append(el('div', { className: 'finding' }, el('p', { textContent: g.text }))); }
 
+  showCall(r, v.call ?? CALL);
+
   const o = OFFICE[r.home];
   $('office').replaceChildren(el('h3', { textContent: 'Who to ask' }), ...(o ? [el('p', { textContent: o.name }), ...o.lines.map((l) => el('p', { className: 'line', textContent: l })), el('p', { className: 'small' }, el('a', { href: o.url, target: '_blank', rel: 'noopener noreferrer', textContent: 'Where we read these numbers' }))] : [el('p', { textContent: 'Your country’s labour ministry can tell you if a recruiter is licensed. Find its number yourself. Don’t use one the recruiter gives you.' })]));
 
@@ -163,6 +165,19 @@ function show() {
   $('copy').onclick = async () => { await navigator.clipboard?.writeText(v.questions.map((q, i) => `${i + 1}. ${q.ask}`).join('\n')).catch(() => {}); $('copy').textContent = 'Copied'; setTimeout(() => { $('copy').textContent = 'Copy the questions'; }, 1500); };
   $('reply').hidden = false;
   $('answer').value = '';
+}
+const CALL = { title: 'Is it really them?', lead: 'Anyone can copy an agency’s name and licence. Call the agency yourself, on this number from the government’s list.', ask: 'Did your office make this offer, and does the person who wrote to me work for you?', read: 'Read them this from the offer', fake: 'A call that comes to you from this number proves nothing, because caller numbers can be faked. Hang up and dial it yourself.', none: 'We have no government phone number for this agency. Get it from the office below, and don’t use the one in the offer.', no: 'If they say no, tell the government office that someone is using the agency’s name.' };
+/** The main next step when an offer names a real agency: ring the agency on the government's number, never the offer's. */
+function showCall(r, w) {
+  const c = r.caller;
+  $('call').hidden = !c;
+  if (!c) return;
+  const where = c.source && /^https:\/\//.test(c.source.url) ? el('p', { className: 'src' }, el('a', { href: c.source.url, target: '_blank', rel: 'noopener noreferrer', textContent: c.source.authority }), `, read ${day(c.source.readAt)}`) : null;
+  const say = [r.facts.job?.value, r.facts.work_place?.value, ...c.checks.map((x) => x.value)].filter(Boolean).slice(0, 5);
+  $('call').replaceChildren(
+    el('h3', { textContent: w.title }), el('p', { className: 'who', textContent: c.name }),
+    ...(c.numbers.length ? [el('p', { textContent: w.lead }), ...c.numbers.map((n) => el('a', { className: 'dial', href: `tel:${n.replace(/[^\d+]/g, '')}`, textContent: n })), el('blockquote', { textContent: w.ask }), ...(say.length ? [el('p', { className: 'small', textContent: `${w.read}: ${say.join(' · ')}` })] : []), el('p', { textContent: w.fake })] : [el('p', { textContent: w.none }), el('blockquote', { textContent: w.ask })]),
+    el('p', { textContent: w.no }), where ?? '');
 }
 $('english').onclick = () => { english = !english; show(); };
 $('again').onclick = () => { current = null; history.replaceState(null, '', '/'); $('case').hidden = true; $('ask').hidden = false; scrollTo(0, 0); };

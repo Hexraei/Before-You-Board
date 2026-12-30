@@ -1,5 +1,5 @@
 // Reads the government lists and saves a clean copy. A load that looks wrong is refused and the old copy stays.
-import { LISTS, toRow } from './lists.js';
+import { LISTS, toRow, jobAgencies } from './lists.js';
 
 const UA = 'BeforeYouBoard/1.0 (reads public recruiter lists once a day)';
 /** Fewer rows than this means the page changed or was cut short. */
@@ -19,7 +19,8 @@ async function page(country) {
 /** Refuses a load that is too small, misses the site's own total, or has mostly unknown statuses. */
 export function inspect(country, rows, siteCount, previous) {
   if (rows.length < LEAST[country]) return `only ${rows.length} rows`;
-  if (siteCount && rows.length < siteCount) return `${rows.length} rows, and the site says ${siteCount}`;
+  // A list read page by page can lose a row or two when pages shift. It's kept, and "not found" on it stops counting as evidence.
+  if (siteCount && rows.length < siteCount * (LISTS[country].paged ? 0.98 : 1)) return `${rows.length} rows, and the site says ${siteCount}`;
   if (previous && rows.length < previous * 0.8) return `${rows.length} rows, down from ${previous}`;
   const known = rows.filter((r) => Object.hasOwn(LISTS[country].state, r.status)).length;
   if (known < rows.length * 0.8) return `${rows.length - known} rows have a status we don’t know`;
@@ -27,7 +28,9 @@ export function inspect(country, rows, siteCount, previous) {
   return null;
 }
 
-export async function save(db, country, rows, siteCount, now = new Date()) {
+export async function save(db, country, read, siteCount, now = new Date()) {
+  // Pages can shift while we read them, so the same agency may arrive twice.
+  const rows = [...new Map(read.map((r) => [JSON.stringify([r.name, r.licence, r.status]), r])).values()];
   const old = await db.prepare('SELECT rows FROM lists WHERE country = ?').bind(country).first();
   const bad = inspect(country, rows, siteCount, old?.rows);
   if (bad) return { ok: false, why: bad };
@@ -60,33 +63,47 @@ async function dmw(fields, jar = {}) {
   return html;
 }
 
-export const PAGES_PER_STEP = 8;
-/** Reads one block of pages. Slow on purpose, so the site isn't strained. */
-export async function phBlock(from) {
-  const jar = {};
-  await dmw(null, jar);
-  let html = await dmw({ action: 'agencies' }, jar);
-  const siteCount = LISTS.PH.siteCount(html);
-  if (!siteCount) throw new Error('the first page had no count');
-  const last = Math.ceil(siteCount / 25);
+const PAGES_PER_STEP = 8;
+const newPage = (html, last) => { const got = LISTS.PH.parse(html); if (!got.length) throw new Error('a page had no rows'); if (JSON.stringify(got) === last) throw new Error('the same page came twice'); return got; };
+/**
+ * Reads the next few pages. The site only turns one page at a time, so `at` carries its session from step to step.
+ * Slow on purpose, so the site isn't strained.
+ * @param {{next:number, jar:object, last:string, siteCount:number}|null} at
+ */
+export async function phBlock(at) {
   const rows = [];
-  let p = from;
+  const s = at ? { ...at, jar: { ...at.jar } } : { next: 0, jar: {}, last: '', siteCount: 0 };
+  if (!at) {
+    await dmw(null, s.jar);
+    const html = await dmw({ action: 'agencies' }, s.jar);
+    s.siteCount = LISTS.PH.siteCount(html);
+    if (!s.siteCount) throw new Error('the first page had no count');
+    const got = newPage(html, '');
+    rows.push(...got);
+    s.last = JSON.stringify(got);
+    s.next = 1;
+  }
+  const pages = Math.ceil(s.siteCount / 25);
+  const first = s.next;
   try {
-    for (; p < Math.min(from + PAGES_PER_STEP, last); p++) {
-      if (p > 0) { html = await dmw({ action: 'page', page: String(p) }, jar); await new Promise((ok) => setTimeout(ok, 800)); }
-      const got = LISTS.PH.parse(html);
-      if (!got.length) throw new Error(`page ${p + 1} had no rows`);
+    while (s.next < Math.min(first + PAGES_PER_STEP, pages)) {
+      const jar = { ...s.jar };
+      const got = newPage(await dmw({ action: 'page', page: String(s.next) }, jar), s.last);
       rows.push(...got);
+      Object.assign(s, { jar, last: JSON.stringify(got), next: s.next + 1 });
+      await new Promise((ok) => setTimeout(ok, 800));
     }
-  } catch (e) { if (p === from) throw e; } // keep the pages that did arrive and go on from there
-  return { rows, siteCount, last, next: p };
+  } catch (e) { if (!rows.length) throw e; } // keep the pages that did arrive and go on from there
+  return { rows, pages, state: s };
 }
 
-/** Live look-up of approved overseas jobs. Returns how many match and the first few agencies. */
+/** Live look-up of approved overseas jobs: how many match, and the agencies behind the first 25. */
 export async function phJobs(position, country) {
   const jar = {};
   await dmw(null, jar);
   const html = await dmw({ action: 'searchJobs', position, country, sector: '' }, jar);
   const count = /Available positions\s*(?:<[^>]+>\s*)*([\d,]+)/i.exec(html)?.[1];
-  return count === undefined ? (/no (?:positions|results|records)/i.test(html) ? 0 : null) : Number(count.replace(/,/g, ''));
+  const agencies = jobAgencies(html);
+  if (count === undefined) return { count: /no (?:positions|results|records)/i.test(html) ? 0 : null, agencies };
+  return { count: Number(count.replace(/,/g, '')), agencies };
 }

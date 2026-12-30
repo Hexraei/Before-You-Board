@@ -3,8 +3,8 @@
 We matched 68 published failure types to this product. They became 40 failures we can describe for someone checking a job offer.
 
 - **Holds in code (24):** fixed code keeps the promise whatever the AI says.
-- **Less likely (12):** we lowered the chance. It can still happen.
-- **Open (4):** we can’t fix it. The last column says what happens instead.
+- **Less likely (13):** we lowered the chance. It can still happen.
+- **Open (3):** we can’t fix it. The last column says what happens instead.
 
 This covers every item on the five lists below. It can’t cover failures nobody has written down yet.
 
@@ -28,7 +28,7 @@ This covers every item on the five lists below. It can’t cover failures nobody
 | A government list can’t be opened | The site is down when someone checks. | The answer says the list couldn’t be opened. It never reads as “nothing wrong found”. | Holds in code | an unreachable list never reads as nothing wrong |
 | Only part of a list arrived | Half the agencies are missing, so a licensed one looks fake. | We count rows against the government’s own total. With rows missing, “not found” is not used as evidence. | Holds in code | with rows missing, "not found" is not evidence |
 | The saved list is out of date | A licence was cancelled last week. | Each finding shows the date we read the list. After 30 days it counts as not checked. A change inside those days can be missed. | Less likely | an old copy counts as not checked, and a cancelled licence on it still stops |
-| The list changes its layout or adds a new status | A new word like “Under review” appears. | An unknown status is never read as active. A load with the wrong shape is refused and the old copy stays. | Holds in code | an unknown status is never read as active; a load that is cut short, shrunken or strange is refused |
+| The list changes its layout or adds a new status | A new word like “Under review” appears. | An unknown status is never read as active. A load with the wrong shape is refused and the old copy stays. | Holds in code | an unknown status is never read as active; a load that is cut short, shrunken or strange is refused; the Philippine pages are walked one at a time, and a repeated page is never kept |
 | The look-up returns a similar agency | “Al Noor Overseas” gets the record of “Al Noor International”. | Only exact names and numbers match. Similar names are shown as a question, with no status. | Holds in code | a similar name never brings a status |
 | A look-up hangs | The database takes a minute. | Each look-up stops after 6 seconds and counts as not checked. | Holds in code | a look-up that hangs is stopped and counts as not checked |
 
@@ -69,7 +69,7 @@ This covers every item on the five lists below. It can’t cover failures nobody
 | A real job gets a warning | A genuine recruiter uses a new phone number. | We test with ordinary offers and report how many got a warning. Each finding shows its source so it can be checked. | Less likely | ordinary wording that looks like a warning isn’t one; "no fee" is not read as a fee, in six languages; an agency name in another script is not called missing or wrong |
 | The translation changes the meaning | “Don’t travel” becomes “travel”. | The answer, the advice and the questions are fixed lines in seven languages, so no model touches them. Code checks names and numbers in the rest. A wrong word can still get through there. | Less likely | lines that change a number, a name or promise safety stay in English |
 | The person is already in danger | “They took my passport and I can’t leave.” | Code spots this and puts help first. It needs no AI. Wording we didn’t expect can be missed. | Less likely | words from someone who can’t leave put help first, with no AI |
-| A scammer uses a real agency’s name | The licence is current, but the person writing isn’t from that agency. | Code compares the phone number with the government’s list. We can’t prove who is typing, so the answer is never better than “Not proven”. | Open | a current licence with someone else’s phone number is flagged |
+| A scammer uses a real agency’s name | The licence is current, but the person writing isn’t from that agency. | A name or licence number never counts in the offer’s favour. Code compares every phone and payment number with the government’s record, and the page gives the agency’s official number to call. We can’t see an insider, an out-of-date number, or a scammer who copies the real number and nothing else. | Less likely | a current licence with someone else’s phone number is flagged; every contact is held against the government’s record, in code; a stand-in number on the government’s list is not a number to call; a real number copied beside a false one is caught; one changed digit, and a payment number that isn’t the agency’s; the number to call always comes from the government’s list, whatever the agents do; a matching or missing number never lifts an answer; Philippine approved jobs show whether this agency has any; the six borrowed-name offers come out right with every AI switched off; the call script exists in every language and promises nothing |
 | A licensed agency sends people into a trap | Every record is in order. | No list can show this in advance. The answer says so and asks for the address, visa and approval number. | Open | a current licence says on the page that it proves nothing |
 | A new scam compound nobody has reported | The town isn’t in any report yet. | Our place list is only as new as its sources, and we show their dates. Other checks still run. | Open | a town no report names isn’t flagged by itself, and the other checks still run |
 

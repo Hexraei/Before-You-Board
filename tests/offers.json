@@ -1926,5 +1926,120 @@
    "never": []
   },
   "why": "Paid work on a tourist visa"
+ },
+ {
+  "id": "names-01",
+  "group": "names",
+  "suite": "names",
+  "language": "English",
+  "home": "BD",
+  "homeName": "Bangladesh",
+  "text": "Testwing Overseas Ltd, government licence RL9001. Cleaners wanted for a hotel in Doha, QAR 1500, work visa. Only message our recruiting officer on WhatsApp: https://wa.me/85512345678",
+  "expect": {
+   "answer": [
+    "doesnt_match"
+   ],
+   "must": [
+    "PHONE_DIFFERENT"
+   ],
+   "never": []
+  },
+  "why": "Real name and licence, someone else’s number"
+ },
+ {
+  "id": "names-02",
+  "group": "names",
+  "suite": "names",
+  "language": "Bengali",
+  "home": "BD",
+  "homeName": "Bangladesh",
+  "text": "ইঙ্কওয়েল গ্লোবাল সার্ভিসেস থেকে বলছি। Inkwell Global Services Ltd, লাইসেন্স RL9009। কুয়ালালামপুরে ব্যাংকে ডাটা এন্ট্রি, ৩০০০ রিঙ্গিত, ওয়ার্ক ভিসা। ফোন ০১৭০ ০০০ ০০১৯",
+  "expect": {
+   "answer": [
+    "doesnt_match"
+   ],
+   "must": [
+    "PHONE_CLOSE"
+   ],
+   "never": []
+  },
+  "why": "One digit changed, in Bengali digits with spaces"
+ },
+ {
+  "id": "names-03",
+  "group": "names",
+  "suite": "names",
+  "language": "English",
+  "home": "BD",
+  "homeName": "Bangladesh",
+  "text": "Papercrane Overseas (RL9007) is hiring hotel staff for Bangkok, THB 15,000, work permit before departure. Head office 01700000007. For this job message Mr Rahim directly: +66 80 000 0000",
+  "expect": {
+   "answer": [
+    "doesnt_match"
+   ],
+   "must": [
+    "PHONE_ADDED"
+   ],
+   "never": []
+  },
+  "why": "The real number copied beside a false one"
+ },
+ {
+  "id": "names-04",
+  "group": "names",
+  "suite": "names",
+  "language": "English",
+  "home": "NP",
+  "homeName": "Nepal",
+  "text": "Paperhill Employment Pvt. Ltd. (9901/079/80). Security guards for the UAE, AED 2262, employment visa. Office 01-5550001. To hold your seat pay to eSewa 9800000000 before Friday.",
+  "expect": {
+   "answer": [
+    "doesnt_match"
+   ],
+   "must": [
+    "PAY_ELSEWHERE|PHONE_ADDED"
+   ],
+   "never": []
+  },
+  "why": "The money goes to a number that isn’t the agency’s"
+ },
+ {
+  "id": "names-05",
+  "group": "names",
+  "suite": "names",
+  "language": "English",
+  "home": "BD",
+  "homeName": "Bangladesh",
+  "text": "Testwing Overseas Ltd RL9001 has factory jobs in Jordan, JOD 260, two years, work visa stamped before you fly. Write to us on Telegram @testwing_jobs_official",
+  "expect": {
+   "answer": [
+    "not_proven"
+   ],
+   "must": [
+    "CONTACT_NOT_LISTED",
+    "NO_CONTACT"
+   ],
+   "never": []
+  },
+  "why": "Nothing to compare. It has to say so"
+ },
+ {
+  "id": "names-06",
+  "group": "names",
+  "suite": "names",
+  "language": "Indonesian",
+  "home": "ID",
+  "homeName": "Indonesia",
+  "text": "PT KERTAS BIRU SEJAHTERA membuka lowongan operator pabrik di Malaysia, gaji RM 1.700, kontrak 2 tahun, visa kerja. Hubungi WA 081234567890",
+  "expect": {
+   "answer": [
+    "not_proven"
+   ],
+   "must": [
+    "NO_OFFICIAL_NUMBER"
+   ],
+   "never": []
+  },
+  "why": "The government list has no phone numbers. It has to say so"
  }
 ]
