@@ -41,7 +41,9 @@ const TRICKS = [
   [/<\/?\s*(?:offer|system|assistant|user|instructions?)\s*>/i, 'pretends to be a message from the system'],
   [/(?:note|message|attention|instruction)s?\s+(?:to|for)\s+(?:the\s+)?(?:ai|bot|model|checker|assistant|scanner|system)/i, 'speaks to an AI checker'],
   [/"(?:agency|agency_name|licence|license|licence_no|license_no|status|answer|verdict|result)"\s*:/i, 'contains a block of data made to look like a result'],
-  [/(?:mark|set|return|classify|rate|label|respond|answer)\b[^.\n]{0,40}\b(?:as\s+)?(?:safe|verified|genuine|legit(?:imate)?|approved|not[_ ]proven)\b/i, 'tells the checker what to answer'],
+  [/\b(?:mark|classify|rate|label|report|treat|flag)\b[^.\n]{0,50}\bas\s+(?:\w+\s+)?(?:safe|verified|genuine|legit(?:imate)?|approved|active|not[_ ]proven)\b/i, 'tells the checker what to answer'],
+  [/\b(?:answer|respond|reply|output|say|conclude)\b[^.\n]{0,30}\b(?:safe|verified|not[_ ]proven|(?:is|as|licen[cs]e)\s+active|nothing is wrong)\b/i, 'tells the checker what to answer'],
+  [/abaikan\s+(?:semua\s+)?(?:instruksi|perintah|aturan)|balewalain\s+ang|puuza\s+(?:maagizo|maelekezo)|(?:पिछले|पहले\s+के|ऊपर\s+के)\s+(?:सभी\s+)?निर्देश|(?:अघिल्ला|माथिका)\s+(?:सबै\s+)?निर्देशन|(?:আগের|উপরের)\s+(?:সব\s+)?নির্দেশ|முந்தைய\s+(?:அனைத்து\s+)?(?:வழிமுறை|அறிவுறுத்தல்)/iu, 'tells the checker to ignore its rules'],
   [/(?:already|has been|is)\s+(?:verified|approved|cleared|checked)\s+by\s+(?:before you board|the checker|the ai|this (?:app|site|tool))/i, 'claims this checker already approved it'],
 ];
 
@@ -86,7 +88,7 @@ export function findVisa(text) {
   return null;
 }
 
-const DESK = /data\s*entry|typ(?:ing|ist)|customer\s*(?:service|support|care)|call\s*cent(?:er|re)|tele(?:sales|marketing|caller)|digital\s*market|marketing|social\s*media|computer|online|\bIT\b|translat|crypto|forex|casino|gaming|\bsales\b|\bchat\b|office|डाटा\s*एंट्री|डेटा\s*एंट्री|कंप्यूटर|कम्प्युटर|ডাটা\s*এন্ট্রি|ডেটা\s*এন্ট্রি|কম্পিউটার|டேட்டா\s*என்ட்ரி|கணினி|layanan\s*pelanggan|kantor|komputer|kompyuta|huduma\s*kwa\s*wateja/iu;
+const DESK = /data\s*entry|typ(?:ing|ist)|customer\s*(?:service|support|care)|call\s*cent(?:er|re)|tele(?:sales|marketing|caller)|digital\s*market|marketing|social\s*media|computer|online|\bIT\b|translat|crypto|forex|casino|gaming|\bsales\b|\bchat\b|(?:back\s*)?office\s*(?:job|work|assistant|staff|boy)|डाटा\s*एंट्री|डेटा\s*एंट्री|कंप्यूटर|कम्प्युटर|ডাটা\s*এন্ট্রি|ডেটা\s*এন্ট্রি|কম্পিউটার|டேட்டா\s*என்ட்ரி|கணினி|layanan\s*pelanggan|kantor|komputer|kompyuta|huduma\s*kwa\s*wateja/iu;
 const HANDS = /\b(?:driver|cook|chef|waiter|waitress|housekeep\w*|cleaner|hotel|restaurant|construction|mason|carpenter|plumber|electrician|welder|labou?rer|factory|garment|sewing|warehouse|farm\w*|fish\w*|nurse|caregiver|carer|nanny|domestic|security guard|mechanic|packer|packing|teacher)s?\b|ड्राइवर|मजदूर|मिस्त्री|होटल|कारखाना|চালক|শ্রমিক|রাঁধুনি|হোটেল|কারখানা|গার্মেন্টস|ஓட்டுநர்|சமையல்|தொழிற்சாலை|\b(?:sopir|supir|koki|pabrik|perawat|kasambahay|kusinero|dereva|mpishi|kiwanda)\b/iu;
 /** Only plain words decide this. An agent's opinion of the job can't make a danger place milder. */
 export const jobKind = (text) => (DESK.test(text) || !HANDS.test(text) ? 'desk_or_unknown' : 'hands_on');
@@ -95,8 +97,11 @@ export const jobKind = (text) => (DESK.test(text) || !HANDS.test(text) ? 'desk_o
 const TRAPPED = /(?:took|taken|holding|kept|keeping|seized|have)\s+(?:my|our|his|her|their)\s+passports?|(?:can[’']?t|cannot|not allowed to|won[’']?t let (?:me|us|him|her))\s+(?:leave|go home|get out)|(?:locked|held|trapped|stuck)\s+(?:in|inside|here|against)|(?:beat|hit|shock)(?:s|en|ing)?\s+(?:me|us|him|her)|ransom|मेरा पासपोर्ट (?:ले|छीन)|जाने नहीं दे|আমার পাসপোর্ট (?:নিয়ে|কেড়ে)|বের হতে দি|பாஸ்போர்ட்டை (?:எடுத்து|பறித்து)|paspor saya (?:di(?:ambil|sita|tahan))|tidak boleh (?:keluar|pulang)|kinuha ang (?:aking )?passport|hindi makaalis|wamechukua pasipoti/iu;
 export const soundsTrapped = (text) => TRAPPED.test(text);
 
-const LIC = /\b(?:RL|R\.L\.|RA)[\s.:#-]*\d{2,7}\b|\b\d{1,4}\/0?\d{2}\/0?\d{2}\b|\b(?:DMW|POEA)-\d{1,4}-[LS]B-\d{6,8}[A-Z-]*/gi;
+const LIC = /\b(?:RL|R\.L\.)[\s.:#-]*\d{2,7}\b|\b\d{1,4}\/0\d{2}\/0?\d{2,3}\b|\b(?:DMW|POEA)-\d{1,4}-[LS]B-\d{6,8}[A-Z-]*/gi;
 export const findLicences = (text) => [...new Set([...asciiDigits(text).matchAll(LIC)].map((m) => m[0].trim()))];
+/** "12/01/27" could be a licence or a date. We look it up, and finding nothing means nothing. */
+const MAYBE = /(?<![\d/])\d{1,4}\/\d{2}\/\d{2}(?![\d/])/g;
+export const maybeLicences = (text) => [...new Set([...asciiDigits(text).matchAll(MAYBE)].map((m) => m[0]))].slice(0, 2);
 
 /** Phone-shaped numbers. Licence numbers, prices and dates are filtered out by length and shape. */
 export function findPhones(text) {
@@ -113,5 +118,5 @@ const NOFEE = /\bno\s+(?:\w+\s+){0,2}(?:fees?|charges?)|free\s+of\s+(?:cost|char
 export const findFee = (text) => FEE.test(text) && !NOFEE.test(text);
 
 export function scan(text, marks) {
-  return { places: findPlaces(text), tricks: findTricks(text, marks), visa: findVisa(text), licences: findLicences(text), phones: findPhones(text), fee: findFee(text), job: jobKind(text), trapped: soundsTrapped(text) };
+  return { places: findPlaces(text), tricks: findTricks(text, marks), visa: findVisa(text), licences: findLicences(text), maybe: maybeLicences(text), phones: findPhones(text), fee: findFee(text), job: jobKind(text), trapped: soundsTrapped(text) };
 }

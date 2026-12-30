@@ -310,3 +310,12 @@ test('coverage: every published failure is mapped or explained, and every id exi
   assert.deepEqual(PUBLISHED.map((p) => p.items.length), [14, 27, 7, 10, 10]);
   for (const p of PUBLISHED) for (const [name, to, why] of p.items) { assert.ok(to.length || why, name); for (const id of to) assert.ok(ids.has(id), id); }
 });
+
+test('false-alarm: ordinary wording that looks like a warning isn’t one', async () => {
+  for (const extra of ['Interview on 12/01/27 at our office.', 'Free return ticket, visa approved.', 'Reply to this number for the interview.', 'We never use a tourist visa.', 'No service charge is taken from workers.', 'Shift system: two shifts.', 'Ticket and visa are free of cost.', 'Our office computer has your file.']) {
+    const r = await run(`${GOOD} ${extra}`);
+    assert.equal(r.answer, 'not_proven', `${extra} -> ${JSON.stringify([codes(r), gapCodes(r)])}`);
+  }
+  const np = await run('Paperhill Employment Pvt. Ltd., 9901/079/80, cooks for Doha, work visa. Interview 12/01/27. 01-5550001', fakeAsk({ reader: { agency: q('Paperhill Employment Pvt. Ltd.'), licence: q('9901/079/80') } }), { home: 'NP' });
+  assert.equal(np.answer, 'not_proven', JSON.stringify(np.findings));
+});

@@ -105,7 +105,9 @@ export async function runCase(env, offer, prior) {
     say(c.agent, `Looked up “${c.args.licence || (seenNames.includes(c.args.name) && c.result.rows?.[0]?.name) || c.args.name}”${c.args.country ? ` in ${LISTS[c.args.country.toUpperCase()]?.country ?? c.args.country}` : ''}: ${brief(c.result)}.`, { tool: c.tool, args: c.args, required: c.required, lookupMs: c.ms, list: c.result.info?.authority, readAt: c.result.info?.readAt });
   });
   const done = () => results.map((r) => ({ tool: r.tool, args: r.args, result: brief(r.result) }));
-  const licences = () => [...new Map([facts.licence?.value, ...code.licences, ...(prior?.licences ?? [])].filter(Boolean).map((l) => [licenceKey(l), l])).values()].slice(0, 4);
+  const licences = () => [...new Map([facts.licence?.value, ...code.licences, ...(prior?.licences ?? []), ...code.maybe].filter(Boolean).map((l) => [licenceKey(l), l])).values()].slice(0, 4);
+
+  const sure = () => new Set([facts.licence?.value, ...code.licences, ...(prior?.licences ?? [])].filter(Boolean).map(licenceKey));
 
   // 5. The look-ups that must happen, done by code, then whatever each specialist asks for on top.
   async function required() {
@@ -149,7 +151,7 @@ export async function runCase(env, offer, prior) {
     findings.push(...keep);
     for (let i = gaps.length - 1; i >= 0; i--) if (gaps[i].by === 'rules') gaps.splice(i, 1);
     const put = (c, d, s) => add(c, d, 'rules', s);
-    recruiterFindings({ facts, country, covered, homeName, info, partial, results, all, prior, licences: licences(), seenNames, phones: code.phones, add: put, gap: (c, d) => gap(c, d, 'rules') });
+    recruiterFindings({ facts, country, covered, homeName, info, partial, results, all, prior, licences: licences(), sure: sure(), seenNames, phones: code.phones, add: put, gap: (c, d) => gap(c, d, 'rules') });
     routeFindings({ facts, code, results, add: put });
     if (prior) {
       for (const c of changes(prior.facts, told)) put('STORY_CHANGED', c);
@@ -194,7 +196,7 @@ export async function runCase(env, offer, prior) {
   say('decider', `${HEAD[verdict.answer]}. Fixed rules chose this from the findings. No AI is used in this step.`, { because: verdict.because });
   const out = {
     version: VERSION, answer: verdict.answer, because: verdict.because, held: verdict.held, was: prior?.answer ?? null, trapped: code.trapped || !!prior?.trapped,
-    facts, licences: licences(), findings, gaps, home: country, lookups: done(), refusals: box.refusals(), trace, replies: (prior?.replies ?? 0) + (prior ? 1 : 0), ms: now() - start,
+    facts, licences: licences().filter((l) => sure().has(licenceKey(l))), findings, gaps, home: country, lookups: done(), refusals: box.refusals(), trace, replies: (prior?.replies ?? 0) + (prior ? 1 : 0), ms: now() - start,
     view: view(verdict, facts, findings, gaps),
   };
   env.emit?.({ type: 'answer', result: out });
@@ -248,17 +250,17 @@ export function changes(before, after) {
   return out;
 }
 
-function recruiterFindings({ facts, country, covered, homeName, info, partial, results, all, prior, licences, seenNames, phones, add, gap }) {
+function recruiterFindings({ facts, country, covered, homeName, info, partial, results, all, prior, licences, sure, seenNames, phones, add, gap }) {
   const claimed = facts.agency?.value ?? null;
   const elsewhere = results.filter((r) => r.result?.ok && r.result.country && r.result.country !== country && r.result.kind === 'one' && textHasName(all, r.result.rows[0].name));
   for (const r of elsewhere) add('LISTED_ELSEWHERE', { name: r.result.rows[0].name, country: r.result.country }, sourceOf(r));
-  if (!covered) { gap('LIST_NONE', { country: homeName }); if (!claimed && !licences.length) gap('NO_AGENCY'); return; }
+  if (!covered) { gap('LIST_NONE', { country: homeName }); if (!claimed && !sure.size) gap('NO_AGENCY'); return; }
   const got = results.filter((r) => (r.tool === 'find_licence' || r.tool === 'find_agency') && (r.args.country ?? '').toUpperCase() === country);
   if (!info || got.some((r) => !r.result.ok && r.result.why === 'list is down')) { gap('LIST_DOWN', { country }); return; }
   const list = LISTS[country];
   if (!info.fresh) gap('LIST_OLD', { country, readAt: info.readAt });
   if (!list.hasLicence) gap('NO_LICENCE_NUMBERS');
-  if (!claimed && !licences.length && !seenNames.length) { gap('NO_AGENCY'); return; }
+  if (!claimed && !sure.size && !seenNames.length) { gap('NO_AGENCY'); return; }
 
   const inOffer = (row) => textHasName(all, row.name) || (row.former && textHasName(all, row.former)) || (prior?.findings ?? []).some((f) => f.d.name === row.name && ['LICENCE_ACTIVE', 'NAME_ACTIVE'].includes(f.code));
   const key = claimed ? nameKey(claimed) : null;
@@ -282,7 +284,7 @@ function recruiterFindings({ facts, country, covered, homeName, info, partial, r
   for (const l of licences) {
     const r = got.find((x) => x.tool === 'find_licence' && x.result.ok && licenceKey(x.args.licence) === licenceKey(l));
     if (!r) continue;
-    if (r.result.kind === 'none') { if (partial) gap('LIST_PARTIAL', { country }); else add('LICENCE_NOT_FOUND', { licence: l, country }, sourceOf(r)); continue; }
+    if (r.result.kind === 'none') { if (!sure.has(licenceKey(l))) continue; if (partial) gap('LIST_PARTIAL', { country }); else add('LICENCE_NOT_FOUND', { licence: l, country }, sourceOf(r)); continue; }
     for (const row of r.result.rows) {
       if (key && nameKey(row.name) !== key && row.former !== key && !inOffer(row)) { resolved = true; add('LICENCE_OTHER_AGENCY', { licence: l, name: row.name, claimed }, sourceOf(r)); if (row.state !== 'inactive') continue; }
       resolved = true;
