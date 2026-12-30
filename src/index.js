@@ -33,12 +33,6 @@ async function count(request, env) {
   return env.CASES.get(env.CASES.idFromName(`meter:${who}`)).hit(hour);
 }
 
-/** A second key for our own checks of the private page. It works only while DEV_KEY is set, and that is removed before launch. */
-async function devDoor(env, url) {
-  if (!env.DEV_KEY || !env.PASSCODE || !url.pathname.startsWith('/dev/') || (await sha(url.pathname.slice(5))) !== (await sha(env.DEV_KEY))) return null;
-  return new Response(null, { status: 303, headers: { location: '/', 'set-cookie': `byb=${await sha(`byb:${env.PASSCODE}`)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=86400` } });
-}
-
 const line = (v, max) => (typeof v === 'string' ? v.slice(0, max) : undefined);
 
 async function readOffer(request) {
@@ -88,14 +82,13 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     try {
-      if (url.pathname === '/unlock' && request.method === 'POST') {
+      if (env.PUBLIC !== 'yes' && url.pathname === '/unlock' && request.method === 'POST') {
         const n = await count(request, env).catch(() => Infinity);
         const code = String((await request.formData()).get('code') ?? '').trim();
         if (n > LIMITS.perHour || !env.PASSCODE || (await sha(code)) !== (await sha(env.PASSCODE))) return secure(new Response(null, { status: 303, headers: { location: '/?wrong=1' } }));
         return secure(new Response(null, { status: 303, headers: { location: '/', 'set-cookie': `byb=${await sha(`byb:${env.PASSCODE}`)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=604800` } }));
       }
-      const dev = await devDoor(env, url);
-      if (dev) return secure(dev);
+      if (env.PUBLIC === 'yes' && /^\/(?:locked(?:\.html)?|unlock)$/.test(url.pathname)) return secure(new Response(null, { status: 303, headers: { location: '/' } })); // no passcode page while the checker is open
       if (!(await allowed(request, env))) {
         if ((['/style.css', '/icon.svg'].includes(url.pathname) || url.pathname.startsWith('/fonts/'))) return secure(await env.ASSETS.fetch(request));
         if (url.pathname.startsWith('/api/')) return secure(json({ error: 'This page is locked.' }, 401));

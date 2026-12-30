@@ -79,14 +79,14 @@ You need a Cloudflare account. The free plan is enough for light use.
 ```sh
 npx wrangler d1 create before-you-board          # put the id it prints into wrangler.jsonc
 npx wrangler d1 execute before-you-board --remote --file schema.sql
-npx wrangler secret put PASSCODE                 # keeps the page private
+npx wrangler secret put PASSCODE                 # used only when PUBLIC isn't "yes", and to scramble visitor addresses
 npx wrangler secret put GROQ_KEY                 # optional: runs the Challenger on Groq
 npx wrangler deploy
 npx wrangler d1 execute before-you-board --remote --command \
   "INSERT INTO queue(kind,args,state) VALUES('load','{\"country\":\"BD\"}','waiting'),('load','{\"country\":\"NP\"}','waiting'),('load','{\"country\":\"ID\"}','waiting'),('load','{\"country\":\"PH\"}','waiting')"
 ```
 
-The lists load within a few minutes and are read again once a day. To open the page to everyone, set the variable `PUBLIC` to `yes`.
+The lists load within a few minutes and are read again once a day. `PUBLIC` is `yes` in `wrangler.jsonc`, so anyone with the link can use the page. Remove it to put the passcode back.
 
 ## What is in here
 

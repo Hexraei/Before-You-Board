@@ -6,6 +6,7 @@
   "workers_dev": true,
   "preview_urls": false,
   "observability": { "enabled": true },
+  "vars": { "PUBLIC": "yes" }, // open to everyone with the link; without it the page asks for the passcode
   "ai": { "binding": "AI" },
   "assets": { "directory": "./web", "binding": "ASSETS", "run_worker_first": true },
   "d1_databases": [{ "binding": "DB", "database_name": "before-you-board", "database_id": "f89a849b-f82a-41f5-a024-a85331bbe422" }],
