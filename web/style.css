@@ -192,3 +192,22 @@ footer { background: var(--yellow); padding: 26px var(--pad) 34px; font-weight: 
 .arm { transform-box: fill-box; } .desk.done .arm { animation: press .5s cubic-bezier(.3, 0, .6, 1) 2; } @keyframes press { 45% { transform: translateY(12px); } }
 #line-up { max-width: 1000px; } #line-up .desk span { display: none; }
 #call[hidden] + .office { margin-top: 0; }
+
+/* Why this exists: under the ticket on most screens, in the empty left margin on wide ones */
+.new { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; font-weight: 650; text-decoration-thickness: 2px; }
+#why { position: relative; max-width: 1180px; margin: 56px auto 0; font-size: 17px; line-height: 1.42; }
+#why h2 { font-size: clamp(34px, 5.4vw, 60px); margin-bottom: 26px; }
+#why section { border-top: 2.5px solid var(--ink); padding: 14px 0 24px; } #why h3 { font-size: 22px; margin-bottom: 9px; line-height: 1.05; }
+#why p { margin: 0 0 9px; } #why ul, #why ol { margin: 0 0 9px; padding: 0; list-style: none; } #why li { margin-bottom: 8px; } #why li b { font-weight: 750; }
+#why .big b { display: block; font-weight: 800; font-stretch: 125%; font-size: 32px; line-height: 1.05; letter-spacing: -.03em; }
+#why ol { counter-reset: n; } #why ol li { counter-increment: n; position: relative; padding-left: 27px; } #why ol li::before { content: counter(n); position: absolute; left: 0; top: .05em; font: 700 17px/1.4 B612, monospace; }
+#why .from { font-size: 15px; margin: 0; }
+@media (min-width: 720px) and (max-width: 1799px) { #why { columns: 2; column-gap: 40px; } #why h2 { column-span: all; } #why section { break-inside: avoid; } }
+@media (min-width: 1100px) and (max-width: 1799px) { #why { columns: 3; } }
+@media (min-width: 1800px) {
+  .new { display: none; }
+  #ask { display: grid; grid-template-columns: minmax(0, 1fr) 1180px minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; padding-inline: 36px; }
+  #ask > :not(.rosette, #why) { grid-column: 2; width: 100%; }
+  #why { grid-column: 1; grid-row: 1 / -1; margin: 6px 44px 0 0; font-size: 16px; }
+  #why h2 { font-size: 30px; margin-bottom: 16px; } #why section { padding: 11px 0 14px; } #why h3 { font-size: 19px; margin-bottom: 7px; } #why li { margin-bottom: 6px; } #why .big b { font-size: 27px; }
+}
