@@ -1,19 +1,18 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0b0c12">
-<title>How we tested Before You Board</title><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffb3c4">
+<title>How we tested Before You Board</title><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css">
 </head>
-<body>
-<header class="top"><a class="brand" href="/"><img src="/icon.svg" alt="" width="24" height="24">Before You Board</a><a href="/">Check an offer</a></header>
-<main class="wide">
-  <h1>How it fails, and what happens then</h1>
-  <p class="lead">AI agents make mistakes, and scammers write to fool them. We took five published lists of how agents fail, matched every item to this product, and built a test that forces each failure.</p>
-  <div id="counts" class="counts"></div>
-  <section id="runs"><h2>Test offers</h2><p id="runs-empty" class="note">The full test run isn’t finished. Its results will show here, including the ones we got wrong.</p><div id="runs-body"></div></section>
-  <section><h2>Every failure we know about</h2><p>“Holds in code” means fixed code keeps the promise whatever the AI says. “Less likely” means it can still happen. “Open” means we can’t fix it.</p><div id="failures"></div></section>
-  <section><h2>The published lists, item by item</h2><p>This covers every item on these five lists. It can’t cover failures nobody has written down yet.</p><div id="published"></div></section>
-  <section><h2>Research behind the design</h2><div id="studies"></div></section>
+<body class="proof">
+<header class="top"><a class="brand" href="/">Before<br>You Board</a><a class="toplink" href="/">Check an offer</a></header>
+<main>
+  <div class="head"><h1>We tried to break it</h1><p>AI agents make mistakes, and scammers write to fool them. We forced every failure we could find and kept the score, misses included.</p></div>
+  <section class="band sun"><div id="counts"></div></section>
+  <section class="band white" id="runs"><h2>Test offers</h2><p id="runs-empty">The full test run starts on December 31. Its results will show here, including the ones we got wrong.</p><div id="runs-body"></div></section>
+  <section class="band dark"><h2>Every failure we know about</h2><p class="wall-note">Tap one. Pink means fixed code stops it whatever the AI says. Yellow means it’s less likely but can still happen. Red means we can’t fix it.</p><div id="wall"></div></section>
+  <section class="band white" id="published"><h2>Checked against published lists</h2></section>
+  <section class="band white" id="studies"><h2>Research we built on</h2></section>
 </main>
 <footer><p>Before You Board can’t tell you an offer is safe. It isn’t a government service.</p></footer>
 <script src="/proof.js" type="module"></script>

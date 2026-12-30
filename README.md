@@ -24,7 +24,7 @@ The message being checked is written by someone who may want to fool the checker
 
 We took five published lists of how agent systems fail, matched all 68 items to this product, and wrote a test that forces each of our 40 failures. Some can't be fixed, and [docs/FAILURES.md](docs/FAILURES.md) says which.
 
-You can try this yourself. Open **Try to break it** on the page and switch on "A scammer controls every AI agent".
+You can try this yourself. Press **Bribe all seven agents** on the page. It hands every agent to a scammer and runs a made-up offer. **Break something else** has the other failures, like all AI being down.
 
 ## Results
 
@@ -108,5 +108,7 @@ Danger places come from an [Embassy of India, Yangon advisory](https://embassyof
 
 - **Models:** Gemma 4 26B (Google) and gpt-oss-120b (OpenAI), run on Cloudflare Workers AI. Mistral Small 3.1 worded 24 of the test offers.
 - **Platform:** Cloudflare Workers, Durable Objects, D1 and Workers AI.
-- **Libraries:** none in the product. Pillow draws the test pictures.
+- **Libraries:** none in the product. Pillow draws the test pictures and the ink texture.
+- **Fonts:** [Anek](https://github.com/EkType/Anek) by Ek Type and [B612 Mono](https://github.com/polarsys/b612) by PolarSys, both under the SIL Open Font License in `web/fonts/OFL.txt`. Anek is one family drawn for Latin, Bengali, Devanagari and Tamil together. B612 was drawn for Airbus cockpit screens.
+- **Drawings:** the officers, the ticket and the stamp are our own SVG and CSS.
 - **Built with:** Claude Code wrote code, tests and text with us, inside the hackathon window.
