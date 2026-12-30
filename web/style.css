@@ -198,7 +198,7 @@ footer { background: var(--yellow); padding: 26px var(--pad) 34px; font-weight: 
 #why h2 { font-size: clamp(38px, 6.6vw, 92px); max-width: 13ch; } #why .wide > p { font-size: clamp(19px, 1.9vw, 23px); line-height: 1.35; font-weight: 500; max-width: 44ch; margin: 18px 0 0; }
 #scale { list-style: none; margin: 44px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 26px 32px; }
 #scale li { font-size: 18px; font-weight: 550; max-width: 22ch; } #scale b { display: block; font-weight: 800; font-stretch: 125%; font-size: clamp(48px, 5.1vw, 66px); line-height: 1; letter-spacing: -.045em; margin-bottom: 6px; white-space: nowrap; }
-#why .wide > .un { font-size: 18px; max-width: 62ch; margin-top: 30px; }
+#why .wide > .un { font-size: 18px; max-width: none; text-wrap: pretty; margin-top: 30px; }
 #why h3 { font-size: clamp(25px, 3vw, 36px); margin: 58px 0 20px; }
 #real { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 18px; }
 .pass { display: block; color: var(--ink); text-decoration: none; filter: drop-shadow(0 7px 0 rgb(11 59 46 / .35)); transition: transform .15s; } #real li:nth-child(odd) .pass { transform: rotate(-1deg); } #real li:nth-child(even) .pass { transform: rotate(.8deg); } #real li .pass:hover { transform: translateY(-6px); }
@@ -206,4 +206,4 @@ footer { background: var(--yellow); padding: 26px var(--pad) 34px; font-weight: 
 .pass .leg b { font: 700 32px/1.1 B612, monospace; letter-spacing: -.05em; } .pass .plane { width: 24px; }
 .pass .job { border-radius: 0 0 9px 9px; margin-top: -1px; font-size: 18px; -webkit-mask: radial-gradient(circle var(--n) at 0 0, #0000 98%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle var(--n) at 100% 0, #0000 98%, #000) 100% 0 / 51% 100% no-repeat; mask: radial-gradient(circle var(--n) at 0 0, #0000 98%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle var(--n) at 100% 0, #0000 98%, #000) 100% 0 / 51% 100% no-repeat; } .pass strong { display: block; font-weight: 750; font-size: 22px; line-height: 1.2; }
 #why :focus-visible { outline-color: #fff; }
-#bribe .wide > p { max-width: 46ch; } #bribe .wide > .dare { margin: 30px 0 0; font-weight: 650; } #bribe .dare + .go { margin-top: 12px; }
+#bribe .wide > p { max-width: 46ch; } #bribe .wide > .dare { max-width: none; margin: 30px 0 0; font-weight: 650; } #bribe .dare + .go { margin-top: 12px; }
