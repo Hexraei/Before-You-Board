@@ -177,35 +177,30 @@ export const hedge = (fn, pause = 4000) => (a) => {
 };
 
 /**
- * Reads the phone and email of every active Philippine agency, a few pages per step, over some hours.
- * The site can take half a minute to answer, so a person can't wait for it. One agency's page is opened from the
- * list page it was on, so a failed request costs nothing but another try.
+ * Reads the phone and email of a few active Philippine agencies: search for one, open its page, search for the next.
+ * The site can take half a minute to answer, so a person can't wait for it and this runs in the background.
+ * It turns one page at a time per visit, so each line of work keeps its own visit and starts afresh when anything looks off.
+ * @param {{name:string, licence:string|null}[][]} lines
  */
-export async function phRecords(at) {
-  const s = at ? structuredClone(at) : { next: 0, jar: {}, last: '', siteCount: 0, todo: [], skipped: 0 };
+export async function phRecords(lines, jars = []) {
   const rows = [];
-  if (!s.todo.length) {
-    const jar = { ...s.jar };
-    if (s.next === 0) await dmw(null, jar);
-    const html = await dmw(s.next === 0 ? { action: 'agencies' } : { action: 'page', page: String(s.next) }, jar);
-    const got = newPage(html, s.last);
-    const status = new Map(got.map((r) => [`${r.name}|${r.licence ?? ''}`, LISTS.PH.state[r.status]]));
-    Object.assign(s, { jar, last: JSON.stringify(got), next: s.next + 1, siteCount: s.siteCount || LISTS.PH.siteCount(html) || 0, todo: agencyLinks(html).filter((a) => status.get(`${a.name}|${a.licence}`) === 'active') });
-  }
-  const now = s.todo.splice(0, 6);
-  for (let i = 0; i < now.length; i += 2) { // two at a time is as hard as we push it
-    await Promise.all(now.slice(i, i + 2).map(async (a) => {
+  const failed = [];
+  let why = null;
+  const kept = await Promise.all(lines.map(async (line, i) => {
+    let jar = jars[i] ?? null;
+    for (const a of line) {
       try {
-        const r = agencyRecord(await dmw({ action: 'detail', agencyId: a.id, row: a.row }, { ...s.jar }));
+        if (!jar) { jar = {}; await dmw(null, jar); await dmw({ action: 'agencies' }, jar); }
+        const hit = agencyLinks(await dmw({ action: 'searchAgencies', agencyQuery: String(a.licence || a.name).slice(0, 160) }, jar)).find((x) => nameKey(x.name) === nameKey(a.name));
+        if (!hit) throw new Error('the search didn’t show it');
+        const r = agencyRecord(await dmw({ action: 'detail', agencyId: hit.id, row: hit.row }, jar));
         if (nameKey(r.name) !== nameKey(a.name)) throw new Error('the page shows another agency');
         rows.push({ ...r, name: a.name, licence: a.licence });
-      } catch (e) {
-        s.why = e.message;
-        if ((a.tries ?? 0) >= 5) s.skipped++; else s.todo.push({ ...a, tries: (a.tries ?? 0) + 1 });
-      }
-    }));
-  }
-  return { rows, pages: Math.ceil(s.siteCount / 25), state: s };
+      } catch (e) { jar = null; why = e.message; failed.push(`${a.name}|${a.licence ?? ''}`); }
+    }
+    return jar;
+  }));
+  return { rows, failed, why, jars: kept };
 }
 export const saveRecords = (db, country, rows, readAt = new Date().toISOString()) => rows.length ? db.batch(rows.map((r) => db.prepare('INSERT OR REPLACE INTO records(country,name,licence,body,read_at) VALUES(?,?,?,?,?)').bind(country, r.name, r.licence ?? '', JSON.stringify(r), readAt))) : null;
 

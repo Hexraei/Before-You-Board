@@ -59,12 +59,19 @@ export class Workbench extends DurableObject {
     if (job.kind === 'records') {
       if (a.before && new Date().toISOString() > a.before) return { finished: true, note: `stopped for the test runs: ${job.note}` };
       const st = this.ctx.storage;
-      if (job.at === 0) await st.delete('records');
-      const { rows, pages, state } = await phRecords((await st.get('records')) ?? null);
-      await saveRecords(this.env.DB, 'PH', rows);
-      await st.put('records', state);
-      const { n } = await this.env.DB.prepare("SELECT COUNT(*) n FROM records WHERE country = 'PH'").first();
-      return { finished: state.next >= pages && !state.todo.length, at: state.next, wait: 1500, note: `${state.next} of ${pages} pages, ${n} agencies, ${state.skipped} skipped${state.why ? `, last problem: ${state.why}` : ''}` };
+      const db = this.env.DB;
+      const { jars = [], tries = {} } = (job.at && (await st.get('records'))) || {};
+      const week = new Date(Date.now() - 6 * 86400000).toISOString();
+      const { results: all } = await db.prepare("SELECT a.name, a.licence FROM agencies a LEFT JOIN records r ON r.country = 'PH' AND r.name = a.name AND r.licence = COALESCE(a.licence, '') WHERE a.country = 'PH' AND a.state = 'active' AND (r.read_at IS NULL OR r.read_at < ?) ORDER BY a.id").bind(week).all();
+      const left = all.filter((x) => (tries[`${x.name}|${x.licence ?? ''}`] ?? 0) < 5);
+      if (!left.length) return { finished: true, note: `${all.length} couldn’t be read` };
+      const t = Date.now();
+      const LINES = 3; // as many visitors at once as we'll be
+      const got = await phRecords(Array.from({ length: LINES }, (_, i) => left.slice(i * 3, i * 3 + 3)).filter((l) => l.length), jars);
+      for (const f of got.failed) tries[f] = (tries[f] ?? 0) + 1;
+      await saveRecords(db, 'PH', got.rows);
+      await st.put('records', { jars: got.jars, tries });
+      return { finished: false, at: job.at + 1, wait: 1000, note: `${left.length - got.rows.length} to go, ${got.rows.length} read in ${Math.round((Date.now() - t) / 1000)} s${got.why ? `, last problem: ${got.why}` : ''}` };
     }
     if (job.kind === 'jobs') return { finished: true, note: JSON.stringify({ ...a, ...(await phJobs(a.position, a.destination)) }) };
     if (job.kind === 'load' && LISTS[a.country]?.paged) {
