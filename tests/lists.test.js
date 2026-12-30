@@ -67,3 +67,24 @@ test('one Philippine agency’s own page is read field by field, without the rep
   assert.equal(r.website, null);
   assert.ok(!JSON.stringify(r).includes('PERSON'));
 });
+
+test('Philippine records are read page by page, and a failed page is tried again', async () => {
+  const { phRecords } = await import('../src/loader.js');
+  const real = globalThis.fetch;
+  let fail = 1;
+  const row = (i) => `<tr><td><form method="post"><input type="hidden" name="agencyId" value="${i}"><input type="hidden" name="row" value="${i % 25}"><button class="agency-link" name="action" value="detail" >AGENCY ${i}</button></form><span>Land-based</span></td><td>DMW-${i}</td><td><span>${i % 2 ? 'Cancelled' : 'Valid License'}</span></td></tr>`;
+  globalThis.fetch = async (_, o = {}) => {
+    const f = new URLSearchParams(o.body);
+    const wrap = (h) => new Response(`<input name="context" value="c1">Agency directory <span>30</span>${h}`);
+    if (f.get('action') === 'detail') { if (fail-- > 0) return new Response('', { status: 522 }); return wrap(`<div class="profile"><h2>AGENCY ${f.get('agencyId')}</h2><dl><div><dt>Contact number</dt><dd>0917555${String(f.get('agencyId')).padStart(4, '0')}</dd></div></dl></div>`); }
+    const p = Number(f.get('page') ?? 0);
+    return wrap(`<table>${Array.from({ length: p ? 5 : 25 }, (_, i) => row(p * 25 + i)).join('')}</table>`);
+  };
+  try {
+    let state = null; const got = []; let pages = 1;
+    for (let i = 0; i < 20 && !(state && state.next >= pages && !state.todo.length); i++) { const r = await phRecords(state); ({ state, pages } = r); got.push(...r.rows); }
+    assert.equal(got.length, 15);
+    assert.equal(new Set(got.map((r) => r.name)).size, 15);
+    assert.equal(got.find((r) => r.name === 'AGENCY 28').phone, '09175550028');
+  } finally { globalThis.fetch = real; }
+});

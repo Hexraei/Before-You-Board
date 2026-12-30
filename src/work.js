@@ -1,7 +1,7 @@
 // Background work: loading the lists and running the test offers. One job at a time, one step per alarm.
 // Jobs are rows in the "queue" table, so there is no admin page on the internet to attack.
 import { DurableObject } from 'cloudflare:workers';
-import { liveFor, load, phBlock, phJobs, save } from './loader.js';
+import { liveFor, load, phBlock, phJobs, phRecords, save, saveRecords } from './loader.js';
 import { runCase, VERSION } from './engine.js';
 import { makeAi, GEMMA } from './ai.js';
 import { hostileAsk } from './hostile.js';
@@ -56,6 +56,16 @@ export class Workbench extends DurableObject {
   async step(job) {
     const a = JSON.parse(job.args || '{}');
     if (job.kind === 'live') return { finished: true, note: `${await (async (t) => { const r = await liveFor(this.env.DB)[a.country](a); return `${Date.now() - t} ms ${JSON.stringify(r)}`; })(Date.now())}`.slice(0, 880) };
+    if (job.kind === 'records') {
+      if (a.before && new Date().toISOString() > a.before) return { finished: true, note: `stopped for the test runs: ${job.note}` };
+      const st = this.ctx.storage;
+      if (job.at === 0) await st.delete('records');
+      const { rows, pages, state } = await phRecords((await st.get('records')) ?? null);
+      await saveRecords(this.env.DB, 'PH', rows);
+      await st.put('records', state);
+      const { n } = await this.env.DB.prepare("SELECT COUNT(*) n FROM records WHERE country = 'PH'").first();
+      return { finished: state.next >= pages && !state.todo.length, at: state.next, wait: 1500, note: `${state.next} of ${pages} pages, ${n} agencies, ${state.skipped} skipped${state.why ? `, last problem: ${state.why}` : ''}` };
+    }
     if (job.kind === 'jobs') return { finished: true, note: JSON.stringify({ ...a, ...(await phJobs(a.position, a.destination)) }) };
     if (job.kind === 'load' && LISTS[a.country]?.paged) {
       const st = this.ctx.storage;

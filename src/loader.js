@@ -176,20 +176,50 @@ export const hedge = (fn, pause = 4000) => (a) => {
   return Promise.any(tries).catch((e) => { throw e.errors?.[0] ?? e; }).finally(() => { over = true; });
 };
 
+/**
+ * Reads the phone and email of every active Philippine agency, a few pages per step, over some hours.
+ * The site can take half a minute to answer, so a person can't wait for it. One agency's page is opened from the
+ * list page it was on, so a failed request costs nothing but another try.
+ */
+export async function phRecords(at) {
+  const s = at ? structuredClone(at) : { next: 0, jar: {}, last: '', siteCount: 0, todo: [], skipped: 0 };
+  const rows = [];
+  if (!s.todo.length) {
+    const jar = { ...s.jar };
+    if (s.next === 0) await dmw(null, jar);
+    const html = await dmw(s.next === 0 ? { action: 'agencies' } : { action: 'page', page: String(s.next) }, jar);
+    const got = newPage(html, s.last);
+    const status = new Map(got.map((r) => [`${r.name}|${r.licence ?? ''}`, LISTS.PH.state[r.status]]));
+    Object.assign(s, { jar, last: JSON.stringify(got), next: s.next + 1, siteCount: s.siteCount || LISTS.PH.siteCount(html) || 0, todo: agencyLinks(html).filter((a) => status.get(`${a.name}|${a.licence}`) === 'active') });
+  }
+  const now = s.todo.splice(0, 6);
+  for (let i = 0; i < now.length; i += 2) { // two at a time is as hard as we push it
+    await Promise.all(now.slice(i, i + 2).map(async (a) => {
+      try {
+        const r = agencyRecord(await dmw({ action: 'detail', agencyId: a.id, row: a.row }, { ...s.jar }));
+        if (nameKey(r.name) !== nameKey(a.name)) throw new Error('the page shows another agency');
+        rows.push({ ...r, name: a.name, licence: a.licence });
+      } catch (e) {
+        s.why = e.message;
+        if ((a.tries ?? 0) >= 5) s.skipped++; else s.todo.push({ ...a, tries: (a.tries ?? 0) + 1 });
+      }
+    }));
+  }
+  return { rows, pages: Math.ceil(s.siteCount / 25), state: s };
+}
+export const saveRecords = (db, country, rows, readAt = new Date().toISOString()) => rows.length ? db.batch(rows.map((r) => db.prepare('INSERT OR REPLACE INTO records(country,name,licence,body,read_at) VALUES(?,?,?,?,?)').bind(country, r.name, r.licence ?? '', JSON.stringify(r), readAt))) : null;
+
 const KEEP_DAYS = 30;
-/** Keeps the last answer for each agency, with the day we read it, for when the site is down. */
+/** Answers from the record we already read, with its date. Asks the site itself only when we have none. */
 export const remember = (db, country, fn, ms = 13000) => async (a) => {
-  const key = [country, a.name, a.licence ?? ''];
+  const old = await db.prepare('SELECT body, read_at FROM records WHERE country = ? AND name = ? AND licence = ?').bind(country, a.name, a.licence ?? '').first();
+  if (old && Date.now() - Date.parse(old.read_at) < KEEP_DAYS * 86400000) return { ...JSON.parse(old.body), readAt: old.read_at };
   let t;
   try {
     const got = await Promise.race([fn(a), new Promise((_, no) => { t = setTimeout(() => no(new Error('timeout')), ms); })]);
     const readAt = new Date().toISOString();
-    if (got) await db.prepare('INSERT OR REPLACE INTO records(country,name,licence,body,read_at) VALUES(?,?,?,?,?)').bind(...key, JSON.stringify(got), readAt).run();
+    if (got) await db.prepare('INSERT OR REPLACE INTO records(country,name,licence,body,read_at) VALUES(?,?,?,?,?)').bind(country, a.name, a.licence ?? '', JSON.stringify(got), readAt).run();
     return got && { ...got, readAt };
-  } catch (e) {
-    const old = await db.prepare('SELECT body, read_at FROM records WHERE country = ? AND name = ? AND licence = ?').bind(...key).first();
-    if (!old || Date.now() - Date.parse(old.read_at) > KEEP_DAYS * 86400000) throw e;
-    return { ...JSON.parse(old.body), readAt: old.read_at };
   } finally { clearTimeout(t); }
 };
 
