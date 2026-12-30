@@ -112,10 +112,10 @@ export default {
 
   /** Every two minutes: start any waiting job. Once a day: queue a fresh read of each list and clear old counters. */
   async scheduled(event, env) {
-    if (event.cron === '40 20 * * *') {
+    if (event.cron === '40 2 * * *') {
       await env.DB.batch([...Object.keys(LISTS).map((c) => env.DB.prepare("INSERT INTO queue(kind,args,state,at) VALUES('load',?,'waiting',0)").bind(JSON.stringify({ country: c }))), env.DB.prepare('DELETE FROM meter WHERE k < ?').bind(new Date(Date.now() - 86400000).toISOString().slice(0, 13))]);
     }
-    if (event.cron === '40 20 * * *' && new Date(event.scheduledTime).getUTCDay() === 0) await env.DB.prepare("INSERT INTO queue(kind,args,state,at) VALUES('records','{}','waiting',0)").run(); // phone numbers change slowly, so once a week
+    if (event.cron === '40 2 * * *' && new Date(event.scheduledTime).getUTCDay() === 0) await env.DB.prepare("INSERT INTO queue(kind,args,state,at) VALUES('records','{}','waiting',0)").run(); // phone numbers change slowly, so once a week
     const waiting = await env.DB.prepare("SELECT 1 FROM queue WHERE state IN ('waiting','running') LIMIT 1").first();
     if (waiting) await env.WORK.get(env.WORK.idFromName('one')).kick();
   },

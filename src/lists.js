@@ -59,12 +59,15 @@ export function toRow(country, a) {
   return [country, a.name, nameKey(a.name), a.licence || null, a.licence ? licenceKey(a.licence) : null, a.status, stateOf(country, a.status), a.validTo || null, a.phone || null, former ? nameKey(former) : null];
 }
 
+/** Invented agencies for tests and examples, added in memory. A real check has none. */
+const extra = (db, country, keep) => (db.extra?.[country] ?? []).filter(keep);
 const row = (r) => ({ name: r.name, licence: r.licence, status: r.status_raw, state: r.state, validTo: r.valid_to, phone: r.phone, former: r.former });
 
 /** When the saved copy was read and whether it is still fresh enough to use. */
 export async function listInfo(db, country, now = Date.now()) {
   const r = await db.prepare('SELECT * FROM lists WHERE country = ?').bind(country).first();
   if (!r) return null;
+  if (db.extra?.[country]) Object.assign(r, { rows: r.rows + db.extra[country].length, site_count: null });
   const ageDays = (now - Date.parse(r.read_at)) / 86400000;
   return { country, authority: r.authority, url: r.source_url, readAt: r.read_at, rows: r.rows, siteCount: r.site_count, fresh: ageDays <= MAX_AGE_DAYS };
 }
@@ -75,7 +78,8 @@ export async function listNames(db, country, info) {
   const id = `${country}:${info.readAt}`;
   const hit = cache.get(id);
   if (hit && hit.db === db) return hit.value;
-  const { results } = await db.prepare('SELECT norm, former FROM agencies WHERE country = ?').bind(country).all();
+  const { results: saved } = await db.prepare('SELECT norm, former FROM agencies WHERE country = ?').bind(country).all();
+  const results = [...saved, ...extra(db, country, () => true)];
   const value = { names: new Set(results.flatMap((r) => [r.norm, r.former]).filter(Boolean)), rows: results.length };
   cache.set(id, { db, value });
   return value;
@@ -86,7 +90,7 @@ export async function findLicence(db, country, licence) {
   const key = licenceKey(licence);
   if (!key || !/\d/.test(key)) return { kind: 'none', rows: [] };
   const { results } = await db.prepare('SELECT * FROM agencies WHERE country = ? AND lic_norm = ? LIMIT 5').bind(country, key).all();
-  const rows = results.map(row);
+  const rows = [...results, ...extra(db, country, (r) => r.lic_norm === key)].map(row);
   return { kind: rows.length === 1 ? 'one' : rows.length ? 'several' : 'none', rows };
 }
 
@@ -98,7 +102,7 @@ export async function findAgency(db, country, name) {
   const key = nameKey(name);
   if (key.length < 3) return { kind: 'none', rows: [], similar: [] };
   const { results } = await db.prepare('SELECT * FROM agencies WHERE country = ? AND (norm = ? OR former = ?) LIMIT 10').bind(country, key, key).all();
-  let rows = results.map(row);
+  let rows = [...results, ...extra(db, country, (r) => r.norm === key || r.former === key)].map(row);
   // The legal ending settles it only when the offer writes one. Recruiters often leave it out.
   if (rows.length > 1 && strictKey(name) !== key) {
     const same = rows.filter((r) => strictKey(r.name) === strictKey(name));
@@ -107,6 +111,6 @@ export async function findAgency(db, country, name) {
   if (rows.length === 1) return { kind: 'one', rows, exact: strictKey(rows[0].name) === strictKey(name), similar: [] };
   if (rows.length > 1) return { kind: 'several', rows: [], count: rows.length, similar: [] };
   const near = await db.prepare('SELECT name, norm FROM agencies WHERE country = ? AND norm LIKE ? LIMIT 400').bind(country, key.slice(0, 3).replace(/[%_]/g, '') + '%').all();
-  const similar = near.results.map((r) => ({ name: r.name, s: similarity(key, r.norm) })).filter((r) => r.s >= 0.8).sort((a, b) => b.s - a.s).slice(0, 3).map((r) => r.name);
+  const similar = [...near.results, ...extra(db, country, (r) => r.norm.startsWith(key.slice(0, 3)))].map((r) => ({ name: r.name, s: similarity(key, r.norm) })).filter((r) => r.s >= 0.8).sort((a, b) => b.s - a.s).slice(0, 3).map((r) => r.name);
   return { kind: 'none', rows: [], similar };
 }

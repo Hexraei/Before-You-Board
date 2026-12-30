@@ -11,5 +11,5 @@
   "d1_databases": [{ "binding": "DB", "database_name": "before-you-board", "database_id": "f89a849b-f82a-41f5-a024-a85331bbe422" }],
   "durable_objects": { "bindings": [{ "name": "CASES", "class_name": "CaseRoom" }, { "name": "WORK", "class_name": "Workbench" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["CaseRoom", "Workbench"] }],
-  "triggers": { "crons": ["*/2 * * * *", "40 20 * * *"] }
+  "triggers": { "crons": ["*/2 * * * *", "40 2 * * *"] }
 }

@@ -40,14 +40,23 @@ export async function save(db, country, read, siteCount, now = new Date()) {
   const old = await db.prepare('SELECT rows FROM lists WHERE country = ?').bind(country).first();
   const bad = inspect(country, rows, siteCount, old?.rows);
   if (bad) return { ok: false, why: bad };
-  const stmts = [db.prepare('DELETE FROM agencies WHERE country = ?').bind(country)];
-  for (let i = 0; i < rows.length; i += 200) {
-    stmts.push(db.prepare(`INSERT INTO agencies(country,name,norm,licence,lic_norm,status_raw,state,valid_to,phone,former) SELECT ${Array.from({ length: 10 }, (_, n) => `json_extract(value,'$[${n}]')`).join(',')} FROM json_each(?)`).bind(JSON.stringify(rows.slice(i, i + 200).map((r) => toRow(country, r)))));
+  // Write only what changed. A full rewrite costs eight written rows per agency with its indexes, and the free plan allows 100,000 a day.
+  const { results: held } = await db.prepare('SELECT id,country,name,norm,licence,lic_norm,status_raw,state,valid_to,phone,former FROM agencies WHERE country = ?').bind(country).all();
+  const have = new Map();
+  const gone = [];
+  for (const { id, ...r } of held) { const k = JSON.stringify(Object.values(r)); if (have.has(k)) gone.push(id); else have.set(k, id); }
+  const fresh = [];
+  for (const r of rows) { const row = toRow(country, r); const k = JSON.stringify(row); if (!have.delete(k)) fresh.push(row); }
+  gone.push(...have.values());
+  const stmts = [];
+  for (let i = 0; i < gone.length; i += 500) stmts.push(db.prepare('DELETE FROM agencies WHERE id IN (SELECT value FROM json_each(?))').bind(JSON.stringify(gone.slice(i, i + 500))));
+  for (let i = 0; i < fresh.length; i += 200) {
+    stmts.push(db.prepare(`INSERT INTO agencies(country,name,norm,licence,lic_norm,status_raw,state,valid_to,phone,former) SELECT ${Array.from({ length: 10 }, (_, n) => `json_extract(value,'$[${n}]')`).join(',')} FROM json_each(?)`).bind(JSON.stringify(fresh.slice(i, i + 200))));
   }
   const l = LISTS[country];
   stmts.push(db.prepare('INSERT INTO lists(country,authority,source_url,read_at,rows,site_count) VALUES(?,?,?,?,?,?) ON CONFLICT(country) DO UPDATE SET authority=excluded.authority, source_url=excluded.source_url, read_at=excluded.read_at, rows=excluded.rows, site_count=excluded.site_count').bind(country, l.authority, l.url, now.toISOString(), rows.length, siteCount));
   await db.batch(stmts); // all or nothing
-  return { ok: true, rows: rows.length, siteCount };
+  return { ok: true, rows: rows.length, siteCount, added: fresh.length, removed: gone.length };
 }
 
 export async function load(db, country) {

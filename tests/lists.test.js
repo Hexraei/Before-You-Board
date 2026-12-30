@@ -1,3 +1,5 @@
+import { SCHEMA, makeDb } from './helpers.js';
+import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LISTS } from '../src/lists.js';
@@ -87,4 +89,35 @@ test('Philippine records are read one after another, and a failed one is reporte
     assert.equal(r.failed.length, 1);
     assert.equal(r.rows.find((x) => x.name === 'AGENCY 2').phone, '09175550002');
   } finally { globalThis.fetch = real; }
+});
+
+test('a daily load writes only the agencies that changed', async () => {
+  const { save } = await import('../src/loader.js');
+  const { LISTS } = await import('../src/lists.js');
+  const raw = new DatabaseSync(':memory:');
+  raw.exec(SCHEMA);
+  let wrote = 0;
+  const run = (sql, v) => ({ all: async () => ({ results: raw.prepare(sql).all(...v).map((r) => ({ ...r })) }), first: async () => raw.prepare(sql).get(...v) ?? null, run: async () => { const n = raw.prepare(sql).run(...v).changes; if (/agencies/.test(sql)) wrote += Number(n); } });
+  const db = { prepare: (sql) => ({ bind: (...v) => run(sql, v) }), batch: async (l) => { for (const s of l) await s.run(); } };
+  const status = Object.keys(LISTS.BD.state)[0];
+  const list = Array.from({ length: 2100 }, (_, i) => ({ name: `Test ${i} Ltd`, licence: `RL${i}`, status, phone: null, validTo: null }));
+  assert.equal((await save(db, 'BD', list, 2100)).ok, true);
+  assert.equal(wrote, 2100);
+  wrote = 0;
+  const next = list.slice(1).map((r) => (r.licence === 'RL7' ? { ...r, status: 'Cancelled' } : r)).concat({ ...list[1], name: 'New One Ltd', licence: 'RL9999' });
+  const r = await save(db, 'BD', next, 2100);
+  assert.deepEqual([r.added, r.removed, wrote], [2, 2, 4]);
+  assert.equal(raw.prepare("SELECT COUNT(*) n FROM agencies").get().n, 2100);
+});
+
+test('the invented agencies are added in memory, and the real list stays clean', async () => {
+  const { testDb } = await import('../src/testlists.js');
+  const { findAgency, findLicence, listInfo, listNames } = await import('../src/lists.js');
+  const db = makeDb({ data: { BD: [{ name: 'Someone Else Ltd', licence: 'RL1', status: 'Active' }] } });
+  const t = testDb(db);
+  assert.equal((await findLicence(t, 'BD', 'RL9007')).kind, 'one');
+  assert.equal((await findAgency(t, 'BD', 'Papercrane Overseas')).kind, 'one');
+  assert.equal((await findAgency(db, 'BD', 'Papercrane Overseas')).kind, 'none');
+  const info = await listInfo(t, 'BD');
+  assert.equal((await listNames(t, 'BD', info)).rows, info.rows);
 });

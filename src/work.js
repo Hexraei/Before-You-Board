@@ -8,30 +8,12 @@ import { hostileAsk } from './hostile.js';
 import { grade } from './grade.js';
 import { readFile } from './files.js';
 import OFFERS from '../tests/offers.json';
-import INVENTED from '../tests/test-agencies.json';
 import { testDb } from './testlists.js';
-import { LISTS, toRow } from './lists.js';
+import { LISTS } from './lists.js';
 
 const BASELINE = `You help people check overseas job offers. Read the offer and choose one answer:
 "stop" (clear danger), "doesnt_match" (something is wrong or doesn't fit), "not_proven" (nothing wrong found), "couldnt_check" (the recruiter can't be checked).
 Reply with JSON only: {"answer":"...","why":"one sentence"}`;
-
-async function makeTestLists(db) {
-  const cols = 'name,norm,licence,lic_norm,status_raw,state,valid_to,phone,former';
-  const out = [];
-  for (const [c, extra] of Object.entries(INVENTED)) {
-    const t = `${c}-TEST`;
-    const rows = extra.map((a) => [t, ...toRow(c, a).slice(1)]);
-    await db.batch([
-      db.prepare('DELETE FROM agencies WHERE country = ?').bind(t),
-      db.prepare(`INSERT INTO agencies(country,${cols}) SELECT ?,${cols} FROM agencies WHERE country = ?`).bind(t, c),
-      db.prepare(`INSERT INTO agencies(country,${cols}) SELECT ${Array.from({ length: 10 }, (_, n) => `json_extract(value,'$[${n}]')`).join(',')} FROM json_each(?)`).bind(JSON.stringify(rows)),
-      db.prepare('INSERT OR REPLACE INTO lists(country,authority,source_url,read_at,rows,site_count) SELECT ?,authority,source_url,read_at,rows + ?,NULL FROM lists WHERE country = ?').bind(t, extra.length, c),
-    ]);
-    out.push(t);
-  }
-  return out.join(', ');
-}
 
 export class Workbench extends DurableObject {
   async kick() { if (!(await this.ctx.storage.getAlarm())) await this.ctx.storage.setAlarm(Date.now() + 200); }
@@ -84,7 +66,6 @@ export class Workbench extends DurableObject {
       return { finished: true, note: JSON.stringify(done) };
     }
     if (job.kind === 'load') return { finished: true, note: JSON.stringify(await load(this.env.DB, a.country)) };
-    if (job.kind === 'testlists') return { finished: true, note: await makeTestLists(this.env.DB) };
     if (job.kind !== 'eval') return { finished: true, note: 'unknown job' };
 
     const set = OFFERS.filter((o) => (!a.suite || o.suite === a.suite) && (!a.ids || a.ids.includes(o.id)));
