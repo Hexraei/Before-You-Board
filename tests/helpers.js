@@ -18,7 +18,8 @@ export function makeDb({ readAt = new Date().toISOString(), rows, siteCount, dat
     for (const a of list) ins.run(...toRow(c, a));
     raw.prepare('INSERT INTO lists VALUES(?,?,?,?,?,?)').run(c, `${c} office`, `https://example.test/${c}`, readAt, rows?.[c] ?? list.length, siteCount?.[c] ?? null);
   }
-  return { raw, prepare: (sql) => ({ bind: (...v) => ({ all: async () => ({ results: raw.prepare(sql).all(...v) }), first: async () => raw.prepare(sql).get(...v) ?? null }) }) };
+  const run = (sql, v) => ({ all: async () => ({ results: raw.prepare(sql).all(...v) }), first: async () => raw.prepare(sql).get(...v) ?? null });
+  return { raw, prepare: (sql) => ({ ...run(sql, []), bind: (...v) => run(sql, v) }) };
 }
 
 const empty = { reader: {}, planner: { plan: [] }, recruiter: { calls: [], why: '' }, job: { visa_other_work: null }, route: { calls: [], route_elsewhere: null }, challenger: { missed: [], calls: [], comment: '' }, writer: {} };

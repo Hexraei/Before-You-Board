@@ -348,3 +348,9 @@ test('approved jobs: the live look-up adds a note and never lifts an answer', as
     assert.equal(r.answer, 'couldnt_check');
   }
 });
+
+test('new-place: a town no report names isn’t flagged by itself, and the other checks still run', async () => {
+  const r = await run('Samplebird International, online job in Newtown Zone 9, tourist visa.', fakeAsk({}));
+  assert.ok(!codes(r).some((c) => /COMPOUND|GATEWAY/.test(c)));
+  assert.equal(r.answer, 'stop');
+});

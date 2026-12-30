@@ -1,0 +1,86 @@
+# How it works
+
+One idea holds the design together: **agents can add warnings, and only code can clear one.**
+
+An offer is written by a stranger who may want to fool the checker. So we assume any agent can be fooled, and we arranged the work so that a fooled agent can't make the answer milder.
+
+```mermaid
+flowchart TD
+  O[Offer: text, picture or PDF] --> I[Plain code<br/>hides ID numbers, removes hidden letters,<br/>finds agencies, licences, visas, fees, places, tricks]
+  I --> L1[Required look-ups on the government list]
+  L1 --> E{Danger already?}
+  E -- yes --> S[Shown to the person within a second]
+  L1 --> R[Reader<br/>facts with exact quotes]
+  R --> P[Planner<br/>order and questions]
+  P --> A1[Recruiter agent]
+  P --> A2[Route agent]
+  P --> A3[Job agent]
+  A1 --> G[Tool gate<br/>who may use what, 8 extra look-ups]
+  A2 --> G
+  A3 --> G
+  G --> C[Case file<br/>findings with source, date and quote]
+  C --> CH[Challenger, on a different model<br/>up to 2 rounds, can only add]
+  CH -- something missed --> G
+  CH --> D[Fixed rules choose the answer<br/>no AI]
+  D --> W[Writer translates findings<br/>code checks every line]
+```
+
+## The agents
+
+| Agent | Job | Tools it may use | What it can't do |
+|---|---|---|---|
+| Reader | Turns the offer into facts, each with the exact words | None | Report a fact whose words aren't in the offer |
+| Planner | Chooses the order and gives each specialist a question | None | Skip a required check |
+| Recruiter | Searches licence lists, tries other spellings and second companies | Licence search, agency search | Decide what a record means |
+| Route | Looks at where the person is really taken | Place search | Bring in a place the offer doesn't name |
+| Job | Compares the job, employer and visa | Approved-jobs search (Philippines, live) | Lift an answer |
+| Challenger | Attacks the result, on a different model | Licence, agency and place search | Remove a finding |
+| Writer | Translates findings | None | Change a name, a number, the answer or the advice |
+
+The permission table is one frozen object in `src/tools.js`. The agent's name is passed by our code, never read from what a model wrote.
+
+## The answers
+
+| Answer | When |
+|---|---|
+| Stop | The licence isn't active, the route leads to an area named in reports as a scam compound, or two strong warnings meet |
+| Doesn't match | Something in the offer disagrees with the list, with itself, or with what they said before |
+| Couldn't check | No list, list down, list too old or incomplete, no agency named, or the AI was down |
+| Not proven | A current licence was found under a name that is in the offer, and nothing else is wrong |
+
+There is no answer that says an offer is safe. The rules are in `src/decide.js`, about 70 lines with no model in them.
+
+"Not proven" needs three things that code checks itself: a fresh and complete list, an active record on it, and that record's name in the offer.
+
+## When something breaks
+
+| What breaks | What happens |
+|---|---|
+| A model is slow, blank or returns broken text | The second model tries once, then the step is marked as not done |
+| Every model is down, or the daily allowance is used up | The plain checks still run. The best possible answer is "Couldn't check" |
+| A government list can't be opened, is too old or has rows missing | "Not found" is no longer used as evidence, and the answer says why |
+| A daily list load looks wrong | It is refused and the old copy stays |
+| A look-up hangs | It stops after 6 seconds and counts as not checked |
+| The phone or server drops out | The case was saved first. It says it didn't finish and can be run again |
+| An agent loops or asks for a tool it doesn't have | Limits and the permission table stop it, and the steps show it |
+
+The full list, with the test that forces each one, is in [FAILURES.md](FAILURES.md).
+
+## Where things run
+
+- **Cloudflare Worker** (`src/index.js`): the front door, limits and passcode.
+- **Durable Object per case** (`src/case.js`): each case has its own storage and deletes itself after 24 hours.
+- **Durable Object for background work** (`src/work.js`): loads lists and runs test offers, one step at a time.
+- **D1 database**: the government lists and our test results. No visitor's offer is stored there.
+- **Workers AI**: Gemma 4 26B for reading and translating, gpt-oss-120b for the Challenger and as the backup.
+- **The page** (`web/`): plain HTML, CSS and JavaScript with no libraries.
+
+`src/engine.js` has no Cloudflare code in it. The same function runs in the tests, in the test runs and for real visitors.
+
+## Limits we know about
+
+- We hold lists for four countries. For everyone else the answer says so.
+- The list of danger places comes from an embassy warning and a May 2025 report. New places won't be on it.
+- A licensed agency can still send someone into a trap. No list can show that in advance.
+- We can't prove who is typing. A scammer can use a real agency's name, and a changed phone number is only a hint.
+- The fixed lines in seven languages were written with AI help and not yet checked by native speakers.
