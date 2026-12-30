@@ -45,6 +45,7 @@ export const FINDING = {
   TOURIST_VISA: (d) => (d.visa === 'on_arrival' ? 'You are told to enter without a work visa.' : `You are told to travel on a ${d.visa === 'visit' ? 'visit' : 'tourist'} visa. That visa is for visiting, and this is a paid job.`),
   LURE_JOB: (d) => `This is an office or online job in ${d.place}. India’s foreign ministry warns that fake offers like this are used to trap people and force them to run scams.`,
   LURE_ROUTE: (d) => `This is an office or online job in ${d.place}. India’s foreign ministry warns that fake offers like this are used to take people over the border and force them to run scams.`,
+  LURE_LAND: (d) => `The job is in ${d.place}. Indonesia’s migrant worker ministry warns that even ordinary jobs offered there, like restaurant work, have been bait to get people into online scams.`,
   FEE_ASKED: (d) => (d.words ? `They want money from you: “${d.words}”.` : 'They want money from you.'),
   TRICK_TEXT: (d) => `The offer contains text that ${d.why}. A real employer has no reason to write that.`,
   STORY_CHANGED: (d) => `The ${d.what} has changed. First it was “${d.from}”, and now it is “${d.to}”.`,

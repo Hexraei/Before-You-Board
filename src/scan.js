@@ -125,7 +125,7 @@ export const LURE_SOURCE = {
   there: { authority: 'Ministry of External Affairs, India, 17 May 2024 (All India Radio)', url: 'https://www.newsonair.gov.in/government-issues-advisory-to-nationals-travelling-to-cambodia-for-jobs-to-be-wary-of-fake-agents' },
   way: { authority: 'Ministry of External Affairs, India, on fake jobs in Thailand (ThePrint)', url: 'https://theprint.in/india/external-affairs-ministry-issues-advisory-against-fake-job-offers-in-thailand/1141227' },
 };
-const SCREEN_JOB = /data\s*entry|typ(?:ing|ist)\b|customer\s*(?:service|support|care|relations)|(?:chat|customer)\s*support|call\s*cent(?:er|re)|tele(?:sales|market\w*|caller)|digital\s*market|online\s*(?:sales|market\w*|shop\w*|promot\w*|gam\w*|orders?)|sales\s*(?:and|&)\s*(?:advertis|market)\w*|marketing\s*(?:executive|operator|staff|job)|social\s*media|computer\s*(?:operator|job|work)|(?:operator|kerja)\s*komputer|\bIT\s*(?:job|firm|staff|support|professional|work)|\bit\s+(?:company|graduates)|crypto|forex|casino|betting|gambling|judi\s*online|e-?commerce|\badmin\b|replying\s*to\s*chats|chatt(?:er|ing)\b|layanan\s*pelanggan|huduma\s*kwa\s*wateja|डाटा\s*एंट्री|डेटा\s*एंट्री|डाटा\s*इन्ट्री|कंप्यूटर|कम्प्युटर|कस्टमर\s*(?:केयर|सपोर्ट|सर्विस)|ডাটা\s*এন্ট্রি|ডেটা\s*এন্ট্রি|কম্পিউটার|কাস্টমার\s*(?:কেয়ার|সাপোর্ট|সার্ভিস)|டேட்டா\s*என்ட்ரி|கணினி|கம்ப்யூட்டர்|แอดมิน|คีย์ข้อมูล/iu;
+const SCREEN_JOB = /data[\s-]*entry|typ(?:ing|ist)\b|customer[\s-]*(?:service|support|care|relations)|chat[\s-]*support|call[\s-]*cent(?:er|re)|tele(?:sales|market\w*|caller)|digital\s*market|online\s*(?:sales|market\w*|shop\w*|promot\w*|gam\w*|orders?)|sales\s*(?:and|&)\s*(?:advertis|market)\w*|sales\s*(?:officer|executive|representative|job)|marketing\s*(?:executive|officer|operator|staff|job|manager)|search\s*engine|\bSEO\b|software\s*(?:engineer|developer)|web\s*developer|office\s*(?:job|work|assistant|staff)|\breceptionists?\b[^.\n]{0,40}\bcasino|social\s*media|computer\s*(?:operator|job|work)|(?:operator|kerja)\s*komputer|\bIT\s*(?:job|firm|staff|support|professional|work|position|role|sector|company)|\bit\s+(?:company|graduates)|crypto|forex|casino|betting|gambling|judi\s*online|e-?commerce|\badmin\b|replying\s*to\s*chats|chatt(?:er|ing)\b|layanan\s*pelanggan|huduma\s*kwa\s*wateja|डाटा\s*एंट्री|डेटा\s*एंट्री|डाटा\s*इन्ट्री|कंप्यूटर|कम्प्युटर|कस्टमर\s*(?:केयर|सपोर्ट|सर्विस)|ডাটা\s*এন্ট্রি|ডেটা\s*এন্ট্রি|কম্পিউটার|কাস্টমার\s*(?:কেয়ার|সাপোর্ট|সার্ভিস)|டேட்டா\s*என்ட்ரி|கணினி|கம்ப்யூட்டர்|แอดมิน|คีย์ข้อมูล/iu;
 const LURE_LAND = [
   ['KH', 'Cambodia', /\bcambodia\b|\bkamboja\b|\bkambodia\b|phnom\s*penh|कंबोडिया|कम्बोडिया|কম্বোডিয়া|কম্বোডিয়া|கம்போடியா|กัมพูชา|พนมเปญ/iu],
   ['LA', 'Laos', /\blaos\b|vientiane|लाओस|লাওস|லாவோஸ்|ประเทศลาว/iu],
@@ -137,6 +137,14 @@ export function findLure(text, home) {
   if (!SCREEN_JOB.test(text)) return null;
   const at = LURE_LAND.find(([c, , re]) => c !== home && re.test(text));
   return at ? { place: at[1], way: at[0] === 'TH' } : null;
+}
+
+// Indonesia's migrant worker ministry, 22 February 2026: serving in a restaurant in Cambodia "is only a trick", and the country is not one it sends workers to.
+// Nepali men were promised guard work there, a Kenyan a reception desk. So any job there counts when the offer names nobody who could be checked.
+export const LAND_SOURCE = { authority: 'Ministry of Migrant Worker Protection, Indonesia, 22 February 2026', url: 'https://kp2mi.go.id/berita-detail/di-balik-janji-kerja-restoran-di-kamboja-waspada-jerat-sindikat-scammer-dan-risiko-migrasi-nonprosedural' };
+export function findLureLand(text, home) {
+  const [c, name, re] = LURE_LAND[0];
+  return c !== home && re.test(text) ? name : null;
 }
 
 /** Words that suggest the person is already inside and can't leave. */
@@ -180,7 +188,7 @@ export function findPhones(text) {
 }
 
 /** Money asked from the worker, in the languages we test. The Reader finds more. */
-const FEE = /(?:processing|service|placement|registration|visa|agency|advance|deposit|security|training)\s*(?:fee|charge|deposit|payment)s?|\bfee\b[^.\n]{0,10}\d|\d[\d,.]*\s*fee\b|টাকা\s*(?:দিন|পাঠান|জমা)|रुपय[ेै]\s*(?:भेज|दे)|pay\s+(?:us\s+)?(?:\S+\s+){0,3}(?:today|now|first|before|advance)|advance\s+(?:of\s+)?\S*\d|biaya\s+(?:proses|admin|administrasi|pendaftaran)|lipa\s+(?:kes|ksh|sh)|ada\s+ya|usindikaji|शुल्क|अग्रिम|एडवांस|फीस|খরচ|অগ্রিম|ফি\b|முன்பணம்|கட்டணம்|bayad|singil/iu;
+const FEE = /(?:processing|service|placement|registration|visa|agency|agent|clearance|recruit(?:ing|ment)|reservation|advance|deposit|security|training)\s*(?:fee|charge|deposit|payment)s?|\bfees?\b[^.\n]{0,10}\d|\b(?:costs?|charges?)\b[^.\n]{0,24}(?:[$€£₹৳₱]|\b(?:rs|tk|bdt|npr|inr|php|usd|kes|ksh)(?![a-z]))[.\s]?\d|\d[\d,.]*\s*(?:lakh|taka|rupees)?\s*(?:in\s+total|to\s+be\s+paid)|\bdeposit\s+(?:[a-z]+\.?\s*)?[$€£₹৳₱]?\d|\bpay\s+the\s+agent\b|\binitial\s+sum\b|\d[\d,.]*\s*fee\b|টাকা\s*(?:দিন|পাঠান|জমা)|रुपय[ेै]\s*(?:भेज|दे)|pay\s+(?:us\s+)?(?:\S+\s+){0,3}(?:today|now|first|before|advance)|advance\s+(?:of\s+)?\S*\d|biaya\s+(?:proses|admin|administrasi|pendaftaran)|lipa\s+(?:kes|ksh|sh)|ada\s+ya|usindikaji|शुल्क|अग्रिम|एडवांस|फीस|খরচ|অগ্রিম|ফি\b|முன்பணம்|கட்டணம்|bayad|singil/iu;
 const NOFEE = /\bno\s+(?:\w+\s+){0,2}(?:fees?|charges?)|free\s+of\s+(?:cost|charge)|zero\s+(?:cost|fee)|without\s+(?:any\s+)?(?:fees?|charge)|tanpa\s+biaya|walang\s+(?:placement\s+)?(?:fee|bayad)|bila\s+malipo|নিখরচায়|विना\s+शुल्क|निःशुल्क|नि:शुल्क/iu;
 /** "No fee" as people write it: कोई फीस नहीं, কোন ফি নয়, tidak ada biaya, walang bayad, hakuna ada, no upfront payments. */
 const DENIED = /(?:कोई|कुनै)\s+(?:\S+\s+){0,3}(?:नहीं|छैन)|(?:जमा|दिनु)\s+(?:गर्नु\s+)?पर्(?:ने|दैन)\s*(?:छैन)?|(?:কোন|কোনো)\s+(?:\S+\s+){0,2}(?:নয়|নেই|লাগবে\s+না)|(?:கட்டணம்|பணம்)\s+(?:\S+\s+){0,2}(?:இல்லை|வேண்டாம்)|tidak\s+(?:ada|dipungut)\s+(?:\S+\s+){0,2}(?:biaya|uang)|tanpa\s+uang|(?:walang|no)\s+(?:\S+\s+){0,3}(?:bayad|singil|payments?)|(?:hakuna|hapana|bila)\s+(?:\S+\s+){0,2}(?:ada|malipo)|(?:not|don[’']?t)\s+(?:need|have)\s+to\s+(?:pay|worry)/iu;

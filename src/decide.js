@@ -27,7 +27,7 @@ export const LEVEL = {
   STORY_CHANGED: 'doesnt_match',
   ROUTE_ELSEWHERE: 'doesnt_match',
   VISA_OTHER_WORK: 'doesnt_match',
-  LICENCE_ACTIVE: 'note', NAME_ACTIVE: 'note', PHONE_SAME: 'note', EMAIL_SAME: 'note', OPEN_JOBS: 'note', OPEN_JOBS_NONE: 'note', FEE_ASKED: 'note', LURE_ROUTE: 'note', SIMILAR_NAMES: 'note', NOTICED: 'note', GATEWAY_NEAR: 'note', LISTED_ELSEWHERE: 'note', JOBS_APPROVED: 'note', JOBS_NONE: 'note', JOBS_FROM_AGENCY: 'note', JOBS_NOT_FROM_AGENCY: 'note',
+  LICENCE_ACTIVE: 'note', NAME_ACTIVE: 'note', PHONE_SAME: 'note', EMAIL_SAME: 'note', OPEN_JOBS: 'note', OPEN_JOBS_NONE: 'note', FEE_ASKED: 'note', LURE_ROUTE: 'note', LURE_LAND: 'note', SIMILAR_NAMES: 'note', NOTICED: 'note', GATEWAY_NEAR: 'note', LISTED_ELSEWHERE: 'note', JOBS_APPROVED: 'note', JOBS_NONE: 'note', JOBS_FROM_AGENCY: 'note', JOBS_NOT_FROM_AGENCY: 'note',
 };
 
 /** Checks that did not happen. A hard gap means the best possible answer is "couldn't check". */
@@ -53,6 +53,10 @@ export function decide(findings, gaps, before) {
 
   // The offer the warnings describe, and nobody named who could be checked.
   if (has(findings, 'LURE_ROUTE') && has(gaps, 'NO_AGENCY')) raise('doesnt_match', ['LURE_ROUTE']);
+  if (has(findings, 'LURE_LAND') && has(gaps, 'NO_AGENCY')) raise('doesnt_match', ['LURE_LAND']);
+  // They want money and won't say who they are. Every country on our lists lets only a licensed recruiter hire, and that one has a name.
+  // Only after the Reader has looked for a name: plain code can miss one that isn't on our lists.
+  if (has(findings, 'FEE_ASKED') && has(gaps, 'NO_AGENCY') && !has(gaps, 'READER_DOWN')) raise('doesnt_match', ['FEE_ASKED']);
 
   // Someone the agency's record doesn't know is writing, and the money goes to a number the record doesn't know either.
   const stranger = ['PHONE_DIFFERENT', 'PHONE_CLOSE', 'PHONE_ADDED', 'EMAIL_DIFFERENT'].filter((c) => has(findings, c));
