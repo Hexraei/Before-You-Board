@@ -207,3 +207,4 @@ footer { background: var(--yellow); padding: 26px var(--pad) 34px; font-weight: 
 .pass .job { border-radius: 0 0 9px 9px; margin-top: -1px; font-size: 18px; -webkit-mask: radial-gradient(circle var(--n) at 0 0, #0000 98%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle var(--n) at 100% 0, #0000 98%, #000) 100% 0 / 51% 100% no-repeat; mask: radial-gradient(circle var(--n) at 0 0, #0000 98%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle var(--n) at 100% 0, #0000 98%, #000) 100% 0 / 51% 100% no-repeat; } .pass strong { display: block; font-weight: 750; font-size: 22px; line-height: 1.2; }
 #why :focus-visible { outline-color: #fff; }
 #bribe .wide > p { max-width: 46ch; } #bribe .wide > .dare { max-width: none; margin: 30px 0 0; font-weight: 650; } #bribe .dare + .go { margin-top: 12px; }
+.count b { margin-bottom: .13em; }
