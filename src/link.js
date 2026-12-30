@@ -38,7 +38,9 @@ const plain = (s) => s.replace(/&(?:#(\d{1,7})|#x([\da-f]{1,6})|([a-z]{2,8}));/g
 });
 /** Lower-cases A to Z only, so every position still lines up with the original. */
 const lower = (s) => s.replace(/[A-Z]+/g, (x) => x.toLowerCase());
-const tidy = (s) => s.replace(/[^\S\n]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+const tidy = (s) => s.replace(/[^\S\n]+/g, ' ').replace(/ ?\n[ \n]*/g, '\n').trim();
+/** The site's own line about cookies. A line with a number in it stays, since a price or a phone number could be there. */
+const notCookies = (s) => s.split('\n').filter((l) => l.length > 600 || /\d/.test(l) || !(/^cookies? (?:policy|settings|preferences|notice)$/i.test(l) || (/\bcookies?\b/i.test(l) && /\b(?:accept|consent|analytics|browser|experience)\b/i.test(l)))).join('\n');
 
 const RAW = new Set(['script', 'style', 'noscript', 'template', 'svg', 'iframe', 'object', 'textarea', 'title', 'select', 'button']);
 const SIDE = new Set(['nav', 'footer', 'aside', 'header', 'dialog']);
@@ -91,7 +93,7 @@ export function seenText(html, { sides = false } = {}) {
     else if (name === 'li' && !shut) out.push('\n- ');
     else if (!INLINE.has(name)) out.push('\n');
   }
-  const text = tidy(plain(out.join('')));
+  const text = notCookies(tidy(plain(plain(out.join(''))))); // twice, because some sites escape their text twice
   const digits = text.replace(/\D/g, '');
   const more = [...doors].filter((d) => (/^(?:WhatsApp|Phone)/.test(d) ? !digits.includes(d.replace(/\D/g, '').slice(-9)) : !text.includes(d))).slice(0, 6);
   return tidy([text, ...more].join('\n'));
