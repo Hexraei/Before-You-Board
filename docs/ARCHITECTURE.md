@@ -62,6 +62,7 @@ A name and a licence number can be copied by anyone, so they never count in an o
 | The listed number with one digit changed or two swapped | Doesn't match, and which number to compare |
 | The real number, plus another one | Doesn't match. A real number can be copied to make a false one look right |
 | Money sent to a number that isn't the agency's | Doesn't match |
+| An unlisted contact, and money sent to an unlisted number | Stop |
 | Only the listed number | Nothing changes. Anyone can copy it |
 | An email that isn't on the agency's record or at its own domain (Philippines) | Doesn't match |
 | A chat name, or an email where the list has none | We couldn't check it |

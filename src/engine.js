@@ -15,7 +15,7 @@ import { ACTION, FINDING, GAP, HEAD, PROMISES, QUESTION, pickQuestions } from '.
 import { makeToolbox } from './tools.js';
 import { bookFor } from './phrasebook.js';
 
-export const VERSION = '4';
+export const VERSION = '5';
 const LIMIT_MS = 45000;
 /** How much text the agents read. The code checks read all of it, up to MAX_TEXT. */
 export const AGENT_TEXT = 8000;

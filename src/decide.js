@@ -50,6 +50,10 @@ export function decide(findings, gaps, before) {
   if (has(findings, 'TOURIST_VISA') && has(findings, 'FEE_ASKED')) raise('stop', ['TOURIST_VISA', 'FEE_ASKED']);
   if (has(findings, 'TOURIST_VISA') && has(findings, 'GATEWAY_TOWN')) raise('stop', ['TOURIST_VISA', 'GATEWAY_TOWN']);
 
+  // Someone the agency's record doesn't know is writing, and the money goes to a number the record doesn't know either.
+  const stranger = ['PHONE_DIFFERENT', 'PHONE_CLOSE', 'PHONE_ADDED', 'EMAIL_DIFFERENT'].filter((c) => has(findings, c));
+  if (stranger.length && has(findings, 'PAY_ELSEWHERE')) raise('stop', [...stranger, 'PAY_ELSEWHERE']);
+
   // A licence we saw as active is the only thing that lifts an offer out of "couldn't check".
   const hard = gaps.filter((g) => HARD_GAPS.has(g.code));
   if (hard.length) raise('couldnt_check', hard.map((g) => g.code));

@@ -335,6 +335,11 @@ test('real-name: one changed digit, and a payment number that isn’t the agency
   const pay = await run(`${GOOD} Send the 20,000 taka fee to bKash 01911111111.`);
   assert.ok(codes(pay).includes('PAY_ELSEWHERE'));
   assert.equal(pay.answer, 'doesnt_match');
+  // Two strangers to the record, one writing and one collecting, is a stop. It can arrive over two messages.
+  const both = await run(`${GOOD} WhatsApp only: +855 12 345 678. Send the 20,000 taka fee to bKash 01911111111.`);
+  assert.equal(both.answer, 'stop');
+  const first = await run(`${GOOD} WhatsApp only: +855 12 345 678`);
+  assert.equal((await run('Send 20,000 taka to bKash 01911111111 before 6 pm.', fakeAsk(), {}, first)).answer, 'stop');
 });
 
 test('real-name: the number to call always comes from the government’s list, whatever the agents do', async () => {
