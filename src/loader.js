@@ -114,3 +114,21 @@ export async function phJobs(position, country) {
   if (count === undefined) return { count: /no (?:positions|results|records)/i.test(html) ? 0 : null, agencies };
   return { count: Number(count.replace(/,/g, '')), agencies };
 }
+
+const NP_JOBS = 'https://foreignjob.dofe.gov.np';
+/**
+ * Live look-up of Nepal's approved jobs, by recruiting agency. The public search page gives every visitor a short-lived
+ * anonymous pass and its own script sends that pass with the search, so we ask for a fresh one each time, the same way.
+ */
+export async function npJobs(agency, country = '') {
+  const opt = { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(20000) };
+  const html = await (await fetch(`${NP_JOBS}/Home/Index`, opt)).text();
+  const pass = /accessToken\s*=\s*'([\w.-]+)'/.exec(html)?.[1];
+  if (!pass) throw new Error('the search page has changed');
+  const form = new FormData();
+  form.append('postdata', JSON.stringify({ Offset: '1', Limit: '50', Country: country, SkillType: '', SkillName: '', CompanyName: '', SearchText: '', SalaryFrom: '0', SalaryTo: '0', Gender: 'Male', SortBy: 'Deadline', OrderBy: '0', RaName: agency, InterviewVenue: '', InterviewDateFrom: '', InterviewDateTo: '', TodayOnly: 'false' }));
+  form.append('isSearched', 'true');
+  const r = await fetch(`${NP_JOBS}/api/LotSearch/GetLotList`, { method: 'POST', body: form, headers: { 'user-agent': UA, authorization: `Bearer ${pass}`, referer: `${NP_JOBS}/Home/Index` }, signal: AbortSignal.timeout(20000) });
+  if (!r.ok) throw new Error(`the site answered ${r.status}`);
+  return r.json();
+}

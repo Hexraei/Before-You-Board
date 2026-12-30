@@ -1,7 +1,7 @@
 // Background work: loading the lists and running the test offers. One job at a time, one step per alarm.
 // Jobs are rows in the "queue" table, so there is no admin page on the internet to attack.
 import { DurableObject } from 'cloudflare:workers';
-import { UA, dmw, load, phBlock, phJobs, save } from './loader.js';
+import { UA, dmw, load, npJobs, phBlock, phJobs, save } from './loader.js';
 import { runCase, VERSION } from './engine.js';
 import { makeAi, GEMMA } from './ai.js';
 import { hostileAsk } from './hostile.js';
@@ -67,6 +67,7 @@ export class Workbench extends DurableObject {
       await this.env.DB.prepare('INSERT OR REPLACE INTO peek(id, body) VALUES(?, ?)').bind(job.id, body.slice(0, 900000)).run();
       return { finished: true, note: `${body.length} characters` };
     }
+    if (job.kind === 'npjobs') return { finished: true, note: JSON.stringify(await npJobs(a.agency, a.destination)).slice(0, 880) };
     if (job.kind === 'jobs') return { finished: true, note: JSON.stringify({ ...a, ...(await phJobs(a.position, a.destination)) }) };
     if (job.kind === 'load' && LISTS[a.country]?.paged) {
       const st = this.ctx.storage;
