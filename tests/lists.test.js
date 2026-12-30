@@ -31,7 +31,8 @@ test('Philippines: name, licence and status come out clean, and a missing type l
 });
 
 test('list-changed: the Philippine pages are walked one at a time, and a repeated page is never kept', async () => {
-  const { phBlock } = await import('../src/loader.js');
+  const { phBlock, pace } = await import('../src/loader.js');
+  pace.ms = 0;
   const real = globalThis.fetch;
   const pages = 20;
   let calls = 0;

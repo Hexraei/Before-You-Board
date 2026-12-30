@@ -24,7 +24,12 @@ export function inspect(country, rows, siteCount, previous) {
   if (previous && rows.length < previous * 0.8) return `${rows.length} rows, down from ${previous}`;
   const known = rows.filter((r) => Object.hasOwn(LISTS[country].state, r.status)).length;
   if (known < rows.length * 0.8) return `${rows.length - known} rows have a status we don’t know`;
-  if (LISTS[country].hasLicence && rows.filter((r) => /\d/.test(r.licence ?? '')).length < rows.length * (country === 'PH' ? 0.7 : 0.95)) return 'licence numbers are missing';
+  if (LISTS[country].hasLicence) {
+    // Agencies struck off long ago may have no number on record. One that is active today must have one.
+    const live = rows.filter((r) => LISTS[country].state[r.status] === 'active');
+    const bare = live.filter((r) => !/\d/.test(r.licence ?? '')).length;
+    if (!live.length || bare > live.length * 0.05) return `${bare} of ${live.length} active agencies have no licence number`;
+  }
   return null;
 }
 
@@ -53,7 +58,7 @@ export async function load(db, country) {
 
 const DMW = LISTS.PH.url;
 /** The Philippine directory has no download, only pages of 25 behind a form. The form's token comes with each page. */
-async function dmw(fields, jar = {}) {
+export async function dmw(fields, jar = {}) {
   const r = await fetch(DMW, fields ? { method: 'POST', headers: { 'user-agent': UA, 'content-type': 'application/x-www-form-urlencoded', referer: DMW, ...(jar.cookie ? { cookie: jar.cookie } : {}) }, body: new URLSearchParams({ context: jar.context, ...fields }), signal: AbortSignal.timeout(40000) } : { signal: AbortSignal.timeout(40000), headers: { 'user-agent': UA } });
   if (r.status !== 200) throw new Error(`the site answered ${r.status}`);
   const set = r.headers.getSetCookie?.().map((c) => c.split(';')[0]) ?? [];
@@ -64,6 +69,8 @@ async function dmw(fields, jar = {}) {
 }
 
 const PAGES_PER_STEP = 8;
+/** The wait between pages. Tests set it to nothing. */
+export const pace = { ms: 800 };
 const newPage = (html, last) => { const got = LISTS.PH.parse(html); if (!got.length) throw new Error('a page had no rows'); if (JSON.stringify(got) === last) throw new Error('the same page came twice'); return got; };
 /**
  * Reads the next few pages. The site only turns one page at a time, so `at` carries its session from step to step.
@@ -91,7 +98,7 @@ export async function phBlock(at) {
       const got = newPage(await dmw({ action: 'page', page: String(s.next) }, jar), s.last);
       rows.push(...got);
       Object.assign(s, { jar, last: JSON.stringify(got), next: s.next + 1 });
-      await new Promise((ok) => setTimeout(ok, 800));
+      await new Promise((ok) => setTimeout(ok, pace.ms));
     }
   } catch (e) { if (!rows.length) throw e; } // keep the pages that did arrive and go on from there
   return { rows, pages, state: s };
