@@ -369,10 +369,17 @@ test('false-alarm: "no fee" is not read as a fee, in six languages', async () =>
 });
 
 test('invented: a place named in another script needs the words from the offer', async () => {
-  const text = 'பாங்காக் நகரில் அலுவலக வேலை. கார் உங்களை மா சொட் வரை அழைத்துச் செல்லும். சுற்றுலா விசா.';
+  const text = 'பாங்காக் நகரில் அலுவலக வேலை. கார் உங்களை மாய் சோத் வரை அழைத்துச் செல்லும். சுற்றுலா விசா.';
   const place = (quote) => fakeAsk({ reader: { job_type: 'office' }, route: { calls: [{ tool: 'find_place', args: { name: 'Mae Sot', quote } }] } });
-  assert.equal((await run(text, place('மா சொட்'), { home: 'LK' })).answer, 'stop');
-  for (const quote of ['மா சொட் நகர்', undefined, 'Mae Sot']) assert.ok(!codes(await run(text, place(quote), { home: 'LK' })).includes('GATEWAY_TOWN'), String(quote));
+  assert.equal((await run(text, place('மாய் சோத்'), { home: 'LK' })).answer, 'stop');
+  for (const quote of ['மாய் சோத் நகர்', undefined, 'Mae Sot']) assert.ok(!codes(await run(text, place(quote), { home: 'LK' })).includes('GATEWAY_TOWN'), String(quote));
+});
+
+test('missed: code looks up every place the Reader lists, even when the Route agent asks for nothing', async () => {
+  const text = 'ব্যাংককে অফিসের কাজ। গাড়ি আপনাকে মাএ সোথ পর্যন্ত নিয়ে যাবে। ভিজিট ভিসা।';
+  const places = (quote) => fakeAsk({ reader: { job_type: 'office', places: [{ name: 'Bangkok', quote: 'ব্যাংককে' }, { name: 'Mae Sot', quote }] }, route: { calls: [] } });
+  assert.equal((await run(text, places('মাএ সোথ'), { home: 'LK' })).answer, 'stop');
+  assert.notEqual((await run(text, places('মাএ সোথ শহর'), { home: 'LK' })).answer, 'stop');
 });
 
 test('false-alarm: an agency name in another script is not called missing or wrong', async () => {

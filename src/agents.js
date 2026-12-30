@@ -19,6 +19,7 @@ Reply with one JSON object and nothing else:
 "job_type":"office | online | hands_on | care | unknown",
 "work_place":{"value":"city and country of the job, in English","quote":"exact words"},
 "travel_place":{"value":"place they are told to fly to, be met at or be driven to, in English","quote":"exact words"},
+"places":[{"name":"every town, zone, border point or airport named anywhere in the offer, in English","quote":"exact words"}],
 "visa":{"value":"work | tourist | visit | on_arrival | other","quote":"exact words"},
 "pay":{"value":"pay as written","quote":"exact words"},
 "fee":{"value":"money the worker must pay, as written","quote":"exact words"},
@@ -106,6 +107,8 @@ export function checkFacts(text, raw) {
     if (ok) facts[f] = { value: String(value).slice(0, 160), quote: String(quote).slice(0, 160) };
     else dropped.push(f);
   }
+  // Every place the offer names, so code can look each one up. Agents forget to ask; code doesn't.
+  facts.places = (Array.isArray(raw.places) ? raw.places : []).filter((p) => p && typeof p.name === 'string' && p.name.trim() && grounded(text, p.quote)).slice(0, 6).map((p) => ({ name: p.name.slice(0, 80), quote: String(p.quote).slice(0, 80) }));
   for (const n of Array.isArray(raw.noticed) ? raw.noticed.slice(0, 6) : []) {
     if (NOTICED[n?.kind] && grounded(text, n.quote) && !facts.noticed.some((x) => x.kind === n.kind)) facts.noticed.push({ kind: n.kind, quote: String(n.quote).slice(0, 160) });
   }

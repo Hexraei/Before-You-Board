@@ -11,7 +11,7 @@ const EMB = 'https://embassyofindiayangon.gov.in/public_files/assets/pdf/yangon_
  * A gateway is an ordinary town, so alone it never leads to "Stop".
  */
 export const PLACES = [
-  { id: 'myawaddy', name: 'Myawaddy, Myanmar', kind: 'compound', src: EMB, by: 'Embassy of India, Yangon', words: ['myawaddy', 'myawadi', 'myawady', 'miawaddy', 'मायावाडी', 'म्यावाडी', 'म्यावड्डी', 'মায়াওয়াডি', 'মিয়াওয়াদি', 'မြဝတီ', 'เมียวดี', 'மியாவாடி'] },
+  { id: 'myawaddy', name: 'Myawaddy, Myanmar', kind: 'compound', src: EMB, by: 'Embassy of India, Yangon', words: ['myawaddy', 'myawadi', 'myawady', 'miawaddy', 'मायावाडी', 'म्यावाडी', 'म्यावड्डी', 'মায়াওয়াডি', 'মিয়াওয়াদি', 'မြဝတီ', 'เมียวดี', 'மியாவாடி', 'மியாவாட்டி', 'மியாவாடி', 'మయావాడీ', 'മ്യാവാഡി'] },
   { id: 'hpalu', name: 'Hpa Lu, Myanmar', kind: 'compound', src: EMB, by: 'Embassy of India, Yangon', words: ['hpa lu', 'hpalu', 'phalu'] },
   { id: 'kkpark', name: 'KK Park, Myanmar', kind: 'compound', src: EMB, by: 'Embassy of India, Yangon', words: ['kk park', 'kkpark', 'k.k. park', 'केके पार्क', 'কেকে পার্ক'] },
   { id: 'shwekokko', name: 'Shwe Kokko, Myanmar', kind: 'compound', src: GI, by: 'Global Initiative, May 2025', words: ['shwe kokko', 'shwekokko', 'yatai new city', 'श्वे कोक्को', 'শোয়ে কোক্কো', 'ရွှေကုက္ကို'] },
@@ -20,7 +20,7 @@ export const PLACES = [
   { id: 'sihanoukville', name: 'Sihanoukville, Cambodia', kind: 'compound', src: GI, by: 'Global Initiative, May 2025', words: ['sihanoukville', 'sihanouk ville', 'preah sihanouk', 'kampong som', 'सिहानोकविल', 'সিহানুকভিল', 'สีหนุวิลล์', 'சிஹானூக்வில்'] },
   { id: 'osmach', name: 'O’Smach, Cambodia', kind: 'compound', src: GI, by: 'Global Initiative, May 2025', words: ["o'smach", 'o smach', 'osmach', 'o’smach'] },
   { id: 'darasakor', name: 'Dara Sakor, Cambodia', kind: 'compound', src: GI, by: 'Global Initiative, May 2025', words: ['dara sakor', 'darasakor'] },
-  { id: 'maesot', name: 'Mae Sot, Thailand', kind: 'gateway', src: GI, by: 'Global Initiative, May 2025', words: ['mae sot', 'maesot', 'mae sod', 'maesod', 'माई सोत', 'मे सोत', 'माए सोत', 'মায়ে সোত', 'মে সট', 'মায়ে সট', 'แม่สอด', 'மே சோட்', 'மே சொட்'] },
+  { id: 'maesot', name: 'Mae Sot, Thailand', kind: 'gateway', src: GI, by: 'Global Initiative, May 2025', words: ['mae sot', 'maesot', 'mae sod', 'maesod', 'माई सोत', 'मे सोत', 'माए सोत', 'মায়ে সোত', 'মে সট', 'মায়ে সট', 'แม่สอด', 'மே சோட்', 'மே சொட்', 'மா சொட்', 'மா சோட்', 'மேசொட்', 'மை சோட்', 'मे सॉट', 'मे सोट', 'मै सोत', 'माए सॉट', 'माई सॉट', 'मेसोत', 'মে সোট', 'মাই সোট', 'মে সোত', 'মাই সট', 'మే సోట్', 'മേ സോട്ട്'] },
 ];
 
 const isLatin = (w) => /^[\x00-\x7f’]+$/.test(w);

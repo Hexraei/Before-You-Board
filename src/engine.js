@@ -90,6 +90,7 @@ export async function runCase(env, offer, prior) {
   /** The look-ups that must happen. Code does them, whatever any agent says. */
   async function required() {
     for (const k of ['work_place', 'travel_place']) if (facts[k]) await box.call('route', 'find_place', { name: facts[k].value }, { required: true });
+    for (const p of facts.places ?? []) await box.call('route', 'find_place', p, { required: true });
     if (!covered) return;
     if (LISTS[country].hasLicence) for (const l of licences()) await box.call('recruiter', 'find_licence', { country, licence: l }, { required: true });
     if (facts.agency) await box.call('recruiter', 'find_agency', { country, name: facts.agency.value }, { required: true });
@@ -242,6 +243,7 @@ const plain = (f) => Object.fromEntries(Object.entries(f).filter(([, v]) => v?.v
 
 function merge(old, add) {
   const out = { ...old, noticed: [...(add.noticed ?? []), ...(old.noticed ?? []).filter((n) => !add.noticed?.some((x) => x.kind === n.kind))] };
+  out.places = [...(add.places ?? []), ...(old.places ?? []).filter((p) => !add.places?.some((x) => x.name === p.name))].slice(0, 8);
   for (const k of FACT_KEYS) if (add[k]) out[k] = add[k];
   if (add.licence_country) out.licence_country = add.licence_country;
   if (add.job_type && add.job_type !== 'unknown') out.job_type = add.job_type;
