@@ -167,7 +167,7 @@ $('payoff').onclick = async () => {
 };
 
 function openCase() {
-  $('ask').hidden = true; $('case').hidden = false; $('bribe').hidden = true; $('held').hidden = true;
+  $('ask').hidden = true; $('case').hidden = false; $('why').hidden = true; $('bribe').hidden = true; $('held').hidden = true;
   $('form').classList.remove('torn');
   for (const id of ['help', 'ask-them', 'reply', 'english', 'broken', 'call', 'made-up', 'stamp']) $(id).hidden = true;
   document.querySelector('.ticket.done .body').style.paddingBottom = '';
@@ -333,7 +333,7 @@ function showCall(r, w) {
 }
 
 $('english').onclick = () => { english = !english; show(); };
-$('again').onclick = () => { current = null; stamped = ''; history.replaceState(null, '', '/'); document.body.dataset.kind = 'ask'; $('case').hidden = true; for (const id of ['ask', 'bribe', 'held']) $(id).hidden = false; scrollTo(0, 0); };
+$('again').onclick = () => { current = null; stamped = ''; history.replaceState(null, '', '/'); document.body.dataset.kind = 'ask'; $('case').hidden = true; for (const id of ['ask', 'why', 'bribe', 'held']) $(id).hidden = false; scrollTo(0, 0); };
 $('erase').onclick = async () => { if (current?.id) await fetch(`/api/cases/${current.id}`, { method: 'DELETE' }).catch(() => {}); $('text').value = ''; route(); clearFile(); $('again').click(); problem('The case is deleted.'); };
 
 /* The agencies on file, counting up when you scroll to it */

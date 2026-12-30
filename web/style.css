@@ -193,23 +193,17 @@ footer { background: var(--yellow); padding: 26px var(--pad) 34px; font-weight: 
 #line-up { max-width: 1000px; } #line-up .desk span { display: none; }
 #call[hidden] + .office { margin-top: 0; }
 
-/* Why this exists: under the ticket on most screens, in the empty left margin on wide ones. What we do about it always sits under the ticket. */
-.new { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; font-weight: 650; text-decoration-thickness: 2px; }
-#why, #how { position: relative; max-width: 1180px; margin: 56px auto 0; font-size: 17px; line-height: 1.42; }
-#why h2, #how h2 { font-size: clamp(32px, 4.6vw, 52px); margin-bottom: 24px; }
-#why section { border-top: 2.5px solid var(--ink); padding: 14px 0 24px; } #why h3 { font-size: 22px; margin-bottom: 9px; line-height: 1.05; }
-#why p { margin: 0 0 9px; } #why ul { margin: 0 0 9px; padding: 0; list-style: none; } #why li { margin-bottom: 8px; } #why li b, #how li b { font-weight: 750; }
-#why .big b { display: block; font-weight: 800; font-stretch: 125%; font-size: 32px; line-height: 1.05; letter-spacing: -.03em; }
-#why .from { font-size: 15px; margin: 0; }
-#how { margin-top: 40px; } #how ol { counter-reset: n; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 20px 24px; }
-#how li { counter-increment: n; border-top: 2.5px solid var(--ink); padding-top: 12px; } #how li::before { content: counter(n); display: block; font: 700 34px/1.1 B612, monospace; margin-bottom: 6px; }
-#how > p { margin: 22px 0 0; font-weight: 650; font-size: 19px; }
-@media (min-width: 720px) and (max-width: 1799px) { #why { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; } #why h2 { grid-column: 1 / -1; } }
-@media (min-width: 1100px) and (max-width: 1799px) { #why { grid-template-columns: repeat(4, 1fr); column-gap: 28px; } }
-@media (min-width: 1800px) {
-  .new { display: none; }
-  #ask { display: grid; grid-template-columns: minmax(0, 1fr) 1180px minmax(0, 1fr); grid-template-rows: auto auto auto auto 1fr; padding-inline: 36px; }
-  #ask > :not(.rosette, #why) { grid-column: 2; width: 100%; }
-  #why { grid-column: 1; grid-row: 1 / -1; margin: -48px 44px 0 0; font-size: 16.5px; }
-  #why h2 { font-size: 31px; margin-bottom: 16px; } #why section { padding: 12px 0 16px; } #why h3 { font-size: 20px; margin-bottom: 7px; } #why li { margin-bottom: 7px; } #why .big b { font-size: 29px; }
-}
+/* Why it matters */
+#why { background: var(--red); color: #fff; padding: 60px var(--pad) 68px; }
+#why h2 { font-size: clamp(38px, 6.6vw, 92px); max-width: 13ch; } #why .wide > p { font-size: clamp(19px, 1.9vw, 23px); line-height: 1.35; font-weight: 500; max-width: 44ch; margin: 18px 0 0; }
+#scale { list-style: none; margin: 44px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 26px 32px; }
+#scale li { font-size: 18px; font-weight: 550; max-width: 22ch; } #scale b { display: block; font-weight: 800; font-stretch: 125%; font-size: clamp(48px, 5.1vw, 66px); line-height: 1; letter-spacing: -.045em; margin-bottom: 6px; white-space: nowrap; }
+#why .wide > .un { font-size: 18px; max-width: 62ch; margin-top: 30px; }
+#why h3 { font-size: clamp(25px, 3vw, 36px); margin: 58px 0 20px; }
+#real { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 18px; }
+.pass { display: block; color: var(--ink); text-decoration: none; filter: drop-shadow(0 7px 0 rgb(11 59 46 / .35)); transition: transform .15s; } #real li:nth-child(odd) .pass { transform: rotate(-1deg); } #real li:nth-child(even) .pass { transform: rotate(.8deg); } #real li .pass:hover { transform: translateY(-6px); }
+.pass > span { display: block; background: var(--paper); padding: 16px 20px; --n: 11px; } .pass .leg { display: flex; align-items: center; gap: 12px; border-radius: 9px 9px 0 0; border-bottom: 3px dotted rgb(11 59 46 / .45); -webkit-mask: radial-gradient(circle var(--n) at 0 100%, #0000 98%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle var(--n) at 100% 100%, #0000 98%, #000) 100% 0 / 51% 100% no-repeat; mask: radial-gradient(circle var(--n) at 0 100%, #0000 98%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle var(--n) at 100% 100%, #0000 98%, #000) 100% 0 / 51% 100% no-repeat; }
+.pass .leg b { font: 700 32px/1.1 B612, monospace; letter-spacing: -.05em; } .pass .plane { width: 24px; }
+.pass .job { border-radius: 0 0 9px 9px; margin-top: -1px; font-size: 18px; -webkit-mask: radial-gradient(circle var(--n) at 0 0, #0000 98%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle var(--n) at 100% 0, #0000 98%, #000) 100% 0 / 51% 100% no-repeat; mask: radial-gradient(circle var(--n) at 0 0, #0000 98%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle var(--n) at 100% 0, #0000 98%, #000) 100% 0 / 51% 100% no-repeat; } .pass strong { display: block; font-weight: 750; font-size: 22px; line-height: 1.2; }
+#why :focus-visible { outline-color: #fff; }
+#bribe .wide > p { max-width: 46ch; } #bribe .wide > .dare { margin: 30px 0 0; font-weight: 650; } #bribe .dare + .go { margin-top: 12px; }
