@@ -20,3 +20,12 @@ test('list-changed: a load that is cut short, shrunken or strange is refused', (
   assert.match(inspect('BD', rows(2100), null, 2868), /down from/);
   assert.match(inspect('BD', rows(2868, 'New word'), 2868), /don’t know/);
 });
+
+test('Philippines: name, licence and status come out clean, and a missing type letter still matches', async () => {
+  const html = '<h3>Agency directory <span>3,803</span></h3><table><tbody><tr><td><form><button>PAPER BOAT INT`L. CORP</button></form><span>Land-based</span></td><td>DMW-001-LB-01012026-R</td><td><span>Valid License</span></td></tr><tr><td>OLD BOAT INC <span>Sea-based</span></td><td>Not recorded</td><td>Delisted</td></tr></tbody></table>';
+  assert.equal(LISTS.PH.siteCount(html), 3803);
+  assert.deepEqual(LISTS.PH.parse(html).map((r) => [r.name, r.licence, r.status]), [['PAPER BOAT INT`L. CORP', 'DMW-001-LB-01012026-R', 'Valid License'], ['OLD BOAT INC', null, 'Delisted']]);
+  const { licenceKey, nameKey } = await import('../src/text.js');
+  assert.equal(licenceKey('DMW-001-LB-01012026'), licenceKey('dmw 001 LB 01012026-R'));
+  assert.equal(nameKey('PAPER BOAT INT`L. CORP'), nameKey('Paper Boat International Corporation'));
+});

@@ -82,6 +82,9 @@ export function cleanText(input) {
 /** Licence numbers without spaces, dots or slashes. "RL-0345" and "rl 345" both become RL345. */
 export function licenceKey(licence) {
   const s = asciiDigits(licence).toUpperCase().replace(/[^A-Z0-9/]+/g, '');
+  // Philippine numbers end in a type letter that offers often leave out: DMW-661-LB-10162025-R.
+  const ph = /^(DMW|POEA)0*(\d+?)([LS]B)(\d{6,8})/.exec(s);
+  if (ph) return ph.slice(1).join('');
   const m = /^([A-Z]*)0*(\d+)((?:\/\d+)*)$/.exec(s);
   if (!m) return s.replace(/\//g, '');
   return m[1] + m[2] + m[3];

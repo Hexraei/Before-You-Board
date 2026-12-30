@@ -118,7 +118,7 @@ function onEvent(ev) {
 }
 
 function addStep(s) {
-  const li = el('li', { className: s.failed ? 'failed' : s.guard ? 'guard' : '' }, el('b', { textContent: AGENT[s.agent] ?? s.agent }), el('span', { textContent: s.did }), el('time', { textContent: `${(s.at / 1000).toFixed(1)}s` }));
+  const li = el('li', { className: s.failed ? 'failed' : s.guard ? 'guard' : '' }, el('b', { textContent: AGENT[s.agent] ?? s.agent }), el('span', {}, s.did, s.said ? el('q', { textContent: s.said }) : null), el('time', { textContent: `${(s.at / 1000).toFixed(1)}s` }));
   $('trace').append(li);
 }
 

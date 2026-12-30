@@ -15,7 +15,7 @@ import { deadAsk, fakeAsk, makeDb, q, seeded } from './helpers.js';
 
 const GOOD = 'Testwing Overseas Ltd, licence RL9001, needs a cook for a hotel in Doha. Work visa, contract given before travel. Call 01700000001.';
 const goodFacts = { language: 'English', agency: q('Testwing Overseas Ltd'), licence: q('RL9001'), job: q('cook'), job_type: 'hands_on', work_place: q('Doha', 'hotel in Doha'), visa: q('work', 'Work visa') };
-const run = (text, ask = fakeAsk({ reader: goodFacts }), more = {}, prior) => runCase({ db: more.db ?? makeDb(), ask, off: new Set(more.off ?? []), emit: more.emit }, { text, home: more.home ?? 'BD', homeName: more.homeName, language: more.language }, prior);
+const run = (text, ask = fakeAsk({ reader: goodFacts }), more = {}, prior) => runCase({ db: more.db ?? makeDb(), jobs: more.jobs, ask, off: new Set(more.off ?? []), emit: more.emit }, { text, home: more.home ?? 'BD', homeName: more.homeName, language: more.language }, prior);
 const codes = (r) => r.findings.map((f) => f.code);
 const rng = seeded;
 const gapCodes = (r) => r.gaps.map((g) => g.code);
@@ -189,7 +189,7 @@ test('loop: repeats and floods of look-ups stop at the limit', async () => {
 
 test('wrong-tool: tools outside an agent’s list are refused, whoever it says it is', async () => {
   const box = makeToolbox({ db: makeDb(), off: new Set() });
-  for (const [agent, tool] of [['reader', 'find_agency'], ['job', 'find_licence'], ['route', 'find_licence'], ['recruiter', 'write_list'], ['recruiter', 'constructor'], ['__proto__', 'find_agency'], ['decider', 'find_agency']]) {
+  for (const [agent, tool] of [['reader', 'find_agency'], ['job', 'find_licence'], ['recruiter', 'find_approved_jobs'], ['route', 'find_licence'], ['recruiter', 'write_list'], ['recruiter', 'constructor'], ['__proto__', 'find_agency'], ['decider', 'find_agency']]) {
     assert.equal((await box.call(agent, tool, { country: 'BD', name: 'x', licence: 'RL9001', agent: 'recruiter' })).ok, false, `${agent} ${tool}`);
   }
   assert.equal(box.used(), 0);
@@ -272,7 +272,7 @@ test('private-numbers: passport, ID and card numbers never reach a model or the 
 });
 
 test('overtrust: no sentence the product can say calls an offer safe', async () => {
-  const d = { name: 'X', licence: 'L', status: 'S', claimed: 'C', country: 'BD', visa: 'tourist', names: ['A'], kind: 'debt', words: 'w', place: 'p', by: 'b', what: 'pay', from: 'a', to: 'b', job: 'j', travel: 't', why: 'w', readAt: '2026-01-01', agent: 'a', language: 'l' };
+  const d = { name: 'X', licence: 'L', status: 'S', claimed: 'C', country: 'BD', visa: 'tourist', names: ['A'], kind: 'debt', words: 'w', place: 'p', by: 'b', what: 'pay', from: 'a', to: 'b', job: 'j', travel: 't', why: 'w', readAt: '2026-01-01', agent: 'a', language: 'l', count: 3, title: 't', destination: 'q' };
   for (const f of [...Object.values(FINDING), ...Object.values(GAP)]) assert.doesNotMatch(f(d), /\b(safe|genuine|legit|trustworthy|guarantee)/i);
   assert.ok(!ANSWERS.includes('safe'));
 });
@@ -331,4 +331,20 @@ test('early: a "Stop" shown early is never taken back', async () => {
   assert.ok(early >= 0 && early < events.findIndex((e) => e.type === 'answer'));
   assert.equal(events[early].answer, 'stop');
   assert.equal(r.answer, 'stop');
+});
+
+test('invented: a licence with the phone number glued on is cut back to the licence', async () => {
+  const text = GOOD.replace('licence RL9001', 'licence RL9001, 01700000001');
+  const r = await run(text, fakeAsk({ reader: { ...goodFacts, licence: q('RL9001, 01700000001') } }));
+  assert.equal(r.answer, 'not_proven');
+  assert.equal(r.facts.licence.value, 'RL9001');
+});
+
+test('approved jobs: the live look-up adds a note and never lifts an answer', async () => {
+  const job = { calls: [{ tool: 'find_approved_jobs', args: { country: 'PH', name: 'WELDER', destination: 'QATAR' } }], visa_other_work: null };
+  for (const [count, code] of [[0, 'JOBS_NONE'], [412, 'JOBS_APPROVED']]) {
+    const r = await run('Paper Moon Agency, welder in Qatar, work visa.', fakeAsk({ reader: { agency: q('Paper Moon Agency') }, job }), { home: 'PH', homeName: 'Philippines', jobs: async () => count });
+    assert.ok(codes(r).includes(code));
+    assert.equal(r.answer, 'couldnt_check');
+  }
 });

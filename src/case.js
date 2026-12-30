@@ -4,6 +4,7 @@ import { runCase } from './engine.js';
 import { makeAi } from './ai.js';
 import { hostileAsk } from './hostile.js';
 import { readFile } from './files.js';
+import { phJobs } from './loader.js';
 
 export const KEEP_MS = 24 * 3600 * 1000;
 const STALE_MS = 90 * 1000;
@@ -54,7 +55,7 @@ export class CaseRoom extends DurableObject {
           emit({ type: 'step', at: Date.now() - c.startedAt, agent: 'intake', did: got.said });
           text = `${text}\n${got.text}`.trim();
         }
-        const result = await runCase({ db: this.env.DB, ask, off: flags, emit }, { ...offer, file: undefined, text }, reply ? old.result : undefined);
+        const result = await runCase({ db: this.env.DB, jobs: phJobs, ask, off: flags, emit }, { ...offer, file: undefined, text }, reply ? old.result : undefined);
         c.status = 'done';
         c.result = result;
         c.turns = [...c.turns, { answer: result.answer, at: Date.now() }].slice(-10);

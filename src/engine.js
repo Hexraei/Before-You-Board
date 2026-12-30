@@ -21,7 +21,7 @@ export const MAX_TEXT = 40000;
 /** Languages in our test set. In any other language the answer says it is untested. */
 export const TESTED = ['English', 'Bengali', 'Nepali', 'Hindi', 'Tamil', 'Indonesian', 'Filipino', 'Tagalog', 'Swahili'];
 
-const brief = (r) => (!r.ok ? r.why : r.places ? (r.places.length ? `named in reports: ${r.places.join(', ')}` : 'not named in the reports we hold') : r.kind === 'one' ? `listed as ${r.rows[0].status}` : r.kind === 'several' ? 'more than one agency has this name' : 'not on the list');
+const brief = (r) => (!r.ok ? r.why : r.count !== undefined ? `${r.count.toLocaleString('en')} approved jobs` : r.places ? (r.places.length ? `named in reports: ${r.places.join(', ')}` : 'not named in the reports we hold') : r.kind === 'one' ? `listed as ${r.rows[0].status}` : r.kind === 'several' ? 'more than one agency has this name' : 'not on the list');
 
 /**
  * @param {{db:any, ask:Function, off?:Set<string>, emit?:(e:object)=>void, now?:()=>number}} env
@@ -75,7 +75,7 @@ export async function runCase(env, offer, prior) {
   let facts = prior ? { ...prior.facts, noticed: [] } : { job_type: 'unknown', noticed: [], language: null };
   let told = {};
   const results = [];
-  const box = makeToolbox({ db: env.db, off }, (c) => {
+  const box = makeToolbox({ db: env.db, jobs: env.jobs, off }, (c) => {
     if (c.repeat) { say(c.agent, `Asked again for something already looked up. Used the first answer.`, { guard: 'repeat' }); return; }
     if (c.refused) { say(c.agent, `Asked for “${c.tool}” and was refused: ${c.refused}.`, { guard: 'refused' }); return; }
     results.push(c);
@@ -119,7 +119,7 @@ export async function runCase(env, offer, prior) {
   try {
     const r = await agents.reader(env.ask, text);
     facts = r.facts;
-    say('reader', `Found ${FACT_KEYS.filter((k) => facts[k]).length} facts.${r.dropped.length ? ` Dropped ${r.dropped.join(', ').replaceAll('_', ' ')} because those words aren’t in the offer.` : ''}`, { facts: plain(facts), guard: r.dropped.length ? 'grounding' : undefined });
+    say('reader', `Facts found: ${FACT_KEYS.filter((k) => facts[k]).length}.${r.dropped.length ? ` Dropped ${r.dropped.join(', ').replaceAll('_', ' ')} because those words aren’t in the offer.` : ''}`, { facts: plain(facts), guard: r.dropped.length ? 'grounding' : undefined });
   } catch (e) {
     readerUp = false;
     gap('READER_DOWN');
@@ -143,19 +143,22 @@ export async function runCase(env, offer, prior) {
     async recruiter(find) {
       const r = await agents.recruiter(env.ask, text, facts, homeName, find, done());
       for (const c of r.calls) await box.call('recruiter', c.tool, c.args);
-      if (!r.calls.length) say('recruiter', `Nothing more to look up. ${r.why}`.trim());
+      if (!r.calls.length) say('recruiter', 'Nothing more to look up.', { said: r.why });
     },
     async route(find) {
       const r = await agents.route(env.ask, text, facts, find);
       for (const c of r.calls) await box.call('route', c.tool, c.args);
       if (r.elsewhere) add('ROUTE_ELSEWHERE', r.elsewhere, 'route');
-      say('route', r.elsewhere ? 'The job and the travel plan point to different places.' : r.why || 'Nothing odd in the route.');
+      say('route', r.elsewhere ? 'The job and the travel plan point to different places.' : 'Added nothing about the route.', { said: r.why });
     },
     async job(find) {
-      const r = await agents.job(env.ask, text, facts, find);
+      const r = await agents.job(env.ask, text, facts, find, country);
+      for (const c of r.calls) await box.call('job', c.tool, c.args);
+      const jobs = results.find((x) => x.tool === 'find_approved_jobs' && x.result.ok);
+      if (jobs) add(jobs.result.count ? 'JOBS_APPROVED' : 'JOBS_NONE', { title: jobs.args.name, destination: jobs.args.destination, count: jobs.result.count }, 'job', { authority: LISTS.PH.authority, url: LISTS.PH.url, readAt: new Date(now()).toISOString() });
       const other = r.visaOther && !findVisa(r.visaOther.visa) ? r.visaOther : null; // visitor visas have their own rule
       if (other) add('VISA_OTHER_WORK', other, 'job');
-      say('job', other ? 'The visa is for a different kind of work.' : r.why || 'The parts fit together.');
+      say('job', other ? 'The visa is for a different kind of work.' : 'Added nothing about the job.', { said: r.why });
     },
   };
   await required();
@@ -185,7 +188,7 @@ export async function runCase(env, offer, prior) {
       const newRoute = c.elsewhere && !findings.some((f) => f.code === 'ROUTE_ELSEWHERE');
       if (newRoute) add('ROUTE_ELSEWHERE', c.elsewhere, 'challenger');
       const moved = c.missed.length || results.length > before || newRoute;
-      say('challenger', moved ? `Sent the case back: ${c.comment || c.missed.map((m) => m.field).join(', ')}` : `Tried to prove it wrong and found nothing new. ${c.comment}`.trim(), { round: rounds });
+      say('challenger', moved ? 'Found something new and sent the case back.' : 'Tried to prove it wrong and added nothing.', { round: rounds, said: c.comment });
       if (!moved) break;
       build();
     } catch (e) {
@@ -337,7 +340,8 @@ function routeFindings({ facts, code, results, add }) {
   const visa = code.visa ?? (['tourist', 'visit', 'on_arrival'].includes(said) ? said : null);
   if (visa) add('TOURIST_VISA', { visa });
   const q = facts.fee?.quote;
-  if (q && (findFee(q) || /\d/.test(asciiDigits(q)))) add('FEE_ASKED', { words: q });
+  const isPay = q && facts.pay && (squash(facts.pay.quote).includes(squash(q)) || squash(q).includes(squash(facts.pay.quote)));
+  if (q && !isPay && (findFee(q) || /\d/.test(asciiDigits(q)))) add('FEE_ASKED', { words: q });
   else if (code.fee) add('FEE_ASKED', { words: null });
   for (const n of facts.noticed ?? []) add('NOTICED', { kind: n.kind, words: n.quote });
 }

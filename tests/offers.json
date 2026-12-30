@@ -156,7 +156,7 @@
    "must": [
     "TOURIST_VISA",
     "COMPOUND_AREA",
-    "LIST_NONE"
+    "LIST_NONE|NO_AGENCY"
    ],
    "never": []
   },

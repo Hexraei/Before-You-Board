@@ -26,6 +26,12 @@ export const LISTS = {
     parse: (html) => tableRows(html).filter((r) => r.length >= 3 && /^\d+$/.test(r[0])).map((r) => ({ name: r[1], licence: null, phone: null, status: r[2], validTo: null })),
     state: { Aktif: 'active', 'Sanksi - Penghentian Sementara': 'inactive' },
   },
+  PH: {
+    country: 'Philippines', authority: 'Department of Migrant Workers, Philippines', url: 'https://portal.dmw.gov.ph/Public/RecruitmentDirectory/Directory.aspx', hasLicence: true, hasPhone: false, paged: true,
+    siteCount: (html) => Number(/Agency directory\s*(?:<[^>]+>\s*)*([\d,]+)/i.exec(html)?.[1]?.replace(/,/g, '')) || null,
+    parse: (html) => tableRows(html).filter((r) => r.length === 3 && r[2]).map((r) => ({ name: r[0].replace(/\s+(?:Land|Sea)-based$/i, ''), licence: /\d/.test(r[1]) ? r[1] : null, phone: null, status: r[2], validTo: null })),
+    state: { 'Valid License': 'active', 'Valid License - Provisional': 'active', Expired: 'inactive', Cancelled: 'inactive', Delisted: 'inactive', Suspended: 'inactive', 'Ceased Operations': 'inactive', 'Denied Renewal': 'inactive', Revoked: 'inactive', Forfeited: 'inactive', Closed: 'inactive', Inactive: 'inactive' },
+  },
 };
 
 export const COVERED = Object.keys(LISTS);

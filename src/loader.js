@@ -3,7 +3,7 @@ import { LISTS, toRow } from './lists.js';
 
 const UA = 'BeforeYouBoard/1.0 (reads public recruiter lists once a day)';
 /** Fewer rows than this means the page changed or was cut short. */
-const LEAST = { BD: 2000, NP: 1200, ID: 350 };
+const LEAST = { BD: 2000, NP: 1200, ID: 350, PH: 3000 };
 
 async function page(country) {
   const list = LISTS[country];
@@ -23,7 +23,7 @@ export function inspect(country, rows, siteCount, previous) {
   if (previous && rows.length < previous * 0.8) return `${rows.length} rows, down from ${previous}`;
   const known = rows.filter((r) => Object.hasOwn(LISTS[country].state, r.status)).length;
   if (known < rows.length * 0.8) return `${rows.length - known} rows have a status we don’t know`;
-  if (LISTS[country].hasLicence && rows.filter((r) => /\d/.test(r.licence ?? '')).length < rows.length * 0.95) return 'licence numbers are missing';
+  if (LISTS[country].hasLicence && rows.filter((r) => /\d/.test(r.licence ?? '')).length < rows.length * (country === 'PH' ? 0.7 : 0.95)) return 'licence numbers are missing';
   return null;
 }
 
@@ -46,4 +46,43 @@ export async function load(db, country) {
   if (status !== 200) return { ok: false, why: `the site answered ${status}` };
   const list = LISTS[country];
   return save(db, country, list.parse(body), list.siteCount(body));
+}
+
+const DMW = LISTS.PH.url;
+/** The Philippine directory has no download, only pages of 25 behind a form. The form's token comes with each page. */
+async function dmw(fields, jar = {}) {
+  const r = await fetch(DMW, fields ? { method: 'POST', headers: { 'user-agent': UA, 'content-type': 'application/x-www-form-urlencoded', referer: DMW, ...(jar.cookie ? { cookie: jar.cookie } : {}) }, body: new URLSearchParams({ context: jar.context, ...fields }) } : { headers: { 'user-agent': UA } });
+  if (r.status !== 200) throw new Error(`the site answered ${r.status}`);
+  const set = r.headers.getSetCookie?.().map((c) => c.split(';')[0]) ?? [];
+  if (set.length) jar.cookie = set.join('; ');
+  const html = await r.text();
+  jar.context = /name="context" value="([^"]+)"/.exec(html)?.[1] ?? jar.context;
+  return html;
+}
+
+export const PAGES_PER_STEP = 30;
+/** Reads one block of pages. Slow on purpose, so the site isn't strained. */
+export async function phBlock(from) {
+  const jar = {};
+  await dmw(null, jar);
+  let html = await dmw({ action: 'agencies' }, jar);
+  const siteCount = LISTS.PH.siteCount(html);
+  const last = Math.ceil((siteCount ?? 0) / 25);
+  const rows = [];
+  for (let p = from; p < Math.min(from + PAGES_PER_STEP, last); p++) {
+    if (p > 0) { html = await dmw({ action: 'page', page: String(p) }, jar); await new Promise((ok) => setTimeout(ok, 250)); }
+    const got = LISTS.PH.parse(html);
+    if (!got.length) throw new Error(`page ${p + 1} had no rows`);
+    rows.push(...got);
+  }
+  return { rows, siteCount, last };
+}
+
+/** Live look-up of approved overseas jobs. Returns how many match and the first few agencies. */
+export async function phJobs(position, country) {
+  const jar = {};
+  await dmw(null, jar);
+  const html = await dmw({ action: 'searchJobs', position, country, sector: '' }, jar);
+  const count = /Available positions\s*(?:<[^>]+>\s*)*([\d,]+)/i.exec(html)?.[1];
+  return count === undefined ? (/no (?:positions|results|records)/i.test(html) ? 0 : null) : Number(count.replace(/,/g, ''));
 }

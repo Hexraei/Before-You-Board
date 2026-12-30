@@ -7,7 +7,7 @@ export const ALLOWED = {
   reader: [],
   planner: [],
   recruiter: ['find_licence', 'find_agency'],
-  job: [],
+  job: ['find_approved_jobs'],
   route: ['find_place'],
   challenger: ['find_licence', 'find_agency', 'find_place'],
   writer: [],
@@ -45,6 +45,15 @@ export const TOOLS = {
       return { ok: true, country: c, asked: String(a.name ?? ''), info, ...(await findAgency(db, c, a.name)) };
     },
   },
+  find_approved_jobs: {
+    about: 'find_approved_jobs {"country":"PH","name":"WELDER","destination":"QATAR"}: how many approved jobs with that title exist in that destination today. Philippines only',
+    async run({ jobs, off }, a) {
+      if (String(a.country ?? '').toUpperCase() !== 'PH' || !jobs) return { ok: false, why: 'no approved job list for that country' };
+      if (off.has('list:PH')) return { ok: false, why: 'list is down' };
+      const count = await jobs(String(a.name).slice(0, 60), String(a.destination ?? '').toUpperCase().slice(0, 40));
+      return count === null ? { ok: false, why: 'list is down' } : { ok: true, count, title: a.name, destination: a.destination };
+    },
+  },
   find_place: {
     about: 'find_place {"name":"Mae Sot"}: is this place named in reports about scam compounds',
     async run(_, a) {
@@ -69,10 +78,10 @@ export function makeToolbox(ctx, onCall) {
     used: () => used,
     refusals: () => refusals,
     async call(agent, tool, raw, { required = false } = {}) {
-      const args = Object.fromEntries(['country', 'licence', 'name'].filter((k) => raw?.[k] !== undefined && raw[k] !== null).map((k) => [k, str(raw[k])]));
+      const args = Object.fromEntries(['country', 'licence', 'name', 'destination'].filter((k) => raw?.[k] !== undefined && raw[k] !== null).map((k) => [k, str(raw[k])]));
       if (!Object.hasOwn(ALLOWED, agent) || !ALLOWED[agent].includes(tool)) { refusals++; onCall?.({ agent, tool: str(tool).slice(0, 40), args, refused: 'not one of its tools' }); return { ok: false, why: 'this agent may not use that tool' }; }
       if (!args.licence && !args.name) { refusals++; onCall?.({ agent, tool, args, refused: 'nothing to look up' }); return { ok: false, why: 'nothing to look up' }; }
-      const key = JSON.stringify([tool, args.country?.toUpperCase(), args.licence?.toUpperCase(), args.name?.toLowerCase()]);
+      const key = JSON.stringify([tool, args.country?.toUpperCase(), args.licence?.toUpperCase(), args.name?.toLowerCase(), args.destination?.toLowerCase()]);
       if (seen.has(key)) { if (!required) onCall?.({ agent, tool, args, repeat: true }); return seen.get(key); }
       if (!required) {
         if (used >= MAX_LOOKUPS) { refusals++; onCall?.({ agent, tool, args, refused: 'look-up limit reached' }); return { ok: false, why: 'look-up limit reached' }; }

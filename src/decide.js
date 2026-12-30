@@ -22,7 +22,7 @@ export const LEVEL = {
   STORY_CHANGED: 'doesnt_match',
   ROUTE_ELSEWHERE: 'doesnt_match',
   VISA_OTHER_WORK: 'doesnt_match',
-  LICENCE_ACTIVE: 'note', NAME_ACTIVE: 'note', PHONE_SAME: 'note', FEE_ASKED: 'note', SIMILAR_NAMES: 'note', NOTICED: 'note', GATEWAY_NEAR: 'note', LISTED_ELSEWHERE: 'note',
+  LICENCE_ACTIVE: 'note', NAME_ACTIVE: 'note', PHONE_SAME: 'note', FEE_ASKED: 'note', SIMILAR_NAMES: 'note', NOTICED: 'note', GATEWAY_NEAR: 'note', LISTED_ELSEWHERE: 'note', JOBS_APPROVED: 'note', JOBS_NONE: 'note',
 };
 
 /** Checks that did not happen. A hard gap means the best possible answer is "couldn't check". */

@@ -87,3 +87,4 @@ th, td { text-align: left; padding: 8px 12px 8px 0; border-top: 1px solid var(--
 th { color: var(--soft); font-weight: 500; }
 #office p { margin: 0 0 4px; }
 #office .line { font-weight: 600; font-variant-numeric: tabular-nums; }
+#trace q { display: block; color: var(--soft); font-size: 14px; }
