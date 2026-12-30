@@ -93,7 +93,7 @@ The lists load within a few minutes and are read again once a day. To open the p
 | Indonesia | [SISKOP2MI](https://siskop2mi.bp2mi.go.id/profil/lembaga/list_lembaga/p3mi) | 538 |
 | Philippines | [Department of Migrant Workers](https://portal.dmw.gov.ph/Public/RecruitmentDirectory/Directory.aspx) | 3,802 of 3,803 |
 
-The Philippine list has no phone numbers, but each agency's own page does. That site can take half a minute to answer, so the phone numbers and emails of its active agencies are read in the background, once a week. For Nepal, the government's job search is asked while the person waits, and shows how many approved jobs the agency has open.
+The Philippine list has no phone numbers, but each agency's own page does. That site can take half a minute to answer, so the phone numbers and emails of its active agencies are read in the background, once a week, and kept in the app until the database can take them. For Nepal, the government's job search is asked while the person waits, and shows how many approved jobs the agency has open.
 
 Danger places come from an [Embassy of India, Yangon advisory](https://embassyofindiayangon.gov.in/public_files/assets/pdf/yangon_3july2024_popup.pdf) and a [Global Initiative report](https://globalinitiative.net/wp-content/uploads/2025/05/GI-TOC-Compound-crime-Cyber-scam-operations-in-Southeast-Asia-May-2025.pdf) from May 2025.
 

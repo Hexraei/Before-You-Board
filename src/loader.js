@@ -211,7 +211,7 @@ export async function phRecords(lines, jars = []) {
   }));
   return { rows, failed, why, jars: kept };
 }
-export const saveRecords = (db, country, rows, readAt = new Date().toISOString()) => rows.length ? db.batch(rows.map((r) => db.prepare('INSERT OR REPLACE INTO records(country,name,licence,body,read_at) VALUES(?,?,?,?,?)').bind(country, r.name, r.licence ?? '', JSON.stringify(r), readAt))) : null;
+export const saveRecords = (db, country, rows, readAt = new Date().toISOString()) => rows.length ? db.batch(rows.map((r) => db.prepare('INSERT OR REPLACE INTO records(country,name,licence,body,read_at) VALUES(?,?,?,?,?)').bind(country, r.name, r.licence ?? '', JSON.stringify(r), r.readAt ?? readAt))) : null;
 
 const KEEP_DAYS = 30;
 /** Answers from the record we already read, with its date. Asks the site itself only when we have none. */
@@ -222,7 +222,7 @@ export const remember = (db, country, fn, ms = 13000) => async (a) => {
   try {
     const got = await Promise.race([fn(a), new Promise((_, no) => { t = setTimeout(() => no(new Error('timeout')), ms); })]);
     const readAt = new Date().toISOString();
-    if (got) await db.prepare('INSERT OR REPLACE INTO records(country,name,licence,body,read_at) VALUES(?,?,?,?,?)').bind(country, a.name, a.licence ?? '', JSON.stringify(got), readAt).run();
+    if (got) await db.prepare('INSERT OR REPLACE INTO records(country,name,licence,body,read_at) VALUES(?,?,?,?,?)').bind(country, a.name, a.licence ?? '', JSON.stringify(got), readAt).run().catch(() => {}); // a full database mustn't cost the person the answer
     return got && { ...got, readAt };
   } finally { clearTimeout(t); }
 };

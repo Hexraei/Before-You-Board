@@ -1,7 +1,7 @@
 // Background work: loading the lists and running the test offers. One job at a time, one step per alarm.
 // Jobs are rows in the "queue" table, so there is no admin page on the internet to attack.
 import { DurableObject } from 'cloudflare:workers';
-import { liveFor, load, phBlock, phJobs, phRecords, save, saveRecords } from './loader.js';
+import { liveFor, load, phBlock, phJobs, save } from './loader.js';
 import { runCase, VERSION } from './engine.js';
 import { makeAi, GEMMA } from './ai.js';
 import { hostileAsk } from './hostile.js';
@@ -10,6 +10,7 @@ import { readFile } from './files.js';
 import OFFERS from '../tests/offers.json';
 import { testDb } from './testlists.js';
 import { LISTS } from './lists.js';
+import { readOn } from './reader.js';
 
 const BASELINE = `You help people check overseas job offers. Read the offer and choose one answer:
 "stop" (clear danger), "doesnt_match" (something is wrong or doesn't fit), "not_proven" (nothing wrong found), "couldnt_check" (the recruiter can't be checked).
@@ -18,7 +19,16 @@ Reply with JSON only: {"answer":"...","why":"one sentence"}`;
 export class Workbench extends DurableObject {
   async kick() { if (!(await this.ctx.storage.getAlarm())) await this.ctx.storage.setAlarm(Date.now() + 200); }
 
+  /** The Philippine phone numbers are read in a room of their own, beside the queue. */
+  async tend() { if (!(await this.ctx.storage.get('reader'))) await this.ctx.storage.put('reader', true); if (Date.now() - ((await this.ctx.storage.get('over')) ?? 0) > 6 * 86400000) await this.kick(); }
+
   async alarm() {
+    if (await this.ctx.storage.get('reader')) {
+      let next = 60000;
+      try { const r = await readOn({ db: this.env.DB, st: this.ctx.storage }); console.log('philippine numbers:', r.note); next = r.wait; } catch (e) { console.warn('philippine numbers:', e?.message ?? e); }
+      if (next) await this.ctx.storage.setAlarm(Date.now() + next);
+      return;
+    }
     const db = this.env.DB;
     const job = await db.prepare("SELECT * FROM queue WHERE state IN ('running','waiting') AND (json_extract(args, '$.after') IS NULL OR json_extract(args, '$.after') <= ?) ORDER BY state, id LIMIT 1").bind(new Date().toISOString()).first(); // "after" holds a job until a set time, so test runs stay off the shared daily allowance
     if (!job) return;
@@ -40,23 +50,6 @@ export class Workbench extends DurableObject {
   async step(job) {
     const a = JSON.parse(job.args || '{}');
     if (job.kind === 'live') return { finished: true, note: `${await (async (t) => { const r = await liveFor(this.env.DB)[a.country](a); return `${Date.now() - t} ms ${JSON.stringify(r)}`; })(Date.now())}`.slice(0, 880) };
-    if (job.kind === 'records') {
-      if (a.before && new Date().toISOString() > a.before) return { finished: true, note: `stopped for the test runs: ${job.note}` };
-      const st = this.ctx.storage;
-      const db = this.env.DB;
-      const { jars = [], tries = {} } = (job.at && (await st.get('records'))) || {};
-      const week = new Date(Date.now() - 6 * 86400000).toISOString();
-      const { results: all } = await db.prepare("SELECT a.name, a.licence FROM agencies a LEFT JOIN records r ON r.country = 'PH' AND r.name = a.name AND r.licence = COALESCE(a.licence, '') WHERE a.country = 'PH' AND a.state = 'active' AND (r.read_at IS NULL OR r.read_at < ?) ORDER BY a.id").bind(week).all();
-      const left = all.filter((x) => (tries[`${x.name}|${x.licence ?? ''}`] ?? 0) < 5);
-      if (!left.length) return { finished: true, note: `${all.length} couldn’t be read` };
-      const t = Date.now();
-      const LINES = 3; // as many visitors at once as we'll be
-      const got = await phRecords(Array.from({ length: LINES }, (_, i) => left.slice(i * 3, i * 3 + 3)).filter((l) => l.length), jars);
-      for (const f of got.failed) tries[f] = (tries[f] ?? 0) + 1;
-      await saveRecords(db, 'PH', got.rows);
-      await st.put('records', { jars: got.jars, tries });
-      return { finished: false, at: job.at + 1, wait: 1000, note: `${left.length - got.rows.length} to go, ${got.rows.length} read in ${Math.round((Date.now() - t) / 1000)} s${got.why ? `, last problem: ${got.why}` : ''}` };
-    }
     if (job.kind === 'jobs') return { finished: true, note: JSON.stringify({ ...a, ...(await phJobs(a.position, a.destination)) }) };
     if (job.kind === 'load' && LISTS[a.country]?.paged) {
       const st = this.ctx.storage;
