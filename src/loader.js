@@ -8,7 +8,8 @@ const LEAST = { BD: 2000, NP: 1200, ID: 350 };
 async function page(country) {
   const list = LISTS[country];
   if (country === 'NP') {
-    const r = await fetch('https://foreignjob.dofe.gov.np/Home/Get_RecruitmentAgency', { method: 'POST', headers: { 'user-agent': UA, 'x-requested-with': 'XMLHttpRequest', 'content-type': 'application/x-www-form-urlencoded; charset=UTF-8', referer: list.url }, body: '' });
+    // The page asks its own server for this as JSON, so we do the same.
+    const r = await fetch('https://foreignjob.dofe.gov.np/Home/Get_RecruitmentAgency?PermissionNo=&Name=&StatusID=', { headers: { 'user-agent': UA, 'x-requested-with': 'XMLHttpRequest', referer: list.url } });
     return { status: r.status, body: await r.text() };
   }
   const r = await fetch(list.url, { headers: { 'user-agent': UA } });

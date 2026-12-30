@@ -13,6 +13,12 @@ const SWITCH = [
   ['old', 'The list is too old', ''],
   ['ai:challenger', 'The Challenger is down', 'Nobody double-checks the result.'],
 ];
+// Each number was read on the page linked beside it.
+const OFFICE = {
+  BD: { name: 'Probashbondhu call centre, Wage Earners’ Welfare Board', lines: ['08000102030 inside Bangladesh, free', '09610102030 from anywhere, day and night'], url: 'https://bangladesh.iom.int/news/strengthened-migration-hotline-services-bangladesh-provide-comprehensive-information-migrants-and-their-communities' },
+  NP: { name: 'Labour call centre, Foreign Employment Board', lines: ['1141, free', '+977 985 134 7222 on Viber or IMO'], url: 'https://feb.gov.np/about' },
+  PH: { name: 'OWWA hotline', lines: ['1348'], url: 'https://owwa.gov.ph/?p=115' },
+};
 let samples = [];
 let current = null; // { id, result, translated }
 let english = false;
@@ -148,6 +154,9 @@ function show() {
     box.append(el('div', { className: `finding${f.level === 'main' ? ' main-one' : ''}` }, el('p', { textContent: f.text }), src));
   }
   if (v.gaps.length) { box.append(el('h3', { textContent: ui.gaps })); for (const g of v.gaps) box.append(el('div', { className: 'finding' }, el('p', { textContent: g.text }))); }
+
+  const o = OFFICE[r.home];
+  $('office').replaceChildren(el('h3', { textContent: 'Who to ask' }), ...(o ? [el('p', { textContent: o.name }), ...o.lines.map((l) => el('p', { className: 'line', textContent: l })), el('p', { className: 'small' }, el('a', { href: o.url, target: '_blank', rel: 'noopener noreferrer', textContent: 'Where we read these numbers' }))] : [el('p', { textContent: 'Your country’s labour ministry can tell you if a recruiter is licensed. Find its number yourself. Don’t use one the recruiter gives you.' })]));
 
   $('ask-them').hidden = !v.questions.length;
   $('questions').replaceChildren(...v.questions.map((q) => el('li', {}, q.ask, el('span', { textContent: q.good }))));

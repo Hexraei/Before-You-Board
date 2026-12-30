@@ -17,7 +17,7 @@ export const LISTS = {
   NP: {
     country: 'Nepal', authority: 'Department of Foreign Employment, Government of Nepal', url: 'https://foreignjob.dofe.gov.np/Home/RecruitmentAgency', hasLicence: true, hasPhone: true,
     siteCount: () => null,
-    parse: (html) => tableRows(html).filter((r) => r.length >= 7 && /^\d+$/.test(r[0]) && r[2] && !r[2].includes('${')).map((r) => ({ name: r[2], licence: r[1], phone: r[4], status: r[5], validTo: null })),
+    parse: (body) => { let list; try { list = JSON.parse(body); } catch { return []; } return (Array.isArray(list) ? list : []).filter((a) => a?.name && a.permissionNo).map((a) => ({ name: clean(String(a.name)), licence: String(a.permissionNo).trim(), phone: a.telephone ? String(a.telephone) : null, status: String(a.statusName ?? '').trim(), validTo: null })); },
     state: { Active: 'active', Blocked: 'inactive', Suspended: 'inactive', Inactive: 'inactive', 'Deactivated By System (Renewal Expired)': 'inactive' },
   },
   ID: {
