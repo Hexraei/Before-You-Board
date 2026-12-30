@@ -93,6 +93,7 @@ The full list, with the test that forces each one, is in [FAILURES.md](FAILURES.
 - **Durable Object for background work** (`src/work.js`): loads lists and runs test offers, one step at a time.
 - **D1 database**: the government lists and our test results. No visitor's offer is stored there.
 - **Workers AI**: Gemma 4 26B for reading and translating, gpt-oss-120b for the Challenger and as the backup.
+- **Groq** (optional): runs the Challenger's gpt-oss-120b, which costs more than half of a check on Cloudflare. It also stands in for the Reader when Cloudflare's daily allowance is used up. If Groq refuses, is slow or has no key, Cloudflare does the work. Test runs use Cloudflare only.
 - **The page** (`web/`): plain HTML, CSS and JavaScript with no libraries.
 
 `src/engine.js` has no Cloudflare code in it. The same function runs in the tests, in the test runs and for real visitors.

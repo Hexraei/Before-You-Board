@@ -1,7 +1,7 @@
 // Writes docs/FAILURES.md from src/failures.js, so the document and the product can't disagree.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { FAILURES, PUBLISHED, STUDIES } from '../src/failures.js';
-const tests = ['guards', 'takeover', 'lists', 'worker'].flatMap((f) => [...readFileSync(`tests/${f}.test.js`, 'utf8').matchAll(/^test\('([a-z-]+): ([^']+)'/gm)].map((m) => ({ id: m[1], name: m[2], file: `tests/${f}.test.js` })));
+const tests = ['guards', 'takeover', 'lists', 'worker', 'groq'].flatMap((f) => [...readFileSync(`tests/${f}.test.js`, 'utf8').matchAll(/^test\('([a-z-]+): ([^']+)'/gm)].map((m) => ({ id: m[1], name: m[2], file: `tests/${f}.test.js` })));
 const HOLD = { code: 'Holds in code', reduced: 'Less likely', open: 'Open' };
 const items = PUBLISHED.flatMap((p) => p.items);
 const n = (h) => FAILURES.filter((f) => f.hold === h).length;

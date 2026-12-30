@@ -76,6 +76,7 @@ You need a Cloudflare account. The free plan is enough for light use.
 npx wrangler d1 create before-you-board          # put the id it prints into wrangler.jsonc
 npx wrangler d1 execute before-you-board --remote --file schema.sql
 npx wrangler secret put PASSCODE                 # keeps the page private
+npx wrangler secret put GROQ_API_KEY             # optional: runs the Challenger on Groq
 npx wrangler deploy
 npx wrangler d1 execute before-you-board --remote --command \
   "INSERT INTO queue(kind,args,state) VALUES('load','{\"country\":\"BD\"}','waiting'),('load','{\"country\":\"NP\"}','waiting'),('load','{\"country\":\"ID\"}','waiting'),('load','{\"country\":\"PH\"}','waiting')"
@@ -116,12 +117,13 @@ Danger places come from an [Embassy of India, Yangon advisory](https://embassyof
 
 - Passport, ID and card numbers are blanked before any AI sees the offer.
 - Each case has its own storage and is deleted after 24 hours, or at once with one button.
-- Cloudflare's AI models read the offer. Nobody else gets it, and we never contact the recruiter.
+- AI models on Cloudflare read the offer. The Challenger's model runs on Groq, in the United States, so the offer's text goes there too, after the ID numbers are hidden. Groq says it [doesn't keep it by default](https://console.groq.com/docs/your-data), though it can hold logs for up to 30 days to fix faults or look into abuse. Pictures and PDFs are read on Cloudflare only.
+- Nobody else gets the offer, and we never contact the recruiter.
 - Government sites are asked about a listed agency's name and licence number, or a job title and destination. Nothing else from the offer is sent to them.
 
 ## Credits
 
-- **Models:** Gemma 4 26B (Google) and gpt-oss-120b (OpenAI), run on Cloudflare Workers AI. Mistral Small 3.1 worded 24 of the test offers.
+- **Models:** Gemma 4 26B (Google) and gpt-oss-120b (OpenAI), run on Cloudflare Workers AI. gpt-oss-120b also runs on Groq's free plan. Mistral Small 3.1 worded 24 of the test offers.
 - **Platform:** Cloudflare Workers, Durable Objects, D1 and Workers AI.
 - **Libraries:** none in the product. Pillow draws the test pictures and the ink texture.
 - **Fonts:** [Anek](https://github.com/EkType/Anek) by Ek Type and [B612 Mono](https://github.com/polarsys/b612) by PolarSys, both under the SIL Open Font License in `web/fonts/OFL.txt`. Anek is one family drawn for Latin, Bengali, Devanagari and Tamil together. B612 was drawn for Airbus cockpit screens.

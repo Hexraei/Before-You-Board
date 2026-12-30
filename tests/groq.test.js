@@ -1,0 +1,55 @@
+// Groq is a second place to run the same model. It can be missing, full or broken, and a check must not notice.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { AiDown, GEMMA, GROQ, OSS, groqReset, makeAi } from '../src/ai.js';
+
+const cf = (log, fail) => ({ run: async (m) => { log.push(m); if (fail) throw new Error('4006: you have used up your daily free allocation of neurons'); return { response: '{"cf":1}' }; } });
+const groq = (log, status = 200, headers = {}) => async (url, init) => { log.push([url, init]); return status === 200 ? Response.json({ choices: [{ message: { content: '{"groq":1}' } }], usage: { prompt_tokens: 5, completion_tokens: 2 } }) : new Response('{"error":"the offer text"}', { status, headers }); };
+const go = (ask, role) => ask(role, 's', 'u', role === 'challenger' ? { models: [OSS, GEMMA] } : {});
+
+test('ai-down: only the Challenger goes to Groq, and only when there is a key', async () => {
+  groqReset();
+  const [c, g] = [[], []];
+  const ask = makeAi(cf(c), { groq: 'k', fetch: groq(g) });
+  assert.equal((await go(ask, 'challenger')).model, GROQ);
+  assert.equal((await go(ask, 'reader')).model, GEMMA);
+  assert.equal(g.length, 1);
+  const sent = JSON.parse(g[0][1].body);
+  assert.equal(new URL(g[0][0]).host, 'api.groq.com');
+  assert.equal(sent.model, 'openai/gpt-oss-120b');
+  assert.deepEqual(sent.response_format, { type: 'json_object' });
+  assert.equal((await go(makeAi(cf([]), { fetch: groq(g) }), 'challenger')).model, OSS);
+  assert.equal(g.length, 1);
+});
+
+test('ai-down: when Groq is full or the key is wrong, Cloudflare does the work and Groq is left alone for a while', async () => {
+  for (const status of [429, 401, 500]) {
+    groqReset();
+    const [c, g, said] = [[], [], []];
+    let t = 1e12;
+    const ask = makeAi(cf(c), { groq: 'secret-key', fetch: groq(g, status, { 'retry-after': '30' }), log: (...a) => said.push(a.join(' ')), now: () => t });
+    assert.equal((await go(ask, 'challenger')).model, OSS);
+    await go(ask, 'challenger');
+    assert.equal(g.length, status === 500 ? 2 : 1);
+    t += 31000;
+    await go(ask, 'challenger');
+    assert.equal(g.length, status === 500 ? 3 : 2);
+    assert.ok(!said.join().includes('secret-key') && !said.join().includes('offer text'));
+  }
+  groqReset();
+});
+
+test('ai-down: when Cloudflare’s allowance is used up, Groq reads the offer and the other agents stop', async () => {
+  groqReset();
+  const [c, g] = [[], []];
+  const ask = makeAi(cf(c, true), { groq: 'k', fetch: groq(g) });
+  assert.equal((await go(ask, 'reader')).model, GROQ);
+  await assert.rejects(go(ask, 'planner'), AiDown);
+  assert.equal((await go(ask, 'challenger')).model, GROQ);
+  assert.deepEqual([c.length, g.length], [1, 2]);
+  // Both gone: it ends, and says so.
+  const none = makeAi(cf([], true), { groq: 'k', fetch: groq([], 500) });
+  await assert.rejects(go(none, 'reader'), /allowance is used up|model gave an error/);
+  await assert.rejects(go(none, 'challenger'), AiDown);
+  await assert.rejects(go(makeAi(cf([]), { groq: 'k', fetch: groq(g), off: new Set(['ai']) }), 'challenger'), /switched off/);
+});

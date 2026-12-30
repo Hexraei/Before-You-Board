@@ -137,6 +137,7 @@ export class Workbench extends DurableObject {
     const meter = { calls: 0, in: 0, out: 0 };
     const off = new Set(a.off ?? []);
     if (mode === 'code') off.add('ai');
+    // Test runs stay on Cloudflare, so Groq's 100 requests a day are left for people using the page.
     const ask = mode === 'hostile' ? hostileAsk() : makeAi(this.env.AI, { off, meter: (u) => { meter.calls++; meter.in += u.in; meter.out += u.out; } });
     let got;
     if (mode === 'baseline') {
