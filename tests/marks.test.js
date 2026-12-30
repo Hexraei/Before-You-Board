@@ -13,7 +13,7 @@ test('the page can underline the exact words behind a finding, and nothing in an
 test('a Reader that forgets to show the exact words is asked once more, and held to the same check', async () => {
   const { reader } = await import('../src/agents.js');
   const text = 'Office job in Bangkok on a tourist visa. Pay 40,000 taka today.';
-  const bare = { job: 'office worker', visa: 'tourist', fee: '40,000 taka' };
+  const bare = { job: 'office worker', visa: 'visit', fee: '40000 BDT' };
   let asked = 0;
   const r = await reader(async () => { asked++; return { model: 'm', json: asked === 1 ? bare : { visa: { value: 'tourist', quote: 'tourist visa' }, fee: { value: '40,000 taka', quote: 'Pay 40,000 taka' }, agency: { value: 'Invented Ltd', quote: 'Invented Ltd' } } }; }, text);
   assert.equal(asked, 2);
