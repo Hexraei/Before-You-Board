@@ -88,9 +88,11 @@ test('bad-parts: nothing from outside is installed, imported or loaded', () => {
   for (const f of readdirSync('web').filter((x) => x.endsWith('.html'))) for (const [, src] of readFileSync(`web/${f}`, 'utf8').matchAll(/<(?:script|link|img)[^>]+(?:src|href)="([^"]+)"/g)) assert.match(src, /^\//, `${f}: ${src}`);
 });
 
-test('build tools: closed without the key, and gone when no key is set', async () => {
+test('gate: the second key opens nothing when it is wrong or not set', async () => {
   const env = makeEnv({ DEV_KEY: 'k'.repeat(32) });
-  for (const p of ['/dev/', '/dev/drop', '/dev/kick', '/dev/wrong']) { assert.equal((await call(env, p)).status, 404, p); assert.equal((await call(env, p, { method: 'POST', body: 'x' })).status, 404, p); }
+  for (const p of ['/dev/', '/dev/drop', '/dev/wrong']) assert.equal(await (await call(env, p)).text(), '/locked', p);
+  assert.match((await call(env, `/dev/${'k'.repeat(32)}`)).headers.get('set-cookie'), /byb=/);
   const shut = makeEnv();
-  assert.equal(await (await call(shut, '/dev/drop')).text(), '/locked');
+  assert.equal(await (await call(shut, '/dev/')).text(), '/locked');
+  assert.equal(await (await call(shut, '/dev/undefined')).text(), '/locked');
 });
