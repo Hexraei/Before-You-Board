@@ -30,6 +30,9 @@ const RUN_FROM = Date.parse('2026-12-31T00:10:00Z');
 /** Offers from real life took the place of this run. Both would not fit in one day of free AI. */
 const DROPPED = new Set(['full:final-dev']);
 
+/** The other 18 offers of the first group were read before the fixes, so running them says little. The third group, which nobody has run, takes their place. */
+const SWAPPED = { 69: { name: 'real-fake-3', suite: 'real-fake-3' } };
+
 /** Jobs whose name starts with "real-" have a room of their own, which needs no database writes until the next day. */
 const REAL = "json_extract(args, '$.name') LIKE 'real-%'";
 
@@ -54,7 +57,7 @@ export class Workbench extends DurableObject {
     if (Date.now() < RUN_FROM) return null; // today's AI allowance is spent
     const jobs = (await this.env.DB.prepare(`SELECT * FROM queue WHERE state = 'waiting' AND ${REAL} AND json_extract(args, '$.after') <= ? ORDER BY id`).bind(new Date().toISOString()).all()).results;
     for (const job of jobs) {
-      const a = JSON.parse(job.args);
+      const a = SWAPPED[job.id] ?? JSON.parse(job.args);
       const { set, total } = offersFor(a);
       const key = `${VERSION}:${job.id}`;
       const at = (await st.get(`at:${key}`)) ?? 0;
