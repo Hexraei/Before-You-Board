@@ -33,6 +33,30 @@ async function count(request, env) {
   return r?.n ?? 1;
 }
 
+/**
+ * Build tools for the private test phase. They exist only while DEV_KEY is set, and that key is removed before launch.
+ * /dev/<key> opens the page for the build checks. /dev/drop takes a build file and stores it. It never runs it.
+ */
+async function devRoute(request, env, url) {
+  if (!env.DEV_KEY || !url.pathname.startsWith('/dev/')) return null;
+  const cookie = await sha(`dev:${env.DEV_KEY}`);
+  if (request.method === 'GET' && (await sha(url.pathname.slice(5))) === (await sha(env.DEV_KEY))) {
+    const h = new Headers({ location: url.searchParams.get('to') === 'drop' ? '/dev/drop' : '/' });
+    h.append('set-cookie', `bybdev=${cookie}; Path=/dev; HttpOnly; Secure; SameSite=Strict; Max-Age=86400`);
+    h.append('set-cookie', `byb=${await sha(`byb:${env.PASSCODE}`)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=604800`);
+    return new Response(null, { status: 303, headers: h });
+  }
+  if (!(request.headers.get('cookie') ?? '').includes(`bybdev=${cookie}`)) return new Response('Not found', { status: 404 });
+  if (url.pathname === '/dev/kick') { await env.WORK.get(env.WORK.idFromName('one')).kick(); return new Response('Started'); }
+  if (request.method === 'POST') {
+    const f = (await request.formData()).get('pack');
+    const body = typeof f === 'string' ? f : await f.text();
+    await env.DB.prepare('INSERT INTO drops(at, sha, body) VALUES(?,?,?)').bind(new Date().toISOString(), await sha(body), body).run();
+    return new Response(`Stored ${body.length} characters, ${await sha(body)}`);
+  }
+  return new Response('<!doctype html><meta charset="utf-8"><title>Build drop</title><form method="post" enctype="multipart/form-data"><input type="file" name="pack" aria-label="Build file"><button>Store</button></form>', { headers: { 'content-type': 'text/html; charset=utf-8' } });
+}
+
 const line = (v, max) => (typeof v === 'string' ? v.slice(0, max) : undefined);
 
 async function readOffer(request) {
@@ -88,6 +112,8 @@ export default {
         if (n > LIMITS.perHour || !env.PASSCODE || (await sha(code)) !== (await sha(env.PASSCODE))) return secure(new Response(null, { status: 303, headers: { location: '/?wrong=1' } }));
         return secure(new Response(null, { status: 303, headers: { location: '/', 'set-cookie': `byb=${await sha(`byb:${env.PASSCODE}`)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=604800` } }));
       }
+      const dev = await devRoute(request, env, url);
+      if (dev) return secure(dev);
       if (!(await allowed(request, env))) {
         if (['/style.css', '/icon.svg'].includes(url.pathname)) return secure(await env.ASSETS.fetch(request));
         if (url.pathname.startsWith('/api/')) return secure(json({ error: 'This page is locked.' }, 401));

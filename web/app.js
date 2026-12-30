@@ -105,6 +105,7 @@ async function run(path, text, f) {
 
 function onEvent(ev) {
   if (ev.type === 'step') addStep(ev);
+  if (ev.type === 'early') { setVerdict(ev.answer, 'Still checking, and this can only get stricter', ev.view.head, ev.view.action); }
   if (ev.type === 'answer') { current.result = ev.result; english = false; show(); }
   if (ev.type === 'translated' && ev.translated) { current.translated = ev.translated; show(); }
   if (ev.type === 'failed') setVerdict('couldnt_check', 'Not finished', 'This check didn’t finish', ev.error);
@@ -120,6 +121,7 @@ function setVerdict(kind, tag, head, action) {
   $('tag').textContent = tag; $('head').textContent = head; $('action').textContent = action;
 }
 
+const UI = { found: 'What we found', gaps: 'What we couldn’t check', ask: 'Send these to the recruiter', reply: 'What did they say?', check: 'Check their reply', source: 'Source', steps: 'What we did, step by step' };
 const TAG = { stop: 'Clear danger', doesnt_match: 'Something is wrong', not_proven: 'Nothing wrong found', couldnt_check: 'We don’t know' };
 
 function show() {
@@ -133,14 +135,19 @@ function show() {
   $('help').hidden = !r.trapped;
   if (r.trapped) $('help').replaceChildren(el('h2', { textContent: 'If you can’t leave, get help first' }), el('p', { textContent: 'Contact your country’s embassy where you are, and the local police if you trust them. Share your exact location with someone at home. If someone may see your phone, delete this case when you’re done.' }));
 
+  const ui = v.ui ?? UI;
+  $('ask-them').querySelector('h3').textContent = ui.ask;
+  $('reply').querySelector('label').textContent = ui.reply;
+  $('reply').querySelector('button').textContent = ui.check;
+  $('steps').querySelector('summary').textContent = ui.steps;
   const box = $('found');
   box.replaceChildren();
-  if (v.findings.length) box.append(el('h3', { textContent: 'What we found' }));
+  if (v.findings.length) box.append(el('h3', { textContent: ui.found }));
   for (const f of v.findings) {
-    const src = f.source ? el('p', { className: 'src' }, 'Source: ', el('a', { href: /^https:\/\//.test(f.source.url) ? f.source.url : '#', target: '_blank', rel: 'noopener noreferrer', textContent: f.source.authority }), f.source.readAt ? `, read ${day(f.source.readAt)}` : '') : null;
+    const src = f.source ? el('p', { className: 'src' }, `${ui.source}: `, el('a', { href: /^https:\/\//.test(f.source.url) ? f.source.url : '#', target: '_blank', rel: 'noopener noreferrer', textContent: f.source.authority }), f.source.readAt ? `, read ${day(f.source.readAt)}` : '') : null;
     box.append(el('div', { className: `finding${f.level === 'main' ? ' main-one' : ''}` }, el('p', { textContent: f.text }), src));
   }
-  if (v.gaps.length) { box.append(el('h3', { textContent: 'What we couldn’t check' })); for (const g of v.gaps) box.append(el('div', { className: 'finding' }, el('p', { textContent: g.text }))); }
+  if (v.gaps.length) { box.append(el('h3', { textContent: ui.gaps })); for (const g of v.gaps) box.append(el('div', { className: 'finding' }, el('p', { textContent: g.text }))); }
 
   $('ask-them').hidden = !v.questions.length;
   $('questions').replaceChildren(...v.questions.map((q) => el('li', {}, q.ask, el('span', { textContent: q.good }))));

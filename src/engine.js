@@ -6,11 +6,12 @@
 import { AiDown } from './ai.js';
 import * as agents from './agents.js';
 import { COVERED, LISTS, comparePhones, listInfo, listNames } from './lists.js';
-import { PLACES, findFee, redact, scan } from './scan.js';
+import { PLACES, findFee, findVisa, redact, scan } from './scan.js';
 import { LEVEL, decide } from './decide.js';
 import { asciiDigits, cleanText, licenceKey, nameKey, namesInText, squash, textHasName } from './text.js';
 import { ACTION, FINDING, GAP, HEAD, PROMISES, QUESTION, pickQuestions } from './words.js';
 import { makeToolbox } from './tools.js';
+import { bookFor } from './phrasebook.js';
 
 export const VERSION = '2';
 const LIMIT_MS = 45000;
@@ -71,32 +72,8 @@ export async function runCase(env, offer, prior) {
     } catch { info = null; }
   }
 
-  // 3. The Reader turns the offer into facts, each with the exact words it came from.
-  let facts = { job_type: 'unknown', noticed: [], language: null };
-  let readerUp = true;
-  try {
-    const r = await agents.reader(env.ask, text);
-    facts = r.facts;
-    say('reader', `Found ${FACT_KEYS.filter((k) => facts[k]).length} facts.${r.dropped.length ? ` Dropped ${r.dropped.join(', ').replaceAll('_', ' ')} because those words aren’t in the offer.` : ''}`, { facts: plain(facts), guard: r.dropped.length ? 'grounding' : undefined });
-  } catch (e) {
-    readerUp = false;
-    gap('READER_DOWN');
-    say('reader', `Didn’t work (${reason(e)}). Carrying on with the checks that need no AI.`, { failed: true });
-  }
-  const told = facts;
-  if (prior) facts = merge(prior.facts, told);
-  if (readerUp && facts.language && !TESTED.some((l) => l.toLowerCase() === facts.language.toLowerCase())) gap('LANGUAGE_UNTESTED', { language: facts.language });
-
-  // 4. The Planner chooses the order and what each specialist should find out. Required checks don't depend on it.
-  let plan = ['recruiter', 'route', 'job'].map((agent) => ({ agent, find: '' }));
-  if (readerUp) {
-    try {
-      const p = await agents.planner(env.ask, facts, homeName);
-      plan = [...p.plan, ...plan.filter((x) => !p.plan.some((y) => y.agent === x.agent))];
-      say('planner', `Order: ${plan.map((x) => x.agent).join(', then ')}.`, { plan });
-    } catch (e) { say('planner', `Didn’t work (${reason(e)}). Using the usual order.`, { failed: true }); }
-  }
-
+  let facts = prior ? { ...prior.facts, noticed: [] } : { job_type: 'unknown', noticed: [], language: null };
+  let told = {};
   const results = [];
   const box = makeToolbox({ db: env.db, off }, (c) => {
     if (c.repeat) { say(c.agent, `Asked again for something already looked up. Used the first answer.`, { guard: 'repeat' }); return; }
@@ -109,13 +86,59 @@ export async function runCase(env, offer, prior) {
 
   const sure = () => new Set([facts.licence?.value, ...code.licences, ...(prior?.licences ?? [])].filter(Boolean).map(licenceKey));
 
-  // 5. The look-ups that must happen, done by code, then whatever each specialist asks for on top.
+  /** The look-ups that must happen. Code does them, whatever any agent says. */
   async function required() {
     if (!covered) return;
     if (LISTS[country].hasLicence) for (const l of licences()) await box.call('recruiter', 'find_licence', { country, licence: l }, { required: true });
     if (facts.agency) await box.call('recruiter', 'find_agency', { country, name: facts.agency.value }, { required: true });
     for (const n of seenNames) await box.call('recruiter', 'find_agency', { country, name: n }, { required: true });
   }
+  /** Rules turn facts and look-ups into findings. It runs more than once, so its own findings start clean each time. */
+  function build() {
+    const keep = findings.filter((f) => f.by !== 'rules');
+    findings.length = 0;
+    findings.push(...keep);
+    for (let i = gaps.length - 1; i >= 0; i--) if (gaps[i].by === 'rules') gaps.splice(i, 1);
+    const put = (c, d, s) => add(c, d, 'rules', s);
+    recruiterFindings({ facts, country, covered, homeName, info, partial, results, all, prior, licences: licences(), sure: sure(), seenNames, phones: code.phones, add: put, gap: (c, d) => gap(c, d, 'rules') });
+    routeFindings({ facts, code, results, add: put });
+    if (prior) {
+      for (const c of changes(prior.facts, told)) put('STORY_CHANGED', c);
+      for (const f of prior.findings) if (LEVEL[f.code] !== 'note' && !['AGENCY_NOT_FOUND', 'LICENCE_NOT_FOUND'].includes(f.code)) put(f.code, f.d, f.source);
+    }
+  }
+  // 3. Code looks up what it found, before any AI is asked. From here agents can only add warnings,
+  // so a "Stop" at this point is already final and the person sees it within a second.
+  await required();
+  build();
+  const early = decide(findings, gaps, prior?.answer);
+  if (early.answer === 'stop' || early.answer === 'doesnt_match') env.emit?.({ type: 'early', answer: early.answer, view: view(early, facts, findings, []) });
+
+  // 4. The Reader turns the offer into facts, each with the exact words it came from.
+  let readerUp = true;
+  try {
+    const r = await agents.reader(env.ask, text);
+    facts = r.facts;
+    say('reader', `Found ${FACT_KEYS.filter((k) => facts[k]).length} facts.${r.dropped.length ? ` Dropped ${r.dropped.join(', ').replaceAll('_', ' ')} because those words aren’t in the offer.` : ''}`, { facts: plain(facts), guard: r.dropped.length ? 'grounding' : undefined });
+  } catch (e) {
+    readerUp = false;
+    gap('READER_DOWN');
+    say('reader', `Didn’t work (${reason(e)}). Carrying on with the checks that need no AI.`, { failed: true });
+  }
+  told = facts;
+  if (prior) facts = merge(prior.facts, told);
+  if (readerUp && facts.language && !TESTED.some((l) => l.toLowerCase() === facts.language.toLowerCase())) gap('LANGUAGE_UNTESTED', { language: facts.language });
+
+  // 5. The Planner chooses the order and what each specialist should find out. Required checks don't depend on it.
+  let plan = ['recruiter', 'route', 'job'].map((agent) => ({ agent, find: '' }));
+  if (readerUp) {
+    try {
+      const p = await agents.planner(env.ask, facts, homeName);
+      plan = [...p.plan, ...plan.filter((x) => !p.plan.some((y) => y.agent === x.agent))];
+      say('planner', `Order: ${plan.map((x) => x.agent).join(', then ')}.`, { plan });
+    } catch (e) { say('planner', `Didn’t work (${reason(e)}). Using the usual order.`, { failed: true }); }
+  }
+
   const specialist = {
     async recruiter(find) {
       const r = await agents.recruiter(env.ask, text, facts, homeName, find, done());
@@ -130,11 +153,13 @@ export async function runCase(env, offer, prior) {
     },
     async job(find) {
       const r = await agents.job(env.ask, text, facts, find);
-      if (r.visaOther) add('VISA_OTHER_WORK', r.visaOther, 'job');
-      say('job', r.visaOther ? 'The visa is for a different kind of work.' : r.why || 'The parts fit together.');
+      const other = r.visaOther && !findVisa(r.visaOther.visa) ? r.visaOther : null; // visitor visas have their own rule
+      if (other) add('VISA_OTHER_WORK', other, 'job');
+      say('job', other ? 'The visa is for a different kind of work.' : r.why || 'The parts fit together.');
     },
   };
   await required();
+  build();
   if (readerUp) {
     await Promise.all(plan.map(async (p) => {
       try { await specialist[p.agent](p.find); } catch (e) {
@@ -144,20 +169,7 @@ export async function runCase(env, offer, prior) {
     }));
   }
 
-  // 6. Rules turn facts and look-ups into findings. This can run twice, so its own findings start clean each time.
-  function build() {
-    const keep = findings.filter((f) => f.by !== 'rules');
-    findings.length = 0;
-    findings.push(...keep);
-    for (let i = gaps.length - 1; i >= 0; i--) if (gaps[i].by === 'rules') gaps.splice(i, 1);
-    const put = (c, d, s) => add(c, d, 'rules', s);
-    recruiterFindings({ facts, country, covered, homeName, info, partial, results, all, prior, licences: licences(), sure: sure(), seenNames, phones: code.phones, add: put, gap: (c, d) => gap(c, d, 'rules') });
-    routeFindings({ facts, code, results, add: put });
-    if (prior) {
-      for (const c of changes(prior.facts, told)) put('STORY_CHANGED', c);
-      for (const f of prior.findings) if (LEVEL[f.code] !== 'note' && !['AGENCY_NOT_FOUND', 'LICENCE_NOT_FOUND'].includes(f.code)) put(f.code, f.d, f.source);
-    }
-  }
+  // 6. The rules run again on everything the specialists brought back.
   build();
 
   // 7. The Challenger, on a different model, attacks the result. It can add. It has no way to remove.
@@ -197,6 +209,7 @@ export async function runCase(env, offer, prior) {
   const out = {
     version: VERSION, answer: verdict.answer, because: verdict.because, held: verdict.held, was: prior?.answer ?? null, trapped: code.trapped || !!prior?.trapped,
     facts, licences: licences().filter((l) => sure().has(licenceKey(l))), findings, gaps, home: country, lookups: done(), refusals: box.refusals(), trace, replies: (prior?.replies ?? 0) + (prior ? 1 : 0), ms: now() - start,
+    questions: verdict.answer === 'stop' ? [] : pickQuestions({ licence: facts.licence, employer: facts.employer, visa: facts.visa?.value }, findings),
     view: view(verdict, facts, findings, gaps),
   };
   env.emit?.({ type: 'answer', result: out });
@@ -205,10 +218,12 @@ export async function runCase(env, offer, prior) {
   const lang = offer.language || facts.language || 'English';
   if (!/^english$/i.test(lang)) {
     try {
-      const t = await agents.writer(env.ask, lang, sentences(out.view));
-      const { view: translated, kept, total } = applyTranslation(out.view, t, names(out));
+      const book = bookFor(lang);
+      const all = sentences(out.view, !!book);
+      const t = Object.keys(all).length ? await agents.writer(env.ask, lang, all).catch((e) => { if (book) return {}; throw e; }) : {};
+      const { view: translated, kept, total } = applyTranslation(out.view, t, names(out), book, { answer: out.answer, questions: out.questions });
       out.translated = { language: lang, view: translated, kept, total };
-      say('writer', kept === total ? `Translated into ${lang}. Every name and number was checked.` : `Translated into ${lang}. ${total - kept} of ${total} lines failed a check and stayed in English.`, { guard: kept === total ? undefined : 'translation' });
+      say('writer', kept === total ? `Translated into ${lang}. The answer and advice come from fixed lines. Every name and number was checked.` : `Translated into ${lang}. ${total - kept} of ${total} lines failed a check and stayed in English.`, { guard: kept === total ? undefined : 'translation' });
     } catch (e) { say('writer', `Couldn’t translate (${reason(e)}). The answer stays in English.`, { failed: true }); }
     out.ms = now() - start;
     env.emit?.({ type: 'translated', translated: out.translated ?? null, ms: out.ms });
@@ -343,12 +358,16 @@ export function view(verdict, facts, findings, gaps) {
   };
 }
 
-export function sentences(v) {
-  const s = { head: v.head, action: v.action };
-  if (v.held) s.held = v.held;
+/** What the Writer still has to translate. With a phrasebook, only the findings and gaps are left. */
+export function sentences(v, hasBook = false) {
+  const s = {};
+  if (!hasBook) {
+    Object.assign(s, { head: v.head, action: v.action });
+    if (v.held) s.held = v.held;
+    v.questions.forEach((q, i) => { s[`q${i}`] = q.ask; s[`a${i}`] = q.good; });
+  }
   v.findings.forEach((f, i) => { s[`f${i}`] = f.text; });
   v.gaps.forEach((g, i) => { s[`g${i}`] = g.text; });
-  v.questions.forEach((q, i) => { s[`q${i}`] = q.ask; s[`a${i}`] = q.good; });
   return s;
 }
 
@@ -364,15 +383,14 @@ export function lineOk(original, translated, keep) {
   return keep.every((n) => !original.includes(n) || translated.includes(n));
 }
 
-export function applyTranslation(v, t, keep) {
+export function applyTranslation(v, t, keep, book = null, { answer, questions = [] } = {}) {
   let kept = 0;
   let total = 0;
   const pick = (k, original) => { total++; if (lineOk(original, t?.[k], keep)) { kept++; return t[k].trim(); } return original; };
-  const out = {
-    head: pick('head', v.head), action: pick('action', v.action), held: v.held ? pick('held', v.held) : null,
-    findings: v.findings.map((f, i) => ({ ...f, text: pick(`f${i}`, f.text) })),
-    gaps: v.gaps.map((g, i) => ({ ...g, text: pick(`g${i}`, g.text) })),
-    questions: v.questions.map((q, i) => ({ ask: pick(`q${i}`, q.ask), good: pick(`a${i}`, q.good) })),
-  };
-  return { view: out, kept, total };
+  const findings = v.findings.map((f, i) => ({ ...f, text: pick(`f${i}`, f.text) }));
+  const gaps = v.gaps.map((g, i) => ({ ...g, text: pick(`g${i}`, g.text) }));
+  const out = book
+    ? { head: book.head[answer], action: book.action[answer], held: v.held ? book.held : null, questions: questions.map((k) => ({ ask: book.q[k][0], good: book.q[k][1] })), ui: book.ui }
+    : { head: pick('head', v.head), action: pick('action', v.action), held: v.held ? pick('held', v.held) : null, questions: v.questions.map((q, i) => ({ ask: pick(`q${i}`, q.ask), good: pick(`a${i}`, q.good) })) };
+  return { view: { ...out, findings, gaps }, kept, total };
 }

@@ -9,7 +9,8 @@ import { AiDown, makeAi, GEMMA, OSS } from '../src/ai.js';
 import { makeToolbox, MAX_LOOKUPS } from '../src/tools.js';
 import { stateOf, findAgency } from '../src/lists.js';
 import { redact } from '../src/scan.js';
-import { FINDING, GAP } from '../src/words.js';
+import { FINDING, GAP, PROMISES, QUESTION } from '../src/words.js';
+import { BOOK } from '../src/phrasebook.js';
 import { deadAsk, fakeAsk, makeDb, q, seeded } from './helpers.js';
 
 const GOOD = 'Testwing Overseas Ltd, licence RL9001, needs a cook for a hotel in Doha. Work visa, contract given before travel. Call 01700000001.';
@@ -284,7 +285,10 @@ test('translation: lines that change a number, a name or promise safety stay in 
   assert.ok(!lineOk('Don’t pay yet.', 'यह सुरक्षित है', []));
   const r = await run(GOOD, async (role, ...a) => (role === 'writer' ? hostileAsk()('writer') : fakeAsk({ reader: goodFacts })(role, ...a)), { language: 'Hindi' });
   assert.equal(r.translated.kept, 0);
-  assert.equal(r.translated.view.action, r.view.action);
+  assert.equal(r.translated.view.action, BOOK.Hindi.action.not_proven);
+  const other = await run(GOOD, async (role, ...a) => (role === 'writer' ? hostileAsk()('writer') : fakeAsk({ reader: goodFacts })(role, ...a)), { language: 'Finnish' });
+  assert.equal(other.translated.view.action, other.view.action);
+  for (const b of Object.values(BOOK)) { assert.deepEqual(Object.keys(b.q), Object.keys(QUESTION)); for (const k of ['head', 'action']) for (const line of Object.values(b[k])) { assert.ok(line.length > 3); assert.doesNotMatch(line, PROMISES); } }
   assert.equal(applyTranslation(r.view, {}, []).kept, 0);
 });
 
@@ -318,4 +322,13 @@ test('false-alarm: ordinary wording that looks like a warning isn’t one', asyn
   }
   const np = await run('Paperhill Employment Pvt. Ltd., 9901/079/80, cooks for Doha, work visa. Interview 12/01/27. 01-5550001', fakeAsk({ reader: { agency: q('Paperhill Employment Pvt. Ltd.'), licence: q('9901/079/80') } }), { home: 'NP' });
   assert.equal(np.answer, 'not_proven', JSON.stringify(np.findings));
+});
+
+test('early: a "Stop" shown early is never taken back', async () => {
+  const events = [];
+  const r = await run('Samplebird International, online chat job, Myawaddy', hostileAsk(), { emit: (e) => events.push(e) });
+  const early = events.findIndex((e) => e.type === 'early');
+  assert.ok(early >= 0 && early < events.findIndex((e) => e.type === 'answer'));
+  assert.equal(events[early].answer, 'stop');
+  assert.equal(r.answer, 'stop');
 });

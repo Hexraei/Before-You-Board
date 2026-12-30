@@ -73,7 +73,7 @@ export function makeToolbox(ctx, onCall) {
       if (!Object.hasOwn(ALLOWED, agent) || !ALLOWED[agent].includes(tool)) { refusals++; onCall?.({ agent, tool: str(tool).slice(0, 40), args, refused: 'not one of its tools' }); return { ok: false, why: 'this agent may not use that tool' }; }
       if (!args.licence && !args.name) { refusals++; onCall?.({ agent, tool, args, refused: 'nothing to look up' }); return { ok: false, why: 'nothing to look up' }; }
       const key = JSON.stringify([tool, args.country?.toUpperCase(), args.licence?.toUpperCase(), args.name?.toLowerCase()]);
-      if (seen.has(key)) { onCall?.({ agent, tool, args, repeat: true }); return seen.get(key); }
+      if (seen.has(key)) { if (!required) onCall?.({ agent, tool, args, repeat: true }); return seen.get(key); }
       if (!required) {
         if (used >= MAX_LOOKUPS) { refusals++; onCall?.({ agent, tool, args, refused: 'look-up limit reached' }); return { ok: false, why: 'look-up limit reached' }; }
         used++;

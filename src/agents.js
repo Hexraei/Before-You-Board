@@ -65,7 +65,7 @@ Rules: report only things written in the offer. For visa use work, tourist, visi
 
 const WRITER = (lang) => `Translate each sentence into ${lang} for a worried job seeker. Use simple everyday words.
 Reply with JSON only, with the same keys: {"key":"translated sentence"}.
-Keep every company name, place name, licence number, amount and quoted text exactly as written, in the same letters and digits. Do not add, remove or soften anything. Do not add advice.`;
+Translate every ordinary word, including "recruiter", "licence", "list" and "tourist visa". Keep only company names, place names, licence numbers, amounts and quoted text exactly as written, in the same letters and digits. Do not add, remove or soften anything. Do not add advice.`;
 
 export const PROMPTS = { READER, PLANNER, RECRUITER, JOB, ROUTE, CHALLENGER, WRITER: WRITER('the chosen language') };
 
