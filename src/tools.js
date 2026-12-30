@@ -46,6 +46,7 @@ export const TOOLS = {
     },
   },
   find_approved_jobs: {
+    ms: 12000, // asked live, and that site is often slow
     about: 'find_approved_jobs {"country":"PH","name":"WELDER","destination":"QATAR"}: how many approved jobs with that title exist in that destination today. Philippines only',
     async run({ jobs, off }, a) {
       if (String(a.country ?? '').toUpperCase() !== 'PH' || !jobs) return { ok: false, why: 'no approved job list for that country' };

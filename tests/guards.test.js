@@ -427,10 +427,11 @@ test('real-name: Nepal’s job search adds a note and never lifts an answer', as
 
 test('real-name: no agent can start a live look-up, and a slow site doesn’t stop the other checks', async () => {
   const seen = [];
-  const box = makeToolbox({ db: makeDb(), live: { PH: async () => { throw new Error('timeout'); } }, off: new Set() }, (c) => seen.push(c));
+  const box = makeToolbox({ db: makeDb(), jobs: async () => { throw new Error('timeout'); }, live: { PH: async () => { throw new Error('timeout'); } }, off: new Set() }, (c) => seen.push(c));
   assert.equal((await box.call('recruiter', 'agency_record', { country: 'PH', name: 'x' })).ok, false);
   assert.ok(seen[0].refused);
   assert.equal((await box.call('recruiter', 'agency_record', { country: 'PH', name: 'x' }, { required: true })).why, 'site is down');
+  assert.equal((await box.call('job', 'find_approved_jobs', { country: 'PH', name: 'WELDER', destination: 'QATAR' })).ok, false);
   assert.equal((await box.call('recruiter', 'find_agency', { country: 'PH', name: 'Paper Moon Agency' }, { required: true })).ok, true);
 });
 
