@@ -43,7 +43,7 @@ export class Workbench extends DurableObject {
 
   async alarm() {
     const db = this.env.DB;
-    const job = await db.prepare("SELECT * FROM queue WHERE state IN ('running','waiting') ORDER BY state, id LIMIT 1").first();
+    const job = await db.prepare("SELECT * FROM queue WHERE state IN ('running','waiting') AND (json_extract(args, '$.after') IS NULL OR json_extract(args, '$.after') <= ?) ORDER BY state, id LIMIT 1").bind(new Date().toISOString()).first(); // "after" holds a job until a set time, so test runs stay off the shared daily allowance
     if (!job) return;
     let next = 500;
     try {

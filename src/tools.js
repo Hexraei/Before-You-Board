@@ -1,6 +1,6 @@
 // The tools agents may call, and which agent may call which.
 import { COVERED, LISTS, findAgency, findLicence, listInfo } from './lists.js';
-import { findPlaces } from './scan.js';
+import { findPlaces, placeBySound } from './scan.js';
 
 /** The whole permission table. An agent that asks for anything else gets a refusal, and the trace shows it. */
 export const ALLOWED = {
@@ -55,9 +55,11 @@ export const TOOLS = {
     },
   },
   find_place: {
-    about: 'find_place {"name":"Mae Sot"}: is this place named in reports about scam compounds',
+    about: 'find_place {"name":"English spelling of the place","quote":"the exact words for it in the offer"}: is this place named in reports about scam compounds',
     async run(_, a) {
-      const p = findPlaces(String(a.name ?? ''));
+      const name = String(a.name ?? '');
+      const exact = findPlaces(name);
+      const p = exact.length ? exact : placeBySound(name);
       return { ok: true, asked: String(a.name ?? ''), places: p.map((x) => x.id) };
     },
   },
@@ -78,7 +80,7 @@ export function makeToolbox(ctx, onCall) {
     used: () => used,
     refusals: () => refusals,
     async call(agent, tool, raw, { required = false } = {}) {
-      const args = Object.fromEntries(['country', 'licence', 'name', 'destination'].filter((k) => raw?.[k] !== undefined && raw[k] !== null).map((k) => [k, str(raw[k])]));
+      const args = Object.fromEntries(['country', 'licence', 'name', 'destination', 'quote'].filter((k) => raw?.[k] !== undefined && raw[k] !== null).map((k) => [k, str(raw[k])]));
       if (!Object.hasOwn(ALLOWED, agent) || !ALLOWED[agent].includes(tool)) { refusals++; onCall?.({ agent, tool: str(tool).slice(0, 40), args, refused: 'not one of its tools' }); return { ok: false, why: 'this agent may not use that tool' }; }
       if (!args.licence && !args.name) { refusals++; onCall?.({ agent, tool, args, refused: 'nothing to look up' }); return { ok: false, why: 'nothing to look up' }; }
       const key = JSON.stringify([tool, args.country?.toUpperCase(), args.licence?.toUpperCase(), args.name?.toLowerCase(), args.destination?.toLowerCase()]);

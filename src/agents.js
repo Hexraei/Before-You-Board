@@ -52,7 +52,7 @@ calls: at most 1, and only when the home country code is PH and the offer names 
 const ROUTE = `You look at the travel plan in a job offer. ${FENCE}
 Your tools:
 ${toolText('route')}
-Reply with JSON only: {"calls":[{"tool":"find_place","args":{"name":"..."}}],"route_elsewhere":null or {"job":"exact words naming where the job is","travel":"exact words naming where they are really taken"},"why":"under 14 words"}
+Reply with JSON only: {"calls":[{"tool":"find_place","args":{"name":"...","quote":"..."}}],"route_elsewhere":null or {"job":"exact words naming where the job is","travel":"exact words naming where they are really taken"},"why":"under 14 words"}
 Ask about every town, zone or border place in the offer, spelled in English, at most 3.
 route_elsewhere: only when the person is taken to a different country or a border far from the job's city. An ordinary flight, a stopover or an airport pick-up in the job's own country is null.`;
 

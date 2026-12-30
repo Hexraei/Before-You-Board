@@ -26,7 +26,7 @@ export const LEVEL = {
 };
 
 /** Checks that did not happen. A hard gap means the best possible answer is "couldn't check". */
-export const HARD_GAPS = new Set(['LIST_NONE', 'LIST_DOWN', 'LIST_OLD', 'NO_AGENCY', 'NAME_SHARED', 'READER_DOWN', 'LICENCE_UNCONFIRMED', 'OFFER_UNREADABLE', 'LIST_PARTIAL', 'NAME_NOT_IN_OFFER', 'TOO_LONG', 'CHECK_SKIPPED']);
+export const HARD_GAPS = new Set(['LIST_NONE', 'LIST_DOWN', 'LIST_OLD', 'NO_AGENCY', 'NAME_SHARED', 'READER_DOWN', 'LICENCE_UNCONFIRMED', 'OFFER_UNREADABLE', 'LIST_PARTIAL', 'NAME_NOT_IN_OFFER', 'NAME_OTHER_SCRIPT', 'TOO_LONG', 'CHECK_SKIPPED']);
 
 const has = (f, code) => f.some((x) => x.code === code);
 

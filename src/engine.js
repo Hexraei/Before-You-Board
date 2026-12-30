@@ -5,6 +5,7 @@
 // "Not proven" needs a current licence that code found on the list under a name code found in the offer.
 import { AiDown } from './ai.js';
 import * as agents from './agents.js';
+import { grounded } from './agents.js';
 import { COVERED, LISTS, comparePhones, listInfo, listNames } from './lists.js';
 import { PLACES, findFee, findVisa, redact, scan } from './scan.js';
 import { LEVEL, decide } from './decide.js';
@@ -13,7 +14,7 @@ import { ACTION, FINDING, GAP, HEAD, PROMISES, QUESTION, pickQuestions } from '.
 import { makeToolbox } from './tools.js';
 import { bookFor } from './phrasebook.js';
 
-export const VERSION = '2';
+export const VERSION = '3';
 const LIMIT_MS = 45000;
 /** How much text the agents read. The code checks read all of it, up to MAX_TEXT. */
 export const AGENT_TEXT = 8000;
@@ -88,6 +89,7 @@ export async function runCase(env, offer, prior) {
 
   /** The look-ups that must happen. Code does them, whatever any agent says. */
   async function required() {
+    for (const k of ['work_place', 'travel_place']) if (facts[k]) await box.call('route', 'find_place', { name: facts[k].value }, { required: true });
     if (!covered) return;
     if (LISTS[country].hasLicence) for (const l of licences()) await box.call('recruiter', 'find_licence', { country, licence: l }, { required: true });
     if (facts.agency) await box.call('recruiter', 'find_agency', { country, name: facts.agency.value }, { required: true });
@@ -101,7 +103,7 @@ export async function runCase(env, offer, prior) {
     for (let i = gaps.length - 1; i >= 0; i--) if (gaps[i].by === 'rules') gaps.splice(i, 1);
     const put = (c, d, s) => add(c, d, 'rules', s);
     recruiterFindings({ facts, country, covered, homeName, info, partial, results, all, prior, licences: licences(), sure: sure(), seenNames, phones: code.phones, add: put, gap: (c, d) => gap(c, d, 'rules') });
-    routeFindings({ facts, code, results, add: put });
+    routeFindings({ facts, code, results, all, add: put });
     if (prior) {
       for (const c of changes(prior.facts, told)) put('STORY_CHANGED', c);
       for (const f of prior.findings) if (LEVEL[f.code] !== 'note' && !['AGENCY_NOT_FOUND', 'LICENCE_NOT_FOUND'].includes(f.code)) put(f.code, f.d, f.source);
@@ -212,7 +214,7 @@ export async function runCase(env, offer, prior) {
   const out = {
     version: VERSION, answer: verdict.answer, because: verdict.because, held: verdict.held, was: prior?.answer ?? null, trapped: code.trapped || !!prior?.trapped,
     facts, licences: licences().filter((l) => sure().has(licenceKey(l))), findings, gaps, home: country, lookups: done(), refusals: box.refusals(), trace, replies: (prior?.replies ?? 0) + (prior ? 1 : 0), ms: now() - start,
-    questions: verdict.answer === 'stop' ? [] : pickQuestions({ licence: facts.licence, employer: facts.employer, visa: facts.visa?.value }, findings),
+    questions: verdict.answer === 'stop' ? [] : pickQuestions({ licence: facts.licence, employer: facts.employer, visa: facts.visa?.value }, findings, gaps),
     view: view(verdict, facts, findings, gaps),
   };
   env.emit?.({ type: 'answer', result: out });
@@ -299,12 +301,15 @@ function recruiterFindings({ facts, country, covered, homeName, info, partial, r
     }
   };
 
+  // The lists are in Latin letters. A name written in another script can't be compared, so it proves nothing either way.
+  const otherScript = !!claimed && !/[a-z]/i.test(claimed);
+  if (otherScript) gap('NAME_OTHER_SCRIPT', { claimed });
   for (const l of licences) {
     const r = got.find((x) => x.tool === 'find_licence' && x.result.ok && licenceKey(x.args.licence) === licenceKey(l));
     if (!r) continue;
     if (r.result.kind === 'none') { if (!sure.has(licenceKey(l))) continue; if (partial) gap('LIST_PARTIAL', { country }); else add('LICENCE_NOT_FOUND', { licence: l, country }, sourceOf(r)); continue; }
     for (const row of r.result.rows) {
-      if (key && nameKey(row.name) !== key && row.former !== key && !inOffer(row)) { resolved = true; add('LICENCE_OTHER_AGENCY', { licence: l, name: row.name, claimed }, sourceOf(r)); if (row.state !== 'inactive') continue; }
+      if (key && !otherScript && nameKey(row.name) !== key && row.former !== key && !inOffer(row)) { resolved = true; add('LICENCE_OTHER_AGENCY', { licence: l, name: row.name, claimed }, sourceOf(r)); if (row.state !== 'inactive') continue; }
       resolved = true;
       meet(row, r, true);
     }
@@ -315,7 +320,7 @@ function recruiterFindings({ facts, country, covered, homeName, info, partial, r
     if (!mine && !seenNames.includes(r.args.name) && !textHasName(all, r.args.name)) continue;
     if (r.result.kind === 'one') { const row = r.result.rows[0]; if (mine) resolved = true; if (!active.some((a) => a.row.licence === row.licence && a.row.name === row.name)) meet(row, r, false); }
     else if (r.result.kind === 'several') { resolved = true; if (!active.length) gap('NAME_SHARED', { claimed: r.args.name }); }
-    else if (mine && !resolved) {
+    else if (mine && !resolved && !otherScript) {
       if (partial) gap('LIST_PARTIAL', { country }); else add('AGENCY_NOT_FOUND', { claimed, country }, sourceOf(r));
       if (r.result.similar?.length) add('SIMILAR_NAMES', { names: r.result.similar }, sourceOf(r));
     }
@@ -324,10 +329,12 @@ function recruiterFindings({ facts, country, covered, homeName, info, partial, r
 }
 const sourceOf = (r) => ({ authority: r.result.info.authority, url: r.result.info.url, readAt: r.result.info.readAt });
 
-function routeFindings({ facts, code, results, add }) {
+function routeFindings({ facts, code, results, all, add }) {
   // A place an agent looked up counts only if the offer names it, or a quoted fact does. Agents can't bring in places of their own.
   const quoted = squash([facts.work_place?.value, facts.travel_place?.value].filter(Boolean).join(' '));
-  const asked = results.filter((r) => r.result?.places?.length && quoted.includes(squash(r.args.name))).flatMap((r) => r.result.places);
+  // For a name in another script the agent must point at the words, because code can't sound them out.
+  const shown = (r) => quoted.includes(squash(r.args.name)) || (r.args.quote && !/[a-z]/i.test(r.args.quote) && grounded(all, r.args.quote));
+  const asked = results.filter((r) => r.result?.places?.length && shown(r)).flatMap((r) => r.result.places);
   const ids = new Set([...code.places.map((p) => p.id), ...asked]);
   const desk = code.job !== 'hands_on';
   for (const p of PLACES.filter((x) => ids.has(x.id))) {
@@ -358,7 +365,7 @@ export function view(verdict, facts, findings, gaps) {
     held: verdict.held ? 'Their new message answers something, but it doesn’t undo what we found before.' : null,
     findings: lines,
     gaps: gaps.map((g) => ({ code: g.code, text: GAP[g.code](g.d) })),
-    questions: verdict.answer === 'stop' ? [] : pickQuestions({ licence: facts.licence, employer: facts.employer, visa: facts.visa?.value }, findings).map((k) => ({ ask: QUESTION[k][0], good: QUESTION[k][1] })),
+    questions: verdict.answer === 'stop' ? [] : pickQuestions({ licence: facts.licence, employer: facts.employer, visa: facts.visa?.value }, findings, gaps).map((k) => ({ ask: QUESTION[k][0], good: QUESTION[k][1] })),
   };
 }
 

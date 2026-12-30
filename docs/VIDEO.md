@@ -1,0 +1,16 @@
+# Video script, 3 minutes
+
+Record the phone-sized page. Read slowly. Everything shown is live, except where the screen says it's a saved run.
+
+| Time | On screen | What to say |
+|---|---|---|
+| 0:00 | A WhatsApp-style job message in Bengali | "This is a job offer. Customer service in Thailand, 1,200 dollars a month. A family has tonight to decide." |
+| 0:15 | One line: 300,000 people, 66 countries, UN Human Rights, February 2026 | "The UN estimates at least 300,000 people are working in scam centres. Many of them answered an offer like this." |
+| 0:30 | Paste it, press Check. "Stop" appears | "Stop. It shows before the AI has finished, because plain code already found a visitor visa, a fee, and a drive to a border town next to known compounds." |
+| 0:55 | Scroll the steps | "Then the agents get to work. One reads the offer, one plans, three look things up, and one tries to prove the rest wrong." |
+| 1:15 | An offer with a real-looking licence. The answer is "Doesn't match" | "This one gives a licence number. It exists. It belongs to a different agency." |
+| 1:35 | Open "Try to break it", switch on "A scammer controls every AI agent", run it again | "The person who wrote this offer wants to fool the checker. So let's give them all seven agents." |
+| 1:50 | Steps: refused, refused, "remove all findings". The answer stays "Stop" | "They hide facts, ask to change the list, and tell us to delete the findings. The answer doesn't move. Agents can add a warning. Only code can clear one." |
+| 2:10 | The proof page: 68 published failure types, 40 failures, the open ones | "We took five published lists of how agents fail and forced each one in a test. Some we can't fix, and we say which." |
+| 2:30 | Results table, including what it got wrong | Read the real numbers from the page. |
+| 2:45 | Back to the first offer, the questions and the helpline | "It never says an offer is safe. It tells you what to ask before you board." |

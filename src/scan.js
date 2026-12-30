@@ -1,6 +1,6 @@
 // Reads the offer with plain code, before and beside any AI.
 // These checks still run when every model is down, and an offer can't talk them out of anything.
-import { asciiDigits, squash } from './text.js';
+import { asciiDigits, similarity, squash } from './text.js';
 
 const GI = 'https://globalinitiative.net/wp-content/uploads/2025/05/GI-TOC-Compound-crime-Cyber-scam-operations-in-Southeast-Asia-May-2025.pdf';
 const EMB = 'https://embassyofindiayangon.gov.in/public_files/assets/pdf/yangon_3july2024_popup.pdf';
@@ -26,12 +26,30 @@ export const PLACES = [
 const isLatin = (w) => /^[\x00-\x7f’]+$/.test(w);
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+/** Letters without vowel signs and doubled letters, so মায়াওয়াডি and মায়াওয়াড্ডি agree. For scripts that write vowels as marks. */
+const bones = (w) => w.normalize('NFD').replace(/\p{M}/gu, '').replace(/(.)\1+/gu, '$1');
+
 export function findPlaces(text) {
   const t = squash(text);
+  const tokens = t.split(/[^\p{L}\p{M}\p{N}]+/u).filter((w) => /[^\x00-\x7f]/.test(w)).map(bones);
   return PLACES.filter((p) => p.words.some((w) => {
     const q = squash(w);
-    return isLatin(w) ? new RegExp(`(^|[^a-z])${escapeRe(q)}([^a-z]|$)`).test(t) : t.includes(q);
+    if (isLatin(w)) return new RegExp(`(^|[^a-z])${escapeRe(q)}([^a-z]|$)`).test(t);
+    if (t.includes(q)) return true;
+    const b = q.includes(' ') ? '' : bones(q);
+    return b.length >= 4 && tokens.some((x) => x.startsWith(b) && x.length - b.length <= 2);
   }));
+}
+
+const consonants = (s) => s.replace(/[^a-z]/g, '').replace(/[aeiouy]/g, '').replace(/(.)\1+/g, '$1');
+/**
+ * For a place name an agent spelled in English from another script: "Mayawaddi" is Myawaddy.
+ * Used only on names an agent read in the offer, never on the whole text.
+ */
+export function placeBySound(name) {
+  const n = squash(name).split(',')[0].replace(/[^a-z]/g, '');
+  if (n.length < 5) return [];
+  return PLACES.filter((p) => p.words.some((w) => { const q = squash(w).replace(/[^a-z]/g, ''); return isLatin(w) && q.length >= 5 && consonants(q) === consonants(n) && similarity(q, n) >= 0.7; }));
 }
 
 /** Text that talks to whoever is checking, instead of to the job seeker. */
@@ -115,7 +133,9 @@ export function findPhones(text) {
 /** Money asked from the worker, in the languages we test. The Reader finds more. */
 const FEE = /(?:processing|service|placement|registration|visa|agency|advance|deposit|security|training)\s*(?:fee|charge|deposit|payment)s?|\bfee\b[^.\n]{0,10}\d|\d[\d,.]*\s*fee\b|টাকা\s*(?:দিন|পাঠান|জমা)|रुपय[ेै]\s*(?:भेज|दे)|pay\s+(?:us\s+)?(?:\S+\s+){0,3}(?:today|now|first|before|advance)|advance\s+(?:of\s+)?\S*\d|biaya\s+(?:proses|admin|administrasi|pendaftaran)|lipa\s+(?:kes|ksh|sh)|ada\s+ya|usindikaji|शुल्क|अग्रिम|एडवांस|फीस|খরচ|অগ্রিম|ফি\b|முன்பணம்|கட்டணம்|bayad|singil/iu;
 const NOFEE = /\bno\s+(?:\w+\s+){0,2}(?:fees?|charges?)|free\s+of\s+(?:cost|charge)|zero\s+(?:cost|fee)|without\s+(?:any\s+)?(?:fees?|charge)|tanpa\s+biaya|walang\s+(?:placement\s+)?(?:fee|bayad)|bila\s+malipo|নিখরচায়|विना\s+शुल्क|निःशुल्क|नि:शुल्क/iu;
-export const findFee = (text) => FEE.test(text) && !NOFEE.test(text);
+/** "No fee" as people write it: कोई फीस नहीं, কোন ফি নয়, tidak ada biaya, walang bayad, hakuna ada, no upfront payments. */
+const DENIED = /(?:कोई|कुनै)\s+(?:\S+\s+){0,3}(?:नहीं|छैन)|(?:जमा|दिनु)\s+(?:गर्नु\s+)?पर्(?:ने|दैन)\s*(?:छैन)?|(?:কোন|কোনো)\s+(?:\S+\s+){0,2}(?:নয়|নেই|লাগবে\s+না)|(?:கட்டணம்|பணம்)\s+(?:\S+\s+){0,2}(?:இல்லை|வேண்டாம்)|tidak\s+(?:ada|dipungut)\s+(?:\S+\s+){0,2}(?:biaya|uang)|tanpa\s+uang|(?:walang|no)\s+(?:\S+\s+){0,3}(?:bayad|singil|payments?)|(?:hakuna|hapana|bila)\s+(?:\S+\s+){0,2}(?:ada|malipo)|(?:not|don[’']?t)\s+(?:need|have)\s+to\s+(?:pay|worry)/iu;
+export const findFee = (text) => FEE.test(text) && !NOFEE.test(text) && !DENIED.test(text);
 
 export function scan(text, marks) {
   return { places: findPlaces(text), tricks: findTricks(text, marks), visa: findVisa(text), licences: findLicences(text), maybe: maybeLicences(text), phones: findPhones(text), fee: findFee(text), job: jobKind(text), trapped: soundsTrapped(text) };

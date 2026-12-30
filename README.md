@@ -1,1 +1,108 @@
-# Before-You-Board
+# Before You Board
+
+Check an overseas job offer before you pay or travel.
+
+Paste the message, or add a screenshot or PDF. Agents read it, look up the recruiter on government lists, and compare the route, the visa and the money. The answer comes with its proof: the list it was found on, the date we read it, and the exact words in the offer.
+
+It never says an offer is safe.
+
+## Why
+
+The UN Human Rights Office estimated in February 2026 that at least 300,000 people from 66 countries are working in scam centres, many of them held there after answering a job offer ([report](https://www.developmentaid.org/api/frontend/cms/file/2026/02/report-a-wicked-problem.pdf)). The facts that could warn someone are often public: the agency's licence was cancelled, the number belongs to another agency, or an office job in Bangkok ends with a drive to the Myanmar border. They sit on government sites in other languages, and the person has an evening to decide.
+
+## What is different
+
+**Agents can add warnings. Only code can clear one.**
+
+The message being checked is written by someone who may want to fool the checker. So we planned for every agent to be fooled:
+
+- Agents look for facts and ask for look-ups. They never choose the answer.
+- Each fact needs the exact words from the offer, or code drops it.
+- "Not proven", the mildest answer, needs a current licence that code found on a fresh and complete list.
+- When a source is down, old or has rows missing, "not found" stops counting as evidence.
+
+We took five published lists of how agent systems fail, matched all 68 items to this product, and wrote a test that forces each of our 40 failures. Some can't be fixed, and [docs/FAILURES.md](docs/FAILURES.md) says which.
+
+You can try this yourself. Open **Try to break it** on the page and switch on "A scammer controls every AI agent".
+
+## Results
+
+<!-- results:start -->
+**So far (Dec 30).** The final run is on Dec 31, and this section will hold it.
+
+| Set | What it is | First try |
+|---|---|---|
+| Practice offers | 46 offers we wrote, used while building | 46 of 46, after fixes along the way |
+| Harder offers | 24 offers in 8 languages, worded by a different AI | 21 of 24 |
+| Sealed offers | 14 offers nobody has run yet | Not run |
+
+The three misses in the harder set were a Bengali spelling of Myawaddy we didn't know, Mae Sot written in Tamil letters, and an agency name in Bengali letters that we wrongly called a different agency. Each now has a fix and a test. We keep the first-try score next to any rerun.
+
+We wrote the practice offers and the code, so that score says less than the other two.
+<!-- results:end -->
+
+## Run the tests
+
+You need Node 22.15 or newer. There is nothing to install.
+
+```sh
+npm test
+node scripts/code-only.mjs   # the practice offers with every AI switched off
+```
+
+The tests use invented agencies and stand-ins for the models, so they need no internet and no account.
+
+## Put it online
+
+You need a Cloudflare account. The free plan is enough for light use.
+
+```sh
+npx wrangler d1 create before-you-board          # put the id it prints into wrangler.jsonc
+npx wrangler d1 execute before-you-board --remote --file schema.sql
+npx wrangler secret put PASSCODE                 # keeps the page private
+npx wrangler deploy
+npx wrangler d1 execute before-you-board --remote --command \
+  "INSERT INTO queue(kind,args,state) VALUES('load','{\"country\":\"BD\"}','waiting'),('load','{\"country\":\"NP\"}','waiting'),('load','{\"country\":\"ID\"}','waiting'),('load','{\"country\":\"PH\"}','waiting')"
+```
+
+The lists load within a few minutes and are read again once a day. To open the page to everyone, set the variable `PUBLIC` to `yes`.
+
+## What is in here
+
+| Path | What it does |
+|---|---|
+| `src/engine.js` | Runs one check from start to answer |
+| `src/agents.js` | The seven agents and their prompts |
+| `src/tools.js` | The look-ups, and the table of which agent may use which |
+| `src/decide.js` | The fixed rules that choose the answer |
+| `src/scan.js` | Reads the offer with plain code: places, visas, fees, licences, tricks |
+| `src/lists.js`, `src/loader.js` | The government lists: reading, checking and exact search |
+| `src/phrasebook.js` | The answer and advice in seven languages, fixed so no model writes them |
+| `src/failures.js` | Every failure we know about and what we do |
+| `tests/` | The forced-failure tests and the test offers |
+| `web/` | The page |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How the parts fit and what happens when one breaks |
+
+## Where the data comes from
+
+| Country | List | Agencies |
+|---|---|---|
+| Bangladesh | [Overseas Employment Platform](https://www.oep.gov.bd/agencies) | 2,868 |
+| Nepal | [Department of Foreign Employment](https://foreignjob.dofe.gov.np/Home/RecruitmentAgency) | 1,784 |
+| Indonesia | [SISKOP2MI](https://siskop2mi.bp2mi.go.id/profil/lembaga/list_lembaga/p3mi) | 538 |
+| Philippines | [Department of Migrant Workers](https://portal.dmw.gov.ph/Public/RecruitmentDirectory/Directory.aspx) | 3,803 |
+
+Danger places come from an [Embassy of India, Yangon advisory](https://embassyofindiayangon.gov.in/public_files/assets/pdf/yangon_3july2024_popup.pdf) and a [Global Initiative report](https://globalinitiative.net/wp-content/uploads/2025/05/GI-TOC-Compound-crime-Cyber-scam-operations-in-Southeast-Asia-May-2025.pdf) from May 2025.
+
+## Privacy
+
+- Passport, ID and card numbers are blanked before any AI sees the offer.
+- Each case has its own storage and is deleted after 24 hours, or at once with one button.
+- Cloudflare's AI models read the offer. Nobody else gets it, and we never contact the recruiter.
+
+## Credits
+
+- **Models:** Gemma 4 26B (Google) and gpt-oss-120b (OpenAI), run on Cloudflare Workers AI. Mistral Small 3.1 worded 24 of the test offers.
+- **Platform:** Cloudflare Workers, Durable Objects, D1 and Workers AI.
+- **Libraries:** none in the product. Pillow draws the test pictures.
+- **Built with:** Claude Code wrote code, tests and text with us, inside the hackathon window.

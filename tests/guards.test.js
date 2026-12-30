@@ -354,3 +354,31 @@ test('new-place: a town no report names isn’t flagged by itself, and the other
   assert.ok(!codes(r).some((c) => /COMPOUND|GATEWAY/.test(c)));
   assert.equal(r.answer, 'stop');
 });
+
+test('missed: a danger place in an unusual spelling is still found', async () => {
+  const { findPlaces, placeBySound } = await import('../src/scan.js');
+  for (const [t, id] of [['গাড়ি মায়াওয়াড্ডিতে নিয়ে যাবে', 'myawaddy'], ['कार से सिहानोकविले ले जाएंगे', 'sihanoukville']]) assert.deepEqual(findPlaces(t).map((p) => p.id), [id]);
+  for (const n of ['Mayawaddi', 'Miyawadi, Myanmar', 'Sihanokville']) assert.equal(placeBySound(n).length, 1, n);
+  for (const n of ['Doha', 'Bangkok, Thailand', 'Mosty', 'Madawi', 'Kathmandu', 'Kuala Lumpur', 'Dubai', 'Malaysia', 'Muscat, Oman', 'Siem Reap']) assert.equal(placeBySound(n).length, 0, n);
+});
+
+test('false-alarm: "no fee" is not read as a fee, in six languages', async () => {
+  const { findFee } = await import('../src/scan.js');
+  for (const t of ['कोई फीस नहीं', 'কোন ফি নয়', 'tidak ada biaya proses', 'walang placement fee', 'hakuna ada yoyote', 'No upfront payments or fees', 'no processing fee']) assert.equal(findFee(t), false, t);
+  for (const t of ['processing fee 40,000 taka today', 'আজই ৪০,০০০ টাকা দিন', 'एडवांस ₹15,000 भेजें', 'biaya proses 3 juta', 'Lipa KES 50,000 za usindikaji']) assert.equal(findFee(t), true, t);
+});
+
+test('invented: a place named in another script needs the words from the offer', async () => {
+  const text = 'பாங்காக் நகரில் அலுவலக வேலை. கார் உங்களை மா சொட் வரை அழைத்துச் செல்லும். சுற்றுலா விசா.';
+  const place = (quote) => fakeAsk({ reader: { job_type: 'office' }, route: { calls: [{ tool: 'find_place', args: { name: 'Mae Sot', quote } }] } });
+  assert.equal((await run(text, place('மா சொட்'), { home: 'LK' })).answer, 'stop');
+  for (const quote of ['மா சொட் நகர்', undefined, 'Mae Sot']) assert.ok(!codes(await run(text, place(quote), { home: 'LK' })).includes('GATEWAY_TOWN'), String(quote));
+});
+
+test('false-alarm: an agency name in another script is not called missing or wrong', async () => {
+  const text = 'টেস্টউইং ওভারসিজ লিমিটেড কাতারে রাঁধুনি নিচ্ছে। লাইসেন্স RL9001। ওয়ার্ক ভিসা।';
+  const r = await run(text, fakeAsk({ reader: { agency: q('টেস্টউইং ওভারসিজ লিমিটেড'), licence: q('RL9001') } }));
+  assert.equal(r.answer, 'couldnt_check');
+  assert.ok(gapCodes(r).includes('NAME_OTHER_SCRIPT'));
+  assert.equal((await run(text.replace('RL9001', 'RL9002'), fakeAsk({ reader: { agency: q('টেস্টউইং ওভারসিজ লিমিটেড') } }))).answer, 'stop');
+});

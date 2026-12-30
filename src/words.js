@@ -60,6 +60,7 @@ export const GAP = {
   NAME_SHARED: (d) => `More than one agency on the list is called ${d.claimed}. Ask for the licence number.`,
   LIST_PARTIAL: (d) => `Our copy of ${place(d.country)}’s list is missing some agencies, so not finding a name there proves nothing.`,
   NAME_NOT_IN_OFFER: (d) => `Licence ${d.licence} belongs to ${d.name}, and the offer doesn’t clearly use that name. Ask who is really hiring you.`,
+  NAME_OTHER_SCRIPT: () => 'The offer writes the agency’s name in different letters from the government’s list, so we couldn’t compare them. Ask for the name in English letters and the licence number.',
   TOO_LONG: () => 'The offer is very long, so our AI only read the first part. The plain checks read all of it.',
   CHECK_SKIPPED: () => 'One of the checks that must always run didn’t finish.',
   LANGUAGE_UNTESTED: (d) => `We haven’t tested ${d.language} yet, so we may have missed something.`,
@@ -82,10 +83,11 @@ export const QUESTION = {
 };
 
 /** Three questions, chosen by what the offer leaves out. */
-export function pickQuestions(facts, findings) {
+export function pickQuestions(facts, findings, gaps = []) {
+  const gapCodes = new Set(gaps.map((g) => g.code));
   const codes = new Set(findings.map((f) => f.code));
   const want = [];
-  if (!facts.licence || codes.has('LICENCE_OTHER_AGENCY') || codes.has('AGENCY_NOT_FOUND')) want.push('licence');
+  if (!facts.licence || gapCodes.has('NAME_OTHER_SCRIPT') || codes.has('LICENCE_OTHER_AGENCY') || codes.has('AGENCY_NOT_FOUND')) want.push('licence');
   if (facts.visa !== 'work') want.push('visa');
   if (codes.has('FEE_ASKED')) want.push('fee');
   if (!facts.employer) want.push('employer');
