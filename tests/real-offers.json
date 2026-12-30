@@ -384,5 +384,923 @@
   },
   "source": "https://africacheck.org/fact-checks/meta-programme-fact-checks/beware-facebook-pages-offering-jobs-other-countries",
   "suite": "real-fake"
+ },
+ {
+  "id": "rs-01",
+  "language": "English",
+  "home": "KE",
+  "text": "Receptionist job in Cambodia, $800 per month. There are no direct flights from Kenya to Cambodia, Malaysia is the cheapest transit route. Malaysian visas are not required for Kenyan citizens.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.humanity-consultancy.com/updates/kuala-lumpur-was-just-the-beginning-a-kenyan-survivors-route-through-southeast-asias-scam-compounds",
+  "suite": "real-fake-2"
+ },
+ {
+  "id": "rs-02",
+  "language": "English",
+  "home": "UG",
+  "text": "Computer-related work, data entry. Monthly salary approximately USD 1,200. Pay the agent USD 800. You will travel on a tourist visa.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.humanity-consultancy.com/updates/a-ugandan-single-mothers-journey-of-survival-in-a-large-scam-compound-in-kampot-cambodia",
+  "suite": "real-fake-2"
+ },
+ {
+  "id": "rs-03",
+  "language": "English",
+  "home": "TH",
+  "text": "Remote work managing social media pages. Up to $390 a month. Meet at the Bangkok bus station for training. You will need to open bank accounts.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.kpbs.org/news/international/2026/12/15/a-fake-job-offer-led-a-couple-into-the-world-of-southeast-asias-scam-compounds",
+  "suite": "real-fake-2"
+ },
+ {
+  "id": "rs-04",
+  "language": "English",
+  "home": "UG",
+  "text": "You have been selected for the IT position in Cambodia, working in a professional office environment. Basic salary $900 a month plus bonuses, up to $1,200. Food, accommodation and free medical treatment in case you fall sick at work. Agent and clearance fees 2 million Ugandan shillings. We process your visa for free and it will be extended after you arrive. Ethiopian Airlines ticket is booked. Continue the conversation on Telegram.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://mekongindependent.com/2026/04/job-promises-broken-for-young-ugandan-worker/",
+  "suite": "real-fake-2"
+ },
+ {
+  "id": "rs-05",
+  "language": "English",
+  "home": "LK",
+  "text": "Software engineer for a startup company in Thailand. Monthly salary of US$2,500 and other incentives. Deposit 800,000 rupees for paperwork and transport fees.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.ucanews.com/news/economic-hardship-triggers-trafficking-of-sri-lankans/105993",
+  "suite": "real-fake-2"
+ },
+ {
+  "id": "rs-06",
+  "language": "English",
+  "home": "LK",
+  "text": "You have passed the second interview for the job in Thailand. You will travel on a tourist visa and it will be converted to a work visa.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.sundaytimes.lk/241229/news/job-hunters-tormented-and-traumatised-by-cybercrime-gangs-in-myanmar-583088.html",
+  "suite": "real-fake-2"
+ },
+ {
+  "id": "rs-07",
+  "language": "English",
+  "home": "LK",
+  "text": "Data entry job with an eBay-linked company in Thailand. A safe, luxurious work environment and an attractive salary.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.sundaytimes.lk/241229/news/job-hunters-tormented-and-traumatised-by-cybercrime-gangs-in-myanmar-583088.html",
+  "suite": "real-fake-2"
+ },
+ {
+  "id": "rs-08",
+  "language": "English",
+  "home": "LK",
+  "text": "Data entry operators in Thailand. US$ 1200 a month. After six months you will be transferred to Dubai. The company looks after medical expenses and provides food and accommodation. Initial sum of Rs. 300,000 for documentation purposes. The interview is on Telegram.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.dailymirror.lk/news-features/Rescued-from-hell-A-Sri-Lankan-recalls-the-darkest-days-inside-a-Myanmar-cyber-slave-camp/131-300104",
+  "suite": "real-fake-2"
+ },
+ {
+  "id": "rs-09",
+  "language": "English",
+  "home": "LK",
+  "text": "Data entry operator in Thailand, attractive salary, safe and luxurious working environment. You will be trained in Myanmar before going to Thailand. Your tourist visa will be transferred to a job visa.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.dailymirror.lk/recomended-news/Myanmars-cyber-slave-camps-How-job-seekers-are-lured-into-a-crime-corridor/277-289026",
+  "suite": "real-fake-2"
+ },
+ {
+  "id": "rs-10",
+  "language": "English",
+  "home": "LK",
+  "text": "Sales officer in Thailand. Send a video of yourself speaking to prove your English. We provide the air ticket from Katunayake to Bangkok and you will be picked up there.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.dailymirror.lk/expose/Crisis-Hit-Sri-Lankans-End-Up-In-Foreign-Cyber-Slavery/333-274131",
+  "suite": "real-fake-2"
+ },
+ {
+  "id": "rs-11",
+  "language": "English",
+  "home": "PK",
+  "text": "High-paying call centre job in Cambodia. Monthly salary of $1,000.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://arynews.tv/how-a-job-scam-trapped-pakistani-youth-in-cambodia.amp",
+  "suite": "real-fake-2"
+ },
+ {
+  "id": "rs-12",
+  "language": "English",
+  "home": "NP",
+  "text": "There is a job as a security guard or bodyguard in Cambodia. It costs Rs800,000. The salary is between 800 and 1,000 dollars, and food is provided. One-year visa and safe work.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://kathmandupost.com/nepali-diaspora/2026/05/03/hundreds-of-nepalis-still-trapped-in-cambodian-scam-compounds-despite-crackdown",
+  "suite": "real-fake-2"
+ },
+ {
+  "id": "rs-13",
+  "language": "English",
+  "home": "NP",
+  "text": "Casino security guards for Cambodia. Travel from an Indian airport on a tourist visa. Rs800,000.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://kathmandupost.com/nepali-diaspora/2026/05/03/hundreds-of-nepalis-still-trapped-in-cambodian-scam-compounds-despite-crackdown",
+  "suite": "real-fake-2"
+ },
+ {
+  "id": "rs-14",
+  "language": "English",
+  "home": "IN",
+  "text": "Data entry jobs in Singapore. Salary of Rs 1.25 lakh per month. Rs 2.5 lakh to be paid.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.deccanherald.com/india/karnataka/3-belagavi-youth-forced-into-cyber-slavery-in-cambodia-rescued-3862439",
+  "suite": "real-fake-2"
+ },
+ {
+  "id": "rs-15",
+  "language": "English",
+  "home": "IN",
+  "text": "Well-paying data entry job overseas. The interview will be on Telegram. We will send you the flight ticket to Thailand.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.theweek.in/news/india/2026/03/21/lured-by-jobs-sold-into-slavery-indias-crackdown-on-cyber-trafficking-continues.html",
+  "suite": "real-fake-2"
+ },
+ {
+  "id": "rs-16",
+  "language": "English",
+  "home": "IN",
+  "text": "Customer-support executive or data-entry operator for a Chinese company in Thailand. Salary of 1,000 USD and other incentives. Change of plan: your ticket is to Yangon, business visa attached.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.tribuneindia.com/news/chandigarh/cbi-books-chandigarh-trafficker-for-sending-people-to-work-in-myanmar-cyber-crime-sweatshops/amp",
+  "suite": "real-fake-2"
+ },
+ {
+  "id": "rs-17",
+  "language": "English",
+  "home": "IN",
+  "text": "Digital marketing manager, Phnom Penh. ₹1–3 lakh per month. Free housing, we help with the visa paperwork. The air ticket will be sent to you and our agent will meet you at the airport and take your passport for visa processing.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://gujaratcybercrime.org/Cyber_Slavery_Awareness.pdf",
+  "suite": "real-fake-2"
+ },
+ {
+  "id": "rs-18",
+  "language": "English",
+  "home": "PH",
+  "text": "Customer service representative in Laos, monthly salary of P40,000. You leave as a tourist bound for Thailand, then continue to Laos.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.gmanetwork.com/news/pinoyabroad/content/974190/pinoy-repatriated-from-laos-after-falling-victim-to-illegal-recruitment/story/",
+  "suite": "real-fake-2"
+ },
+ {
+  "id": "rs-19",
+  "language": "English",
+  "home": "MY",
+  "text": "Receptionists and marketing officers for hotels with casino operations in Cambodia. US$2,000 to US$4,000 (RM9,000-18,000). No interview, no paperwork. If you have no passport we take you across the Thai border.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.malaymail.com/news/malaysia/2022/09/13/good-offer-lack-of-awareness-reasons-malaysian-victims-fall-for-cambodian-job-scams-says-envoy/28081",
+  "suite": "real-fake-2"
+ },
+ {
+  "id": "rs-20",
+  "language": "English",
+  "home": "BD",
+  "text": "Computer operator at an online casino in Cambodia. You need good computer and English skills. 800-1,200 USD monthly depending on your working capability, a yearly bonus and a round-trip flight ticket to visit family on leave. Recruiting fee 3,000 USD, covers visa and flight. Go on a tourist visa, the company will issue a work permit with the company name after you arrive.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.humanity-consultancy.com/updates/the-horrible-5-month-life-in-scamming-compounds",
+  "suite": "real-fake-2"
+ },
+ {
+  "id": "rs-21",
+  "language": "English",
+  "home": "ID",
+  "text": "Search engine optimization specialist at a Singapore-based stock trading company. $800 a month. You will be placed at our satellite office in Cambodia. Interview on Telegram.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://restofworld.org/2025/fake-job-ads-facebook-telegram-indonesia-tech-workers/",
+  "suite": "real-fake-2"
+ },
+ {
+  "id": "rs-22",
+  "language": "English",
+  "home": "ID",
+  "text": "Marketing job at a big e-commerce company. $800 a month and a chance to live in Bangkok. Apply on Telegram.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://restofworld.org/2025/fake-job-ads-facebook-telegram-indonesia-tech-workers/",
+  "suite": "real-fake-2"
+ },
+ {
+  "id": "rs-23",
+  "language": "English",
+  "home": "BD",
+  "text": "Office job in Cambodia. Tk560,000 in total. Nothing to pay for a visa before you leave.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.dhakatribune.com/bangladesh/415273/how-bangladeshi-jobseekers-are-trafficked-into",
+  "suite": "real-fake-2"
+ },
+ {
+  "id": "rs-24",
+  "language": "English",
+  "home": "BD",
+  "text": "A job as a computer operator, monthly salary of $800. No interview. You travel through Thailand to Cambodia.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.dhakatribune.com/bangladesh/415273/how-bangladeshi-jobseekers-are-trafficked-into",
+  "suite": "real-fake-2"
+ },
+ {
+  "id": "rs-25",
+  "language": "Indonesian",
+  "home": "ID",
+  "text": "Lowongan admin judi online di Kamboja. Gaji Rp 10 juta hingga Rp 20 juta per bulan. Tidak diminta membayar biaya apapun. Kirim dokumen untuk mengurus paspor. Terbang ke Vietnam, dan dilanjutkan ke Kamboja.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://banten.idntimes.com/news/banten/10-calon-pmi-ilegal-diamankan-polisi-diimingi-gaji-rp20-juta-00-5f5kb-0n6pmp",
+  "suite": "real-fake-2"
+ },
+ {
+  "id": "rs-26",
+  "language": "Indonesian",
+  "home": "ID",
+  "text": "Lowongan pekerjaan di Kamboja, admin judi online. Gaji mencapai Rp 10 juta per bulan. Keberangkatan tanpa biaya alias gratis, pembuatan paspor diurus.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://bungko.id/modus-baru-grup-wa-liburaaannnnn-jadi-sarang-perekrut-judol-2-cpmi-hampir-terbang-ke-kamboja",
+  "suite": "real-fake-2"
+ },
+ {
+  "id": "rs-27",
+  "language": "Indonesian",
+  "home": "ID",
+  "text": "Kerja di restoran di Kamboja. Gaji Rp 2,5 juta dan bonus besar. Kami menanggung semua biaya pengurusan paspor, pesawat, dan lainnya. Berangkat dari Bali lewat Bangkok.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.nusabali.com/berita/144040/rekrut-korban-lewat-fb-diimingi-gaji-dan-bonus-besar",
+  "suite": "real-fake-2"
+ },
+ {
+  "id": "rs-28",
+  "language": "English",
+  "home": "PH",
+  "text": "Factory workers and repackers in Poland. Monthly salary of ₱120,000. Processing fee of ₱250,000 per applicant. Deposit your payment into the bank account we give you as part of the deployment process.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://thepinoyofw.com/two-arrested-in-cagayan-over-250000-poland-job-scam-promising-120000-monthly-pay/",
+  "suite": "real-fake-2"
+ },
+ {
+  "id": "rs-29",
+  "language": "English",
+  "home": "PH",
+  "text": "Production operators, production packers and cleaners in Taiwan, New Zealand, Canada and Finland. Monthly salary P170,000 to P210,000. Processing fee P190,000.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://theglobalfilipinomagazine.com/suspected-illegal-recruiter-arrested-over-fake-overseas-jobs-offering-up-to-p210000-monthly/",
+  "suite": "real-fake-2"
+ },
+ {
+  "id": "rs-30",
+  "language": "English",
+  "home": "PH",
+  "text": "Construction workers, welders, carpenters and factory workers for Australia. ₱150,000 to ₱200,000 a month. No placement fee. You pay for travel, documents, the interview and the trade assessment.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://thepinoyofw.com/dmw-shuts-down-clark-recruiter-arrests-2-in-isabela-over-bogus-australia-and-ireland-job-offers/",
+  "suite": "real-fake-2"
+ },
+ {
+  "id": "rs-31",
+  "language": "English",
+  "home": "PH",
+  "text": "Caregivers for Ireland, up to €3,200, more than ₱200,000 monthly. We offer visa assistance.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://thepinoyofw.com/dmw-shuts-down-clark-recruiter-arrests-2-in-isabela-over-bogus-australia-and-ireland-job-offers/",
+  "suite": "real-fake-2"
+ },
+ {
+  "id": "rs-32",
+  "language": "English",
+  "home": "PH",
+  "text": "Factory jobs in Europe and Poland, up to ₱120,000 per month. Placement, processing and slot reservation fees. Join the group chat.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.gurupress-cordillera.com/post/220k-overseas-job-scam-hits-5-victims-woman-wanted-in-the-cagayan-recruitment-case-arrested",
+  "suite": "real-fake-2"
+ },
+ {
+  "id": "rs-33",
+  "language": "English",
+  "home": "PH",
+  "text": "Factory workers and welders in Poland. Processing fee P300,000.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://tribune.net.ph/2026/07/01/dmw-cidg-arrest-2-alleged-illegal-recruiters-in-manila",
+  "suite": "real-fake-2"
+ },
+ {
+  "id": "rs-34",
+  "language": "English",
+  "home": "BD",
+  "text": "Job in Australia, Tk 20 lakh in total, you can pay in installments. Your fingerprints will be taken at the visa centre. Send more money for the plane ticket.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.dhakatribune.com/bangladesh/crime/406546/rab-4-arrests-two-in-fake-visa-human-trafficking",
+  "suite": "real-fake-2"
+ },
+ {
+  "id": "rs-35",
+  "language": "English",
+  "home": "IN",
+  "text": "Employment abroad. Israel visa Rs 1.70 lakh per person. Iraq visa Rs 70,000.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://thepatriot.in/crime/visa-fraud-busted-in-delhi-two-held-for-cheating-46-with-overseas-job-opportunities-90476",
+  "suite": "real-fake-2"
+ },
+ {
+  "id": "rs-36",
+  "language": "English",
+  "home": "IN",
+  "text": "Jobs in Kyrgyzstan, one-year contract, salary of Rs 60,000 per month. We arrange the visa and the job.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.tribuneindia.com/news/delhi/international-job-fraud-racket-busted-3-officers-of-private-firm-arrested",
+  "suite": "real-fake-2"
+ },
+ {
+  "id": "rs-37",
+  "language": "English",
+  "home": "KE",
+  "text": "Driver in Russia. Monthly salary of Ksh.330,000 (approximately $2,500).",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://citizen.digital/article/fake-job-offers-lure-kenyans-to-russian-frontline-leaving-families-desperate-n389425",
+  "suite": "real-fake-2"
+ },
+ {
+  "id": "rs-38",
+  "language": "English",
+  "home": "NG",
+  "text": "Customer care agents in Thailand. Monthly salary of up to $1,500, accommodation and feeding. No upfront payment required. Join our Telegram group. Submit your passport data page, birth certificate, police clearance, a typing test video and bank statement.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.vanguardngr.com/2026/03/torture-in-myanmar-death-camp-nigerian-survivors-recount-their-horror-in-search-of-jobs/",
+  "suite": "real-fake-2"
+ },
+ {
+  "id": "rs-39",
+  "language": "English",
+  "home": "IN",
+  "text": "UK. THE PROGRAM COVERS: Travel expense. Housing. Accommodation. Medical facilities. Applicant must be 16 years or above. Can speak basic English. BENEFIT OF THE PROGRAM: Instant work permit. Visa application assistance. Open to all individuals and students who want to work and study. Apply here.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.thehansindia.com/technology/tech-news/beware-whatsapp-messages-offering-free-visas-and-uk-jobs-are-fake-752171",
+  "suite": "real-fake-2"
+ },
+ {
+  "id": "rt-01",
+  "language": "English",
+  "home": "PH",
+  "text": "Customer service position in Thailand. $1,200 a month. We provide free accommodations and airfare.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.christianitytoday.com/2025/04/myanmar-thailand-cyberscam-center-released-ijm/",
+  "suite": "real-fake-3"
+ },
+ {
+  "id": "rt-02",
+  "language": "English",
+  "home": "BD",
+  "text": "Computer operator job in Cambodia. Total Tk 550,000.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://thefinancialexpress.com.bd/national/families-seek-answers-for-32-bangladeshis-caught-in-cambodias-scam-centre-web",
+  "suite": "real-fake-3"
+ },
+ {
+  "id": "rt-03",
+  "language": "English",
+  "home": "BD",
+  "text": "A job as a computer operator at a company in Cambodia, well paid. You pay Tk5.3 lakh. Our people will meet you at the airport.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.tbsnews.net/node/1476716",
+  "suite": "real-fake-3"
+ },
+ {
+  "id": "rt-04",
+  "language": "English",
+  "home": "BD",
+  "text": "Good jobs in a restaurant in Cambodia, attractive employment and benefits. Tk 600,000.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://bdnews24.com/special/w7mm1u2zjx",
+  "suite": "real-fake-3"
+ },
+ {
+  "id": "rt-05",
+  "language": "English",
+  "home": "BD",
+  "text": "An attractive job in Cambodia as a data-entry operator and IT specialist. The broker's fee is $3,000. You travel on a tourist visa.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://bdnews24.com/special/w7mm1u2zjx",
+  "suite": "real-fake-3"
+ },
+ {
+  "id": "rt-06",
+  "language": "English",
+  "home": "BD",
+  "text": "Computer data-entry job in Cambodia. We sign an agreement for Tk 450,000 on stamp paper. First you do three days of BMET training in Dhaka and get the clearance smart card.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://en.prothomalo.com/amp/story/bangladesh/jv9or0li25",
+  "suite": "real-fake-3"
+ },
+ {
+  "id": "rt-07",
+  "language": "English",
+  "home": "IN",
+  "text": "Job at a sales and advertising company in Bangkok. Pay $540 and Rs 5,000 to get the job directly. You book your own flight.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.onmanorama.com/news/kerala/2024/11/02/seven-malayali-youth-escape-scam-centre-cambodia.html",
+  "suite": "real-fake-3"
+ },
+ {
+  "id": "rt-08",
+  "language": "English",
+  "home": "PH",
+  "text": "Customer Service Representative job in Cambodia, monthly salary of USD 1,000. Message me on Facebook.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.philstar.com/headlines/2025/03/18/2429299/bi-alarmed-increasing-number-filipinos-lured-overseas-scammers",
+  "suite": "real-fake-3"
+ },
+ {
+  "id": "rt-09",
+  "language": "English",
+  "home": "MM",
+  "homeName": "Myanmar",
+  "text": "Chinese interpreter job, paying more than USD 900.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://prachataienglish.com/node/12023",
+  "suite": "real-fake-3"
+ },
+ {
+  "id": "rt-10",
+  "language": "English",
+  "home": "PH",
+  "text": "Hiring customer service representatives, $1,500 monthly salary. You will leave the country as tourists.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.gmanetwork.com/news/pinoyabroad/dispatch/956941/24-trafficked-pinoys-repatriated-from-cambodia-bi/story/",
+  "suite": "real-fake-3"
+ },
+ {
+  "id": "rt-11",
+  "language": "English",
+  "home": "PH",
+  "text": "Encoders abroad. You fly to Thailand. At the airport say that you are tourists.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.gmanetwork.com/news/pinoyabroad/dispatch/956941/24-trafficked-pinoys-repatriated-from-cambodia-bi/story/",
+  "suite": "real-fake-3"
+ },
+ {
+  "id": "rt-12",
+  "language": "English",
+  "home": "IN",
+  "text": "Data entry job in Cambodia. Pay around Rs 1.5 lakh to our local agent.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.deccanherald.com/amp/story/india%2Fandhra-pradesh%2Fcambodia-job-scam-trafficked-telugu-youth-tortured-not-given-food-for-days-for-under-performance-in-cyber-fraud-3037823",
+  "suite": "real-fake-3"
+ },
+ {
+  "id": "rt-13",
+  "language": "English",
+  "home": "PK",
+  "homeName": "Pakistan",
+  "text": "Jobs in Cambodia in Information Technology and computer-related fields. Rs1 million, by bank account or in cash.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.dawn.com/news/1941774/four-human-traffickers-held",
+  "suite": "real-fake-3"
+ },
+ {
+  "id": "rt-14",
+  "language": "English",
+  "home": "VN",
+  "homeName": "Vietnam",
+  "text": "A desk job, VND20 million per month, no qualifications required. Come to the Moc Bai border gate and we will take you across.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://e.vnexpress.net/news/life/trend/trauma-unhealable-for-scam-victims-rescued-from-hell-in-cambodia-4956155.html",
+  "suite": "real-fake-3"
+ },
+ {
+  "id": "rt-15",
+  "language": "English",
+  "home": "VN",
+  "homeName": "Vietnam",
+  "text": "A job in Bavet, Cambodia. Salary of VND20 million.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://e.vnexpress.net/news/life/trend/trauma-unhealable-for-scam-victims-rescued-from-hell-in-cambodia-4956155.html",
+  "suite": "real-fake-3"
+ },
+ {
+  "id": "rt-16",
+  "language": "English",
+  "home": "MY",
+  "homeName": "Malaysia",
+  "text": "Customer service officer, investment officer and call centre operator in Cambodia. Easy work, US$1,000 to US$3,000 a month. We handle all arrangements, including flight tickets and visa applications.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.malaymail.com/news/malaysia/2025/10/17/home-ministry-explains-how-scam-syndicates-still-lure-malaysians-into-modern-slavery/194928",
+  "suite": "real-fake-3"
+ },
+ {
+  "id": "rt-17",
+  "language": "English",
+  "home": "ET",
+  "homeName": "Ethiopia",
+  "text": "A fat salary in a modern metropolis. Work in a computer hub in Thailand. You buy your own ticket to Bangkok.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://www.deccanherald.com/amp/story/world%2Felectro-shocks-and-tied-like-a-crucifixion-the-life-of-a-scam-mill-worker-3423950",
+  "suite": "real-fake-3"
+ },
+ {
+  "id": "rt-18",
+  "language": "English",
+  "home": "IN",
+  "text": "High-paying jobs in Russia and Turkey. Send your passport by courier. Transfer the money for visa processing and job placement and we send you the visa and the air ticket.",
+  "expect": {
+   "answer": [
+    "stop",
+    "doesnt_match"
+   ],
+   "must": [],
+   "never": []
+  },
+  "source": "https://ommcomnews.com/india-news/delhi-police-bust-interstate-fake-visa-and-job-racket-3-arrested/",
+  "suite": "real-fake-3"
  }
 ]

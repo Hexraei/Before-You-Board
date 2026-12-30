@@ -137,8 +137,9 @@ export class Workbench extends DurableObject {
     const meter = { calls: 0, in: 0, out: 0 };
     const off = new Set(a.off ?? []);
     if (mode === 'code') off.add('ai');
-    // Test runs stay on Cloudflare, so Groq's 100 requests a day are left for people using the page.
-    const ask = mode === 'hostile' ? hostileAsk() : makeAi(this.env.AI, { off, meter: (u) => { meter.calls++; meter.in += u.in; meter.out += u.out; } });
+    // The offers from real life may use Groq as a visitor's check does. The other test runs stay on Cloudflare, so most of Groq's 100 requests a day are left for people using the page.
+    const groq = a.name?.startsWith('real-') ? this.env.GROQ_KEY : undefined;
+    const ask = mode === 'hostile' ? hostileAsk() : makeAi(this.env.AI, { off, groq, meter: (u) => { meter.calls++; meter.in += u.in; meter.out += u.out; } });
     let got;
     if (mode === 'baseline') {
       try { const { json } = await ask('baseline', BASELINE, `Home country: ${offer.home}\n${offer.text}`, { models: [GEMMA], max: 300 }); got = { answer: json.answer, findings: [], gaps: [], detail: json.why }; } catch (e) { got = { answer: 'error', findings: [], gaps: [], detail: e.message }; }

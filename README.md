@@ -41,20 +41,24 @@ The three misses in the harder set were a Bengali spelling of Myawaddy we didn't
 
 We wrote the practice offers and the code, so that score says less than the other two.
 
-**Offers from real life.** On Dec 30 we collected 24 job offers that real victims described to reporters, police or courts, and 17 ads from recruiters that are working today. We wrote down the right answer for each before running any. The 24 are in [tests/real-offers.json](tests/real-offers.json) with their sources. The ads name real agencies, so they are not in this repository.
+**Offers from real life.** On Dec 30 we collected 81 job offers that real victims described to reporters, aid groups, police or courts, and 31 ads from recruiters that work today. We took them in three groups and wrote down the right answer for each before running any. The scam offers are in [tests/real-offers.json](tests/real-offers.json) with their sources. Where a report gave no exact wording, we wrote the message from the facts it gave. The ads name real agencies, so they are not in this repository.
 
 | Set | First try |
 |---|---|
-| Real scam offers (6 of the 24) | Warned about 1. Said "Couldn't check" for the other 5 |
-| Real ads (17) | 13 right. 4 were wrongly marked "Doesn't match" |
+| First group: 6 of its 24 scam offers | Warned about 1. Said "Couldn't check" for the other 5 |
+| First group: 17 ads | 13 right. 4 were wrongly marked "Doesn't match" |
+| Second group: 39 scam offers, with the AI switched off | Warned about 17. Said "Couldn't check" for the other 22 |
+| Third group: 18 scam offers and 14 ads, collected after the last fix | Not run yet |
 
 The misses showed us what invented offers had not:
 
 - Most real scam offers name no visa trouble and no border town. They are office or online jobs in Cambodia, Laos, Myanmar or Thailand, as India's foreign ministry warns. The code now knows that pattern, and two more towns.
+- Ordinary jobs in Cambodia are bait too: restaurant work, guard work, a reception desk. Indonesia's migrant worker ministry says so, and the code now warns when such an offer names no agency.
+- Many ask for money and never say who they are. That is a warning now, once the AI has looked for a name and found none.
 - 128 licensed agencies are listed with an older name in brackets, and their ads leave it out. The checker would have said those agencies were not on the list.
 - Ads write licence numbers in shorter forms than the lists do, and print approval numbers that look like phone numbers.
 
-We fixed these after reading all 41, so the score after the fix is not a blind test.
+After those fixes the checker warns about 26 of the second group's 39 with the AI switched off. We had read them by then, so that is not a blind score. Some offers give nothing to go on, like a driving job in Russia with good pay and no name, and there the answer stays "Couldn't check".
 <!-- results:end -->
 
 ## Run the tests
