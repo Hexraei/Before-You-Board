@@ -61,8 +61,8 @@ async function api(request, env, url) {
   }
   if (kind === 'failures') return json({ failures: FAILURES, published: PUBLISHED, studies: STUDIES });
   if (kind === 'results') {
-    const { results } = await env.DB.prepare("SELECT suite, case_id, version, at, expected, got, pass, ms, detail FROM runs WHERE suite LIKE '%:final%' OR suite = 'full:w1' ORDER BY id").all();
-    return json(results.map((r) => ({ ...r, detail: JSON.parse(r.detail) })));
+    const { results } = await env.DB.prepare("SELECT suite, case_id, version, at, expected, got, pass, ms, detail FROM runs WHERE suite LIKE '%:final%' OR suite LIKE 'full:real-%' OR suite = 'full:w1' ORDER BY id").all();
+    return json(results.map((r) => ({ ...r, detail: r.suite.startsWith('full:real-') ? {} : JSON.parse(r.detail) }))); // real ads name real agencies, and those names stay here
   }
   if (kind !== 'cases') return json({ error: 'Not found' }, 404);
 

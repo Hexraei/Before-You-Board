@@ -40,6 +40,21 @@ You can try this yourself. Press **Bribe all seven agents** on the page. It hand
 The three misses in the harder set were a Bengali spelling of Myawaddy we didn't know, Mae Sot written in Tamil letters, and an agency name in Bengali letters that we wrongly called a different agency. Each now has a fix and a test. Two passed on the first rerun, and the Tamil one needed a second fix. We keep the first-try score next to any rerun.
 
 We wrote the practice offers and the code, so that score says less than the other two.
+
+**Offers from real life.** On Dec 30 we collected 24 job offers that real victims described to reporters, police or courts, and 17 ads from recruiters that are working today. We wrote down the right answer for each before running any. The 24 are in [tests/real-offers.json](tests/real-offers.json) with their sources. The ads name real agencies, so they are not in this repository.
+
+| Set | First try |
+|---|---|
+| Real scam offers (6 of the 24) | Warned about 1. Said "Couldn't check" for the other 5 |
+| Real ads (17) | 13 right. 4 were wrongly marked "Doesn't match" |
+
+The misses showed us what invented offers had not:
+
+- Most real scam offers name no visa trouble and no border town. They are office or online jobs in Cambodia, Laos, Myanmar or Thailand, as India's foreign ministry warns. The code now knows that pattern, and two more towns.
+- 128 licensed agencies are listed with an older name in brackets, and their ads leave it out. The checker would have said those agencies were not on the list.
+- Ads write licence numbers in shorter forms than the lists do, and print approval numbers that look like phone numbers.
+
+We fixed these after reading all 41, so the score after the fix is not a blind test.
 <!-- results:end -->
 
 ## Run the tests
@@ -95,7 +110,7 @@ The lists load within a few minutes and are read again once a day. To open the p
 
 The Philippine list has no phone numbers, but each agency's own page does. That site can take half a minute to answer, so the phone numbers and emails of its active agencies are read in the background, once a week, and kept in the app until the database can take them. For Nepal, the government's job search is asked while the person waits, and shows how many approved jobs the agency has open.
 
-Danger places come from an [Embassy of India, Yangon advisory](https://embassyofindiayangon.gov.in/public_files/assets/pdf/yangon_3july2024_popup.pdf) and a [Global Initiative report](https://globalinitiative.net/wp-content/uploads/2025/05/GI-TOC-Compound-crime-Cyber-scam-operations-in-Southeast-Asia-May-2025.pdf) from May 2025.
+Danger places come from an [Embassy of India, Yangon advisory](https://embassyofindiayangon.gov.in/public_files/assets/pdf/yangon_3july2024_popup.pdf) and a [Global Initiative report](https://globalinitiative.net/wp-content/uploads/2025/05/GI-TOC-Compound-crime-Cyber-scam-operations-in-Southeast-Asia-May-2025.pdf) from May 2025. Poipet and Bavet come from [Amnesty International](https://www.amnesty.org/en/latest/news/2026/04/cambodia-casinos-get-state-approval-despite-links-to-human-rights-abuse-at-scamming-compounds/). The office-job warning comes from [India's foreign ministry](https://www.newsonair.gov.in/government-issues-advisory-to-nationals-travelling-to-cambodia-for-jobs-to-be-wary-of-fake-agents).
 
 ## Privacy
 

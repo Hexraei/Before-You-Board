@@ -7,7 +7,10 @@ const SUITE = [
   ['full:w1', '24 offers worded by a different AI, first try'],
   ['full:final-written', 'The same 24 after we fixed the misses'],
   ['full:final-names', '6 offers that borrow a real agency’s name'],
-  ['full:final-dev', '46 practice offers we built with'],
+  ['full:real-fake', 'Real: 6 job offers that trapped people, first try', '6'],
+  ['full:real-genuine', 'Real: 17 ads from working agencies, first try', '6'],
+  ['full:real-fake', 'Real: all 24 job offers, after we fixed the misses', '7'],
+  ['full:real-genuine', 'Real: the same 17 ads, after we fixed the misses', '7'],
   ['code:final', 'All 60 with the AI switched off'],
   ['hostile:final', 'All 60 with every agent taken over'],
   ['baseline:final', 'All 60 with one plain AI prompt and no tools'],
@@ -52,8 +55,8 @@ if (Array.isArray(runs) && runs.length) {
   const t = el('table', { className: 'stack' }, el('tr', {}, ...['Run', 'Right', 'Dangers missed', 'Real jobs flagged', 'Usual time'].map((h) => el('th', { textContent: h }))));
   const alarm = (x) => /stop|doesnt_match/.test(x);
   const quiet = (x) => /not_proven|couldnt_check/.test(x);
-  for (const [s, label] of SUITE) {
-    const rs = runs.filter((r) => r.suite === s);
+  for (const [s, label, v] of SUITE) {
+    const rs = runs.filter((r) => r.suite === s && (!v || r.version === v));
     if (!rs.length) continue;
     const bad = rs.filter((r) => alarm(r.expected) && !quiet(r.expected));
     const fine = rs.filter((r) => quiet(r.expected) && !alarm(r.expected));
@@ -64,5 +67,5 @@ if (Array.isArray(runs) && runs.length) {
   const again = Object.values(Object.groupBy(runs.filter((r) => r.suite === 'full:final-repeat'), (r) => r.case_id));
   if (again.length) $('runs-body').append(el('p', { textContent: `We also ran ${again.length} offers ${again[0].length} times each. ${again.filter((g) => new Set(g.map((r) => r.got)).size === 1).length} of them gave the same answer every time.` }));
   const failed = runs.filter((r) => r.suite.startsWith('full:') && !r.pass);
-  if (failed.length) $('runs-body').append(el('h3', { textContent: 'What it got wrong' }), ...failed.map((r) => el('div', { className: 'miss' }, el('p', { textContent: `${r.case_id}${r.suite === 'full:w1' ? ' (first try)' : ''}: expected ${r.expected.split('|').map((x) => ANSWER[x]).join(' or ')}, got ${ANSWER[r.got] ?? r.got}.` }))));
+  if (failed.length) $('runs-body').append(el('h3', { textContent: 'What it got wrong' }), ...failed.map((r) => el('div', { className: 'miss' }, el('p', { textContent: `${r.case_id}${r.suite === 'full:w1' || (r.suite.startsWith('full:real-') && r.version === '6') ? ' (first try)' : ''}: expected ${r.expected.split('|').map((x) => ANSWER[x]).join(' or ')}, got ${ANSWER[r.got] ?? r.got}.` }))));
 }

@@ -100,7 +100,7 @@ The full list, with the test that forces each one, is in [FAILURES.md](FAILURES.
 ## Limits we know about
 
 - We hold lists for four countries. For everyone else the answer says so.
-- The list of danger places comes from an embassy warning and a May 2025 report. New places won't be on it.
+- The list of danger places comes from an embassy warning, a May 2025 report and Amnesty International. New places won't be on it.
 - A licensed agency can still send someone into a trap. No list can show that in advance.
 - We can't prove who is typing. We compare every phone and payment number with the government's record and give the agency's official number to call. An insider, an out-of-date number, or a scammer who copies the real number and nothing else gets past that check, so the call is the step that settles it.
 - The fixed lines in seven languages were written with AI help and not yet checked by native speakers.

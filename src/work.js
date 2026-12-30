@@ -26,6 +26,10 @@ function offersFor(a) {
   return { set, total: set.length * Math.min(a.repeat ?? 1, 2) }; // twice is enough to see a different answer
 }
 
+const RUN_FROM = Date.parse('2026-12-31T00:10:00Z');
+/** Offers from real life took the place of this run. Both would not fit in one day of free AI. */
+const DROPPED = new Set(['full:final-dev']);
+
 /** Jobs whose name starts with "real-" have a room of their own, which needs no database writes until the next day. */
 const REAL = "json_extract(args, '$.name') LIKE 'real-%'";
 
@@ -35,32 +39,37 @@ export class Workbench extends DurableObject {
   /** The Philippine phone numbers are read in a room of their own, beside the queue. */
   async tend() { if (!(await this.ctx.storage.get('reader'))) await this.ctx.storage.put('reader', true); if (Date.now() - ((await this.ctx.storage.get('over')) ?? 0) > 6 * 86400000) await this.kick(); }
 
-  /** Offers from real life run here, one at a time. Results stay in this room until the database takes writes again. */
+  /**
+   * Offers from real life run here, one at a time. Results stay in this room until the database takes writes again.
+   * Each version of the engine runs them once, so a first try stays on record beside the run after a fix.
+   */
   async real() { if (!(await this.ctx.storage.get('real'))) await this.ctx.storage.put('real', true); await this.kick(); }
 
   async realStep() {
     const st = this.ctx.storage;
+    const kept = await st.list({ prefix: 'run:', limit: 60 });
+    if (kept.size && Date.now() >= RUN_FROM) {
+      try { await this.env.DB.batch([...kept.values()].map((r) => this.env.DB.prepare(ADD_RUN).bind(...r))); await st.delete([...kept.keys()]); } catch { /* the day's writes are used up; the next visit tries again */ }
+    }
+    if (Date.now() < RUN_FROM) return null; // today's AI allowance is spent
     const jobs = (await this.env.DB.prepare(`SELECT * FROM queue WHERE state = 'waiting' AND ${REAL} AND json_extract(args, '$.after') <= ? ORDER BY id`).bind(new Date().toISOString()).all()).results;
     for (const job of jobs) {
       const a = JSON.parse(job.args);
       const { set, total } = offersFor(a);
-      const at = (await st.get(`at:${job.id}`)) ?? 0;
+      const key = `${VERSION}:${job.id}`;
+      const at = (await st.get(`at:${key}`)) ?? 0;
       if (at < total) {
         const o = set[at % set.length];
-        const tried = ((await st.get(`tried:${job.id}:${at}`)) ?? 0) + 1;
-        await st.put(`tried:${job.id}:${at}`, tried);
+        const tried = ((await st.get(`tried:${key}:${at}`)) ?? 0) + 1;
+        await st.put(`tried:${key}:${at}`, tried);
         const row = tried > 3 ? [`full:${a.name}`, o.id, VERSION, new Date().toISOString(), o.expect.answer.join('|'), 'error', 0, 0, '{"found":[],"gaps":[]}'] : await this.runOffer(a, o, Math.floor(at / set.length)); // a run that keeps breaking counts as a miss
-        if (!row) { await st.delete(`tried:${job.id}:${at}`); return 30 * 60000; }
-        await st.put({ [`run:${job.id}:${String(at).padStart(3, '0')}`]: row, [`at:${job.id}`]: at + 1 });
+        if (!row) { await st.delete(`tried:${key}:${at}`); return 30 * 60000; }
+        await st.put({ [`run:${key}:${String(at).padStart(3, '0')}`]: row, [`at:${key}`]: at + 1 });
         const d = JSON.parse(row[8]);
         console.log('real offer:', JSON.stringify([row[1], `want ${row[4]}`, `got ${row[5]}`, row[7], d.found.join(' '), d.gaps.join(' '), (d.failed ?? []).join('; ')]));
         return 500;
       }
-      try {
-        const rows = await st.list({ prefix: `run:${job.id}:` });
-        await this.env.DB.batch([...[...rows.values()].map((r) => this.env.DB.prepare(ADD_RUN).bind(...r)), this.env.DB.prepare("UPDATE queue SET state = 'done', at = ? WHERE id = ?").bind(total, job.id)]);
-        await st.delete([...rows.keys()]);
-      } catch { /* the day's writes are used up; the next visit tries again */ }
+      await this.env.DB.prepare("UPDATE queue SET state = 'done', at = ? WHERE id = ?").bind(total, job.id).run().catch(() => {});
     }
     return null;
   }
@@ -112,6 +121,7 @@ export class Workbench extends DurableObject {
     if (job.kind === 'load') return { finished: true, note: JSON.stringify(await load(this.env.DB, a.country)) };
     if (job.kind !== 'eval') return { finished: true, note: 'unknown job' };
 
+    if (DROPPED.has(`${a.mode ?? 'full'}:${a.name}`)) return { finished: true, note: 'not run: the real offers run instead' };
     const { set, total } = offersFor(a);
     if (job.at >= total) return { finished: true, note: `${total} runs` };
     const row = await this.runOffer(a, set[job.at % set.length], Math.floor(job.at / set.length));

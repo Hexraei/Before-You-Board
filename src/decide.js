@@ -22,11 +22,12 @@ export const LEVEL = {
   TOURIST_VISA: 'doesnt_match',
   GATEWAY_TOWN: 'doesnt_match',
   COMPOUND_NAMED: 'doesnt_match',
+  LURE_JOB: 'doesnt_match',
   TRICK_TEXT: 'doesnt_match',
   STORY_CHANGED: 'doesnt_match',
   ROUTE_ELSEWHERE: 'doesnt_match',
   VISA_OTHER_WORK: 'doesnt_match',
-  LICENCE_ACTIVE: 'note', NAME_ACTIVE: 'note', PHONE_SAME: 'note', EMAIL_SAME: 'note', OPEN_JOBS: 'note', OPEN_JOBS_NONE: 'note', FEE_ASKED: 'note', SIMILAR_NAMES: 'note', NOTICED: 'note', GATEWAY_NEAR: 'note', LISTED_ELSEWHERE: 'note', JOBS_APPROVED: 'note', JOBS_NONE: 'note', JOBS_FROM_AGENCY: 'note', JOBS_NOT_FROM_AGENCY: 'note',
+  LICENCE_ACTIVE: 'note', NAME_ACTIVE: 'note', PHONE_SAME: 'note', EMAIL_SAME: 'note', OPEN_JOBS: 'note', OPEN_JOBS_NONE: 'note', FEE_ASKED: 'note', LURE_ROUTE: 'note', SIMILAR_NAMES: 'note', NOTICED: 'note', GATEWAY_NEAR: 'note', LISTED_ELSEWHERE: 'note', JOBS_APPROVED: 'note', JOBS_NONE: 'note', JOBS_FROM_AGENCY: 'note', JOBS_NOT_FROM_AGENCY: 'note',
 };
 
 /** Checks that did not happen. A hard gap means the best possible answer is "couldn't check". */
@@ -49,6 +50,9 @@ export function decide(findings, gaps, before) {
   // Two warning signs that mean more together than apart.
   if (has(findings, 'TOURIST_VISA') && has(findings, 'FEE_ASKED')) raise('stop', ['TOURIST_VISA', 'FEE_ASKED']);
   if (has(findings, 'TOURIST_VISA') && has(findings, 'GATEWAY_TOWN')) raise('stop', ['TOURIST_VISA', 'GATEWAY_TOWN']);
+
+  // The offer the warnings describe, and nobody named who could be checked.
+  if (has(findings, 'LURE_ROUTE') && has(gaps, 'NO_AGENCY')) raise('doesnt_match', ['LURE_ROUTE']);
 
   // Someone the agency's record doesn't know is writing, and the money goes to a number the record doesn't know either.
   const stranger = ['PHONE_DIFFERENT', 'PHONE_CLOSE', 'PHONE_ADDED', 'EMAIL_DIFFERENT'].filter((c) => has(findings, c));

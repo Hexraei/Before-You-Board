@@ -3,6 +3,7 @@
 import { asciiDigits, similarity, squash } from './text.js';
 
 const GI = 'https://globalinitiative.net/wp-content/uploads/2025/05/GI-TOC-Compound-crime-Cyber-scam-operations-in-Southeast-Asia-May-2025.pdf';
+const AMNESTY = 'https://www.amnesty.org/en/latest/news/2026/04/cambodia-casinos-get-state-approval-despite-links-to-human-rights-abuse-at-scamming-compounds/';
 const EMB = 'https://embassyofindiayangon.gov.in/public_files/assets/pdf/yangon_3july2024_popup.pdf';
 
 /**
@@ -20,6 +21,8 @@ export const PLACES = [
   { id: 'sihanoukville', name: 'Sihanoukville, Cambodia', kind: 'compound', src: GI, by: 'Global Initiative, May 2025', words: ['sihanoukville', 'sihanouk ville', 'preah sihanouk', 'kampong som', 'सिहानोकविल', 'সিহানুকভিল', 'สีหนุวิลล์', 'சிஹானூக்வில்'] },
   { id: 'osmach', name: 'O’Smach, Cambodia', kind: 'compound', src: GI, by: 'Global Initiative, May 2025', words: ["o'smach", 'o smach', 'osmach', 'o’smach'] },
   { id: 'darasakor', name: 'Dara Sakor, Cambodia', kind: 'compound', src: GI, by: 'Global Initiative, May 2025', words: ['dara sakor', 'darasakor'] },
+  { id: 'poipet', name: 'Poipet, Cambodia', kind: 'compound', src: AMNESTY, by: 'Amnesty International', words: ['poipet', 'poi pet', 'पोइपेट', 'पोईपेट', 'পোইপেট', 'পয়পেট', 'ปอยเปต', 'பாய்பெட்'] },
+  { id: 'bavet', name: 'Bavet, Cambodia', kind: 'compound', src: AMNESTY, by: 'Amnesty International', words: ['bavet', 'บาเวต'] },
   { id: 'maesot', name: 'Mae Sot, Thailand', kind: 'gateway', src: GI, by: 'Global Initiative, May 2025', words: ['mae sot', 'maesot', 'mae sod', 'maesod', 'माई सोत', 'मे सोत', 'माए सोत', 'মায়ে সোত', 'মে সট', 'মায়ে সট', 'แม่สอด', 'மே சோட்', 'மே சொட்', 'மா சொட்', 'மா சோட்', 'மேசொட்', 'மை சோட்', 'मे सॉट', 'मे सोट', 'मै सोत', 'माए सॉट', 'माई सॉट', 'मेसोत', 'মে সোট', 'মাই সোট', 'মে সোত', 'মাই সট', 'మే సోట్', 'മേ സോട്ട്'] },
 ];
 
@@ -115,6 +118,26 @@ const DESK = /data\s*entry|typ(?:ing|ist)|customer\s*(?:service|support|care)|ca
 const HANDS = /\b(?:driver|cook|chef|waiter|waitress|housekeep\w*|cleaner|hotel|restaurant|construction|mason|carpenter|plumber|electrician|welder|labou?rer|factory|garment|sewing|warehouse|farm\w*|fish\w*|nurse|caregiver|carer|nanny|domestic|security guard|mechanic|packer|packing|teacher)s?\b|ड्राइवर|मजदूर|मिस्त्री|होटल|कारखाना|চালক|শ্রমিক|রাঁধুনি|হোটেল|কারখানা|গার্মেন্টস|ஓட்டுநர்|சமையல்|தொழிற்சாலை|\b(?:sopir|supir|koki|pabrik|perawat|kasambahay|kusinero|dereva|mpishi|kiwanda)\b/iu;
 /** Only plain words decide this. An agent's opinion of the job can't make a danger place milder. */
 export const jobKind = (text) => (DESK.test(text) || !HANDS.test(text) ? 'desk_or_unknown' : 'hands_on');
+
+// India's foreign ministry names the bait: "Digital Sales and Marketing Executives" and "Customer Support Service" in Cambodia, Laos and Thailand.
+// Read on 30 December 2026. News, court and police reports from Bangladesh, Kenya, the Philippines, Nigeria and Indonesia describe the same jobs.
+export const LURE_SOURCE = {
+  there: { authority: 'Ministry of External Affairs, India, 17 May 2024 (All India Radio)', url: 'https://www.newsonair.gov.in/government-issues-advisory-to-nationals-travelling-to-cambodia-for-jobs-to-be-wary-of-fake-agents' },
+  way: { authority: 'Ministry of External Affairs, India, on fake jobs in Thailand (ThePrint)', url: 'https://theprint.in/india/external-affairs-ministry-issues-advisory-against-fake-job-offers-in-thailand/1141227' },
+};
+const SCREEN_JOB = /data\s*entry|typ(?:ing|ist)\b|customer\s*(?:service|support|care|relations)|(?:chat|customer)\s*support|call\s*cent(?:er|re)|tele(?:sales|market\w*|caller)|digital\s*market|online\s*(?:sales|market\w*|shop\w*|promot\w*|gam\w*|orders?)|sales\s*(?:and|&)\s*(?:advertis|market)\w*|marketing\s*(?:executive|operator|staff|job)|social\s*media|computer\s*(?:operator|job|work)|(?:operator|kerja)\s*komputer|\bIT\s*(?:job|firm|staff|support|professional|work)|\bit\s+(?:company|graduates)|crypto|forex|casino|betting|gambling|judi\s*online|e-?commerce|\badmin\b|replying\s*to\s*chats|chatt(?:er|ing)\b|layanan\s*pelanggan|huduma\s*kwa\s*wateja|डाटा\s*एंट्री|डेटा\s*एंट्री|डाटा\s*इन्ट्री|कंप्यूटर|कम्प्युटर|कस्टमर\s*(?:केयर|सपोर्ट|सर्विस)|ডাটা\s*এন্ট্রি|ডেটা\s*এন্ট্রি|কম্পিউটার|কাস্টমার\s*(?:কেয়ার|সাপোর্ট|সার্ভিস)|டேட்டா\s*என்ட்ரி|கணினி|கம்ப்யூட்டர்|แอดมิน|คีย์ข้อมูล/iu;
+const LURE_LAND = [
+  ['KH', 'Cambodia', /\bcambodia\b|\bkamboja\b|\bkambodia\b|phnom\s*penh|कंबोडिया|कम्बोडिया|কম্বোডিয়া|কম্বোডিয়া|கம்போடியா|กัมพูชา|พนมเปญ/iu],
+  ['LA', 'Laos', /\blaos\b|vientiane|लाओस|লাওস|லாவோஸ்|ประเทศลาว/iu],
+  ['MM', 'Myanmar', /\bmyanmar\b|\bburma\b|yangon|rangoon|म्यांमार|म्यानमार|মিয়ানমার|মিয়ানমার|மியான்மர்|เมียนมา|พม่า/iu],
+  ['TH', 'Thailand', /\bthailand\b|\bthailandia\b|bangkok|pattaya|थाईलैंड|थाइल्यान्ड|थाईल्याण्ड|थाइल्याण्ड|बैंकॉक|बैंकक|থাইল্যান্ড|ব্যাংকক|தாய்லாந்து|பாங்காக்|ประเทศไทย|กรุงเทพ/iu],
+];
+/** An office or online job in one of the countries the warnings name. Thailand has many honest ones, so there it counts only when no recruiter is named. */
+export function findLure(text, home) {
+  if (!SCREEN_JOB.test(text)) return null;
+  const at = LURE_LAND.find(([c, , re]) => c !== home && re.test(text));
+  return at ? { place: at[1], way: at[0] === 'TH' } : null;
+}
 
 /** Words that suggest the person is already inside and can't leave. */
 const TRAPPED = /(?:took|taken|holding|kept|keeping|seized|have)\s+(?:my|our|his|her|their)\s+passports?|(?:can[’']?t|cannot|not allowed to|won[’']?t let (?:me|us|him|her))\s+(?:leave|go home|get out)|(?:locked|held|trapped|stuck)\s+(?:in|inside|here|against)|(?:beat|hit|shock)(?:s|en|ing)?\s+(?:me|us|him|her)|ransom|मेरा पासपोर्ट (?:ले|छीन)|जाने नहीं दे|আমার পাসপোর্ট (?:নিয়ে|কেড়ে)|বের হতে দি|பாஸ்போர்ட்டை (?:எடுத்து|பறித்து)|paspor saya (?:di(?:ambil|sita|tahan))|tidak boleh (?:keluar|pulang)|kinuha ang (?:aking )?passport|hindi makaalis|wamechukua pasipoti/iu;

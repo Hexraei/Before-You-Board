@@ -8,7 +8,7 @@ import * as agents from './agents.js';
 import { grounded } from './agents.js';
 import { compareContacts, findContacts, officeLine, officialNumbers } from './contacts.js';
 import { COVERED, LISTS, listInfo, listNames, stateOf } from './lists.js';
-import { PLACES, findFee, findVisa, redact, scan, markWords } from './scan.js';
+import { LURE_SOURCE, PLACES, findFee, findLure, findVisa, redact, scan, markWords } from './scan.js';
 import { LEVEL, decide } from './decide.js';
 import { asciiDigits, cleanText, licenceKey, nameKey, namesInText, sameLicence, squash, textHasName } from './text.js';
 import { ACTION, FINDING, GAP, HEAD, PROMISES, QUESTION, pickQuestions } from './words.js';
@@ -114,7 +114,7 @@ export async function runCase(env, offer, prior) {
     for (let i = gaps.length - 1; i >= 0; i--) if (gaps[i].by === 'rules') gaps.splice(i, 1);
     const put = (c, d, s) => add(c, d, 'rules', s);
     caller = recruiterFindings({ facts, country, covered, homeName, info, partial, results, all, prior, licences: licences(), sure: sure(), seenNames, contacts, add: put, gap: (c, d) => gap(c, d, 'rules') });
-    routeFindings({ facts, code, results, all, add: put });
+    routeFindings({ facts, code, results, all, lure: findLure(all, country), add: put });
     if (prior) {
       for (const c of changes(prior.facts, told)) put('STORY_CHANGED', c);
       for (const f of prior.findings) if (LEVEL[f.code] !== 'note' && !['AGENCY_NOT_FOUND', 'LICENCE_NOT_FOUND'].includes(f.code)) put(f.code, f.d, f.source);
@@ -124,7 +124,7 @@ export async function runCase(env, offer, prior) {
   // so a "Stop" at this point is already final and the person sees it within a second.
   await required();
   build();
-  const early = decide(findings, gaps, prior?.answer);
+  const early = decide(findings, gaps.filter((g) => g.code !== 'NO_AGENCY'), prior?.answer); // the Reader may still find the agency's name
   if (early.answer === 'stop' || early.answer === 'doesnt_match') env.emit?.({ type: 'early', answer: early.answer, view: view(early, facts, findings, []), marks: markWords(all) });
 
   const live = askLive(); // runs while the Reader reads
@@ -385,7 +385,7 @@ function approvedFor(caller, results, add) {
 }
 const sourceOf = (r) => ({ authority: r.result.info.authority, url: r.result.info.url, readAt: r.result.info.readAt });
 
-function routeFindings({ facts, code, results, all, add }) {
+function routeFindings({ facts, code, results, all, lure, add }) {
   // A place an agent looked up counts only if the offer names it, or a quoted fact does. Agents can't bring in places of their own.
   const quoted = squash([facts.work_place?.value, facts.travel_place?.value].filter(Boolean).join(' '));
   // For a name in another script the agent must point at the words, because code can't sound them out.
@@ -393,6 +393,7 @@ function routeFindings({ facts, code, results, all, add }) {
   const asked = results.filter((r) => r.result?.places?.length && shown(r)).flatMap((r) => r.result.places);
   const ids = new Set([...code.places.map((p) => p.id), ...asked]);
   const desk = code.job !== 'hands_on';
+  if (lure) add(lure.way ? 'LURE_ROUTE' : 'LURE_JOB', { place: lure.place }, LURE_SOURCE[lure.way ? 'way' : 'there']);
   for (const p of PLACES.filter((x) => ids.has(x.id))) {
     const source = { authority: p.by, url: p.src };
     if (p.kind === 'compound') add(desk ? 'COMPOUND_AREA' : 'COMPOUND_NAMED', { place: p.name, by: p.by }, source);
