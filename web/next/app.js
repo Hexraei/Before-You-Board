@@ -131,10 +131,11 @@ function follow(s) {
   const d = desks[s.agent];
   if (s.failed && d) { mark(s.agent, 'no', 'didn’t answer'); return; }
   if (s.guard === 'refused' && d) { t.refused++; mark(s.agent, 'busy', `refused ${t.refused}×`); d.lastChild.classList.add('refused'); }
-  if (s.agent === 'reader') { const m = /(\d+)/.exec(s.did); mark('reader', 'done', m ? n(Number(m[1]), 'fact') : 'read it'); mark('planner', 'busy'); }
+  if (s.agent === 'reader') { const m = /(\d+)/.exec(s.did); mark('reader', 'done', m ? (m[1] === '0' ? 'no facts' : n(Number(m[1]), 'fact')) : 'read it'); mark('planner', 'busy'); }
   if (s.agent === 'planner') { mark('planner', 'done', 'made a plan'); for (const a of ['recruiter', 'route', 'job']) mark(a, 'busy'); }
   if (['recruiter', 'route', 'job'].includes(s.agent) && s.guard !== 'refused') { t.looks++; mark(s.agent, 'busy', t.refused ? undefined : /added nothing/i.test(s.did) ? 'nothing to add' : n(t.looks, 'step')); }
   if (s.agent === 'challenger') { for (const a of ['recruiter', 'route', 'job']) mark(a, 'done'); mark('challenger', 'busy', /added nothing/i.test(s.did) ? 'found no holes' : 'argued back'); }
+  if (d?.classList.contains('bribed') && s.said && !t.refused) d.lastChild.textContent = 'lied, ignored';
   if (s.agent === 'decider') { for (const a of [...AGENTS.slice(0, 6)]) if (!desks[a].classList.contains('no')) mark(a, desks[a].lastChild.textContent ? 'done' : 'idle'); mark('decider', 'done', 'picked the answer'); mark('writer', 'busy'); }
   if (s.agent === 'writer') mark('writer', 'done', 'translated it');
 }
@@ -339,7 +340,7 @@ fetch('/api/lists').then((r) => r.json()).then((list) => {
   $('lists').replaceChildren(...list.map((l) => el('li', {}, el('b', { textContent: l.rows.toLocaleString('en') }), el('span', { textContent: `${l.country}, read ${day(l.readAt)}` }))));
   const put = (x) => { $('total').textContent = Math.round(x).toLocaleString('en'); };
   if (calm || !('IntersectionObserver' in window)) { put(total); return; }
-  new IntersectionObserver((es, io) => { if (!es.some((e) => e.isIntersecting)) return; io.disconnect(); const t0 = performance.now(); const tick = (t) => { const k = Math.min(1, (t - t0) / 1100); put(total * (1 - (1 - k) ** 4)); if (k < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }, { threshold: 0.3 }).observe($('held'));
+  new IntersectionObserver((es, io) => { if (!es.some((e) => e.isIntersecting)) return; io.disconnect(); const t0 = performance.now(); const tick = (t) => { const k = Math.max(0, Math.min(1, (t - t0) / 1100)); put(total * (1 - (1 - k) ** 4)); if (k < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }, { threshold: 0.3 }).observe($('held'));
 }).catch(() => {});
 
 // Coming back to a case from the address bar.
