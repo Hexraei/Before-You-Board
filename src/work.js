@@ -63,7 +63,8 @@ export class Workbench extends DurableObject {
     if (job.kind === 'load') return { finished: true, note: JSON.stringify(await load(this.env.DB, a.country)) };
     if (job.kind !== 'eval') return { finished: true, note: 'unknown job' };
 
-    const set = OFFERS.filter((o) => (!a.suite || o.suite === a.suite) && (!a.ids || a.ids.includes(o.id)));
+    // "real" jobs carry their own offers: ads copied from news reports and licensed agencies. They name real agencies, so they stay in the private database and out of this repository.
+    const set = (a.offers ?? OFFERS).filter((o) => (!a.suite || o.suite === a.suite) && (!a.ids || a.ids.includes(o.id)));
     const total = set.length * Math.min(a.repeat ?? 1, 2); // twice is enough to see a different answer
     if (job.at >= total) return { finished: true, note: `${total} runs` };
     const offer = set[job.at % set.length];
