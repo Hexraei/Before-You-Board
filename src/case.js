@@ -4,6 +4,7 @@ import { runCase } from './engine.js';
 import { GROQ, makeAi } from './ai.js';
 import { hostileAsk } from './hostile.js';
 import { readFile } from './files.js';
+import { openLink } from './link.js';
 import { liveFor, phJobs } from './loader.js';
 import { testDb } from './testlists.js';
 
@@ -27,6 +28,9 @@ export class CaseRoom extends DurableObject {
     if (n === 1) await this.ctx.storage.setAlarm(Date.now() + 2 * 3600 * 1000);
     return n;
   }
+
+  /** Opens a linked page here and not at the front door, which has very little time per request. Nothing of it is stored. */
+  async open(address, own) { return openLink(address, { own }); }
 
   async erase() {
     await this.ctx.storage.deleteAlarm();

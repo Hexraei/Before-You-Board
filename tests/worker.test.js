@@ -16,7 +16,7 @@ function makeEnv(more = {}) {
   const db = makeDb();
   const rooms = new Map();
   const env = { DB: db, PASSCODE: 'test-only', ASSETS: { fetch: async (r) => new Response(new URL(r.url).pathname) }, AI: { run: async () => { env.aiCalls++; throw new Error('down'); } }, aiCalls: 0, ...more };
-  env.CASES = { idFromName: (n) => n, get: (n) => { if (!rooms.has(n)) { const m = new Map(); let alarm = null; rooms.set(n, new CaseRoom({ waitUntil() {}, storage: { get: async (k) => structuredClone(m.get(k)), put: async (k, v) => { m.set(k, structuredClone(v)); }, deleteAll: async () => m.clear(), getAlarm: async () => alarm, setAlarm: async (t) => { alarm = t; }, deleteAlarm: async () => { alarm = null; } } }, env)); } const r = rooms.get(n); return { hit: (h) => r.hit(h), read: () => r.read(), erase: () => r.erase(), fetch: (u, i) => r.fetch(new Request(u, i)), room: r }; } };
+  env.CASES = { idFromName: (n) => n, get: (n) => { if (!rooms.has(n)) { const m = new Map(); let alarm = null; rooms.set(n, new CaseRoom({ waitUntil() {}, storage: { get: async (k) => structuredClone(m.get(k)), put: async (k, v) => { m.set(k, structuredClone(v)); }, deleteAll: async () => m.clear(), getAlarm: async () => alarm, setAlarm: async (t) => { alarm = t; }, deleteAlarm: async () => { alarm = null; } } }, env)); } const r = rooms.get(n); return { hit: (h) => r.hit(h), open: (a, o) => r.open(a, o), read: () => r.read(), erase: () => r.erase(), fetch: (u, i) => r.fetch(new Request(u, i)), room: r }; } };
   return env;
 }
 const call = (env, path, init = {}) => worker.fetch(new Request(`https://byb.test${path}`, init), env);
@@ -94,4 +94,23 @@ test('gate: open to everyone when PUBLIC is yes, with no passcode page and no ba
   for (const p of ['/locked', '/locked.html', '/unlock']) assert.equal((await call(env, p)).headers.get('location'), '/', p);
   assert.equal((await call(env, `/dev/${'k'.repeat(32)}`)).headers.get('set-cookie'), null);
   assert.equal(await (await call(makeEnv({ DEV_KEY: 'k'.repeat(32) }), `/dev/${'k'.repeat(32)}`)).text(), '/locked');
+});
+
+test('link: the page’s words come back to the person, other sites can’t use it, and there is an hourly limit', async () => {
+  const env = makeEnv();
+  const cookie = await unlock(env);
+  const real = globalThis.fetch;
+  const words = 'Samplebird International needs a typist in Bangkok. Salary 1,200 dollars a month.';
+  globalThis.fetch = async () => new Response(`<p>${words}</p>`, { headers: { 'content-type': 'text/html' } });
+  try {
+    const ask = (url, headers = {}) => call(env, '/api/link', { method: 'POST', headers: { cookie, 'cf-connecting-ip': '9.9.9.9', ...headers }, body: JSON.stringify({ url }) });
+    assert.deepEqual(await (await ask('https://jobs.example.com/1')).json(), { site: 'jobs.example.com', text: words });
+    assert.equal((await ask('http://127.0.0.1/')).status, 422);
+    assert.equal((await ask('https://byb.test/')).status, 422);
+    assert.equal((await ask('https://jobs.example.com/1', { origin: 'https://other.example' })).status, 403);
+    let r;
+    for (let i = 0; i < 28; i++) r = await ask('https://jobs.example.com/1');
+    assert.equal(r.status, 429);
+    assert.equal(env.aiCalls, 0);
+  } finally { globalThis.fetch = real; }
 });

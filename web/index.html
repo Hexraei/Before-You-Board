@@ -24,6 +24,10 @@
       <div class="body">
         <label class="sr" for="text">The job offer</label>
         <textarea id="text" name="text" rows="6" placeholder="Paste the job offer here, in any language"></textarea>
+        <div class="or">
+          <label for="link">or a link to the job post</label>
+          <input id="link" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="2000" placeholder="https://">
+        </div>
         <div class="attach">
           <label class="file"><input id="file" type="file" accept="image/png,image/jpeg,image/webp,application/pdf"><span id="filename">Add a photo or PDF</span></label>
           <button type="button" id="unfile" class="plain" hidden>Remove</button>

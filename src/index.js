@@ -10,7 +10,7 @@ import { FAILURES, PUBLISHED, STUDIES } from './failures.js';
 export { CaseRoom, Workbench };
 
 const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
-const LIMITS = { aiPerHour: 15, perHour: 60 };
+const LIMITS = { aiPerHour: 15, perHour: 60, linksPerHour: 30 };
 const SWITCHES = new Set(['ai', 'ai:reader', 'ai:planner', 'ai:challenger', 'ai:writer', 'hostile', ...Object.keys(LISTS).flatMap((c) => [`list:${c}`, `partial:${c}`, `old:${c}`])]);
 
 const secure = (r) => { const h = new Headers(r.headers); h.set('content-security-policy', CSP); h.set('x-content-type-options', 'nosniff'); h.set('referrer-policy', 'no-referrer'); h.set('x-robots-tag', 'noindex'); return new Response(r.body, { status: r.status, headers: h }); };
@@ -26,11 +26,24 @@ async function allowed(request, env) {
   return !!cookie && cookie === (await sha(`byb:${env.PASSCODE}`));
 }
 
-/** Counts checks per visitor per hour. The address is stored only as a hash that changes every day. */
-async function count(request, env) {
+/** One small store per visitor. Their address is kept only as a hash that changes every day. */
+async function meter(request, env, what = 'meter') {
   const hour = new Date().toISOString().slice(0, 13);
   const who = (await sha(`${hour.slice(0, 10)}:${env.PASSCODE ?? ''}:${request.headers.get('cf-connecting-ip') ?? ''}`)).slice(0, 24);
-  return env.CASES.get(env.CASES.idFromName(`meter:${who}`)).hit(hour);
+  return { hour, room: env.CASES.get(env.CASES.idFromName(`${what}:${who}`)) };
+}
+/** Counts checks per visitor per hour. */
+const count = async (request, env) => { const { hour, room } = await meter(request, env); return room.hit(hour); };
+
+/** Opens the page someone linked to and hands its words back to them, so they see what we read before it is checked. */
+async function link(request, env, url) {
+  const b = Number(request.headers.get('content-length') ?? 0) > 5000 ? null : await request.json().catch(() => null);
+  const { hour, room } = await meter(request, env, 'links');
+  if ((await room.hit(hour)) > LIMITS.linksPerHour) return json({ error: 'That is a lot of links. Please wait an hour, or paste the words.' }, 429);
+  const got = await room.open(line(b?.url, 2001) ?? '', url.hostname);
+  if (got.error) return json({ error: got.error }, 422);
+  if (got.bytes) return new Response(got.bytes, { headers: { 'content-type': got.type, 'content-disposition': 'attachment', 'cache-control': 'no-store', 'x-site': got.site } });
+  return json({ site: got.site, text: got.text });
 }
 
 const line = (v, max) => (typeof v === 'string' ? v.slice(0, max) : undefined);
@@ -58,6 +71,8 @@ async function api(request, env, url) {
     const { results } = await env.DB.prepare("SELECT suite, case_id, version, at, expected, got, pass, ms, detail FROM runs WHERE suite LIKE '%:final%' OR suite LIKE 'full:real-%' OR suite = 'full:w1' ORDER BY id").all();
     return json(results.map((r) => ({ ...r, detail: r.suite.startsWith('full:real-') ? {} : JSON.parse(r.detail) }))); // real ads name real agencies, and those names stay here
   }
+  const outside = request.headers.get('origin') && new URL(request.headers.get('origin')).host !== url.host;
+  if (kind === 'link' && request.method === 'POST') return outside ? json({ error: 'Not allowed' }, 403) : link(request, env, url);
   if (kind !== 'cases') return json({ error: 'Not found' }, 404);
 
   if (id && !/^[0-9a-f]{32}$/.test(id)) return json({ error: 'Not found' }, 404);
@@ -65,7 +80,7 @@ async function api(request, env, url) {
   if (id && request.method === 'GET') { const c = await room(id).read(); return c ? json(c) : json({ error: 'This case was deleted or never existed.' }, 404); }
   if (id && request.method === 'DELETE') { await room(id).erase(); return json({ deleted: true }); }
   if (request.method !== 'POST' || (id && action !== 'reply')) return json({ error: 'Not found' }, 404);
-  if (request.headers.get('origin') && new URL(request.headers.get('origin')).host !== url.host) return json({ error: 'Not allowed' }, 403);
+  if (outside) return json({ error: 'Not allowed' }, 403);
 
   const n = await count(request, env).catch(() => LIMITS.aiPerHour + 1); // if we can't count, the AI stays off
   if (n > LIMITS.perHour) return json({ error: 'That is a lot of checks. Please wait an hour.' }, 429);

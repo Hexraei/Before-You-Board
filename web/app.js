@@ -111,7 +111,7 @@ fetch('/samples.json').then((r) => r.json()).then((list) => {
   for (const s of list) $('samples').append(el('button', { type: 'button', textContent: s.name, onclick: () => trySample(s) }));
 }).catch(() => {});
 async function trySample(s, off) {
-  $('text').value = s.text; $('home').value = s.home; clearFile(); route();
+  $('text').value = s.text; $('link').value = ''; $('home').value = s.home; clearFile(); route();
   await wait(off ? 0 : 650);
   start(off);
 }
@@ -146,14 +146,36 @@ const offList = (on) => on.map((s) => (['list', 'partial', 'old'].includes(s) ? 
 for (const [id, name, more] of SWITCH) $('switches').append(el('label', { className: 'switch' }, el('input', { type: 'checkbox', value: id }), el('span', { textContent: name }, more ? el('small', { textContent: more }) : null)));
 
 $('form').onsubmit = (e) => { e.preventDefault(); start(); };
+/** A link pasted into the big box, with nothing else, belongs in the link box. */
+const onlyLink = (t) => /^(?:https?:\/\/|www\.)\S+$/i.test(t);
+/** Gets the words of the linked page, or its file when the link is a picture or a PDF. */
+async function openLink(url) {
+  const r = await fetch('/api/link', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url }) }).catch(() => { throw new Error('The connection was lost. Please try again.'); });
+  if (!r.ok) throw new Error((await r.json().catch(() => null))?.error ?? 'We couldn’t open that link. Paste the words from it, or add a screenshot.');
+  const type = r.headers.get('content-type') ?? '';
+  if (/json/.test(type)) return r.json();
+  const f = await shrink(await r.blob());
+  f.name = `from ${r.headers.get('x-site')}`;
+  return { site: r.headers.get('x-site'), file: f };
+}
 async function start(off) {
-  const text = $('text').value.trim();
-  if (!text && !file) { problem('Paste the offer or add a picture of it.'); $('text').focus(); return; }
+  let text = $('text').value.trim();
+  if (onlyLink(text) && !$('link').value.trim()) { $('link').value = text; $('text').value = text = ''; }
+  const address = $('link').value.trim();
+  if (!text && !file && !address) { problem('Paste the offer or its link, or add a picture of it.'); $('text').focus(); return; }
   problem('');
   $('go').disabled = true;
+  let from = null;
+  if (address) {
+    $('go').textContent = 'Opening the link';
+    try { from = await openLink(address); } catch (e) { problem(e.message); $('go').disabled = false; $('link').focus(); return; } finally { $('go').textContent = 'Check it'; }
+    if (from.file && file) { problem('That link is a file, and you added one too. Remove one of them.'); $('go').disabled = false; return; }
+    if (from.text) text = [text, from.text].filter(Boolean).join('\n\n');
+  }
+  const send = from?.file ?? file;
   if (!$('ask').hidden) { $('form').scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); $('form').classList.add('torn'); await wait(430); }
-  current = { text, sample: samples.some((s) => s.text === text), file: file?.name };
-  await run('/api/cases', text, file, off);
+  current = { text, sample: samples.some((s) => s.text === text), file: send?.name, site: from?.site };
+  await run('/api/cases', text, send, off);
 }
 $('reply').onsubmit = (e) => { e.preventDefault(); const t = $('answer').value.trim(); if (t && current) { current.text = `${current.text ?? ''}\n\nTheir reply: ${t}`.trim(); run(`/api/cases/${current.id}/reply`, t); } };
 $('payoff').onclick = async () => {
@@ -183,6 +205,7 @@ async function run(path, text, f, off) {
   const on = off ?? switchedOn();
   openCase();
   openHall(on.includes('hostile'));
+  if (current?.site && !path.endsWith('reply')) addStep({ agent: 'intake', did: `Opened the link and read the page on ${current.site}. Menus and hidden text were left out.`, at: 0 });
   say(path.endsWith('reply') ? 'Checking their reply.' : 'Checking the government records.');
   if (on.length) { $('broken').textContent = on.includes('hostile') ? 'A scammer now controls all seven agents. Watch what they try.' : `Switched on: ${SWITCH.filter((s) => on.includes(s[0])).map((s) => s[1]).join(', ')}.`; $('broken').hidden = false; }
   scrollTo({ top: 0, behavior: 'auto' });
@@ -236,7 +259,7 @@ function drawTicket(words = [], contacts = []) {
   spots.sort((a, b) => a.from - b.from);
   const out = []; let at = 0;
   for (const s of spots) { out.push(text.slice(at, s.from), el('mark', { className: s.bad ? 'bad' : '', textContent: text.slice(s.from, s.to) })); at = s.to; }
-  $('offer').replaceChildren(...out, text.slice(at));
+  $('offer').replaceChildren(...(current?.site ? [el('span', { className: 'read-from', textContent: `Read from ${current.site}` })] : []), ...out, text.slice(at));
   $('t-from').textContent = CODE[$('home').value] ?? '???';
   $('t-to').textContent = goingTo(text)?.code ?? '???';
 }
@@ -334,7 +357,7 @@ function showCall(r, w) {
 
 $('english').onclick = () => { english = !english; show(); };
 $('again').onclick = () => { current = null; stamped = ''; history.replaceState(null, '', '/'); document.body.dataset.kind = 'ask'; $('case').hidden = true; for (const id of ['ask', 'why', 'bribe', 'held']) $(id).hidden = false; scrollTo(0, 0); };
-$('erase').onclick = async () => { if (current?.id) await fetch(`/api/cases/${current.id}`, { method: 'DELETE' }).catch(() => {}); $('text').value = ''; route(); clearFile(); $('again').click(); problem('The case is deleted.'); };
+$('erase').onclick = async () => { if (current?.id) await fetch(`/api/cases/${current.id}`, { method: 'DELETE' }).catch(() => {}); $('text').value = ''; $('link').value = ''; route(); clearFile(); $('again').click(); problem('The case is deleted.'); };
 
 /* The agencies on file, counting up when you scroll to it */
 fetch('/api/lists').then((r) => r.json()).then((list) => {

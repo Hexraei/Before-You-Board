@@ -2,7 +2,7 @@
 
 Check an overseas job offer before you pay or travel.
 
-Paste the message, or add a screenshot or PDF. Agents read it, look up the recruiter on government lists, and compare the route, the visa and the money. The answer comes with its proof: the list it was found on, the date we read it, and the exact words in the offer.
+Paste the message, a link to the job post, or a screenshot or PDF. Agents read it, look up the recruiter on government lists, and compare the route, the visa and the money. The answer comes with its proof: the list it was found on, the date we read it, and the exact words in the offer.
 
 It never says an offer is safe.
 
@@ -97,6 +97,7 @@ The lists load within a few minutes and are read again once a day. `PUBLIC` is `
 | `src/tools.js` | The look-ups, and the table of which agent may use which |
 | `src/decide.js` | The fixed rules that choose the answer |
 | `src/scan.js` | Reads the offer with plain code: places, visas, fees, licences, tricks |
+| `src/link.js` | Opens a linked job post and takes out the words a visitor would see |
 | `src/lists.js`, `src/loader.js` | The government lists: reading, checking and exact search |
 | `src/phrasebook.js` | The answer and advice in seven languages, fixed so no model writes them |
 | `src/failures.js` | Every failure we know about and what we do |
@@ -122,7 +123,7 @@ Danger places come from an [Embassy of India, Yangon advisory](https://embassyof
 - Passport, ID and card numbers are blanked before any AI sees the offer.
 - Each case has its own storage and is deleted after 24 hours, or at once with one button.
 - AI models on Cloudflare read the offer. The Challenger's model runs on Groq, in the United States, so the offer's text goes there too, after the ID numbers are hidden. Groq says it [doesn't keep it by default](https://console.groq.com/docs/your-data), though it can hold logs for up to 30 days to fix faults or look into abuse. Pictures and PDFs are read on Cloudflare only.
-- Nobody else gets the offer, and we never contact the recruiter.
+- Nobody else gets the offer, and we never contact the recruiter. If you give a link, our server opens that page once. The site sees that visit, and nothing about you unless the link itself holds it.
 - Government sites are asked about a listed agency's name and licence number, or a job title and destination. Nothing else from the offer is sent to them.
 
 ## Credits

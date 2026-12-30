@@ -6,7 +6,7 @@ An offer is written by a stranger who may want to fool the checker. So we assume
 
 ```mermaid
 flowchart TD
-  O[Offer: text, picture or PDF] --> I[Plain code<br/>hides ID numbers, removes hidden letters,<br/>finds agencies, licences, visas, fees, places, tricks]
+  O[Offer: text, link, picture or PDF] --> I[Plain code<br/>hides ID numbers, removes hidden letters,<br/>finds agencies, licences, visas, fees, places, tricks]
   I --> L1[Required look-ups on the government list]
   L1 --> E{Danger already?}
   E -- yes --> S[Shown to the person within a second]
@@ -98,10 +98,15 @@ The full list, with the test that forces each one, is in [FAILURES.md](FAILURES.
 
 `src/engine.js` has no Cloudflare code in it. The same function runs in the tests, in the test runs and for real visitors.
 
+## When the offer is a link
+
+Code opens the page, once, with no cookies and no sign-in. It refuses inside addresses, IP numbers and ports, and checks every redirect again. It keeps the words a visitor would see and drops menus, code, hidden text and the site's other jobs. The person sees those words on the ticket, and they go through the same checks as a pasted message. If the page needs a sign-in or won't open, nothing is checked, and the page asks for the words or a screenshot.
+
 ## Limits we know about
 
 - We hold lists for four countries. For everyone else the answer says so.
 - The list of danger places comes from an embassy warning, a May 2025 report and Amnesty International. New places won't be on it.
 - A licensed agency can still send someone into a trap. No list can show that in advance.
+- A linked page can show our reader something other than what it shows a person. The ticket prints the words we read, so they can be compared.
 - We can't prove who is typing. We compare every phone and payment number with the government's record and give the agency's official number to call. An insider, an out-of-date number, or a scammer who copies the real number and nothing else gets past that check, so the call is the step that settles it.
 - The fixed lines in seven languages were written with AI help and not yet checked by native speakers.

@@ -208,3 +208,8 @@ footer { background: var(--yellow); padding: 26px var(--pad) 34px; font-weight: 
 #why :focus-visible { outline-color: #fff; }
 #bribe .wide > p { max-width: 46ch; } #bribe .wide > .dare { max-width: none; margin: 30px 0 0; font-weight: 650; } #bribe .dare + .go { margin-top: 12px; }
 .count b { margin-bottom: .13em; }
+.or { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 12px; }
+.or label { font-weight: 650; }
+.or input { flex: 1 1 240px; min-width: 0; min-height: 46px; background: #ffffffd9; border: 2.5px solid var(--ink); border-radius: 6px; padding: 8px 14px; font-size: 17px; }
+.or input::placeholder { color: var(--soft); opacity: 1; }
+.read-from { display: block; margin-bottom: .5em; font-size: .8em; font-weight: 700; color: var(--soft); }
