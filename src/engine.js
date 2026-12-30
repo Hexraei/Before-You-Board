@@ -6,16 +6,16 @@
 import { AiDown } from './ai.js';
 import * as agents from './agents.js';
 import { grounded } from './agents.js';
-import { compareContacts, findContacts, officialNumbers } from './contacts.js';
+import { compareContacts, findContacts, officeLine, officialNumbers } from './contacts.js';
 import { COVERED, LISTS, listInfo, listNames, stateOf } from './lists.js';
 import { PLACES, findFee, findVisa, redact, scan, markWords } from './scan.js';
 import { LEVEL, decide } from './decide.js';
-import { asciiDigits, cleanText, licenceKey, nameKey, namesInText, squash, textHasName } from './text.js';
+import { asciiDigits, cleanText, licenceKey, nameKey, namesInText, sameLicence, squash, textHasName } from './text.js';
 import { ACTION, FINDING, GAP, HEAD, PROMISES, QUESTION, pickQuestions } from './words.js';
 import { makeToolbox } from './tools.js';
 import { bookFor } from './phrasebook.js';
 
-export const VERSION = '6';
+export const VERSION = '7';
 const LIMIT_MS = 45000;
 /** How much text the agents read. The code checks read all of it, up to MAX_TEXT. */
 export const AGENT_TEXT = 8000;
@@ -279,7 +279,7 @@ export function changes(before, after) {
     if (!a || !b) continue;
     let same;
     if (k === 'agency' || k === 'employer') same = nameKey(a.value).includes(nameKey(b.value)) || nameKey(b.value).includes(nameKey(a.value));
-    else if (k === 'licence') same = licenceKey(a.value) === licenceKey(b.value);
+    else if (k === 'licence') same = sameLicence(a.value, b.value);
     else if (k === 'visa') same = a.value === b.value || a.value === 'other' || b.value === 'other';
     else if (k === 'pay') { const n = (s) => (asciiDigits(s).replace(/(?<=\d)[,\s](?=\d{3})/g, '').match(/\d+(?:\.\d+)?/g) ?? []).map(Number).filter((x) => x >= 50); const x = n(a.value); const y = n(b.value); same = !x.length || !y.length || x.some((i) => y.includes(i)); }
     else { const x = words(a.value); const y = words(b.value); same = [...x].some((w) => y.has(w)); }
@@ -328,7 +328,9 @@ function recruiterFindings({ facts, country, covered, homeName, info, partial, r
     const official = officialNumbers(row.phone);
     const known = of('listed');
     for (const n of of('close').slice(0, 2)) add('PHONE_CLOSE', { name: row.name, given: n }, s);
-    for (const n of of('other').slice(0, 2)) add(known.length ? 'PHONE_ADDED' : 'PHONE_DIFFERENT', { name: row.name, given: n }, s);
+    // Real ads print several office lines and lists hold one. Beside the listed number, another office landline is only something to mention. A mobile is not.
+    const desk = known.length ? of('other').filter((n) => officeLine(n, country)) : [];
+    for (const n of of('other').filter((x) => !desk.includes(x)).slice(0, 2)) add(known.length ? 'PHONE_ADDED' : 'PHONE_DIFFERENT', { name: row.name, given: n }, s);
     for (const n of [...of('other', 'wallet'), ...of('close', 'wallet')].slice(0, 2)) add('PAY_ELSEWHERE', { name: row.name, given: n }, s);
     if (known.length) add('PHONE_SAME', { name: row.name, given: known[0] }, s);
     for (const e of of('other', 'email').slice(0, 2)) add('EMAIL_DIFFERENT', { name: row.name, given: e }, s);
@@ -337,7 +339,7 @@ function recruiterFindings({ facts, country, covered, homeName, info, partial, r
       const places = [...new Set(record.jobs.map((j) => j.country).filter(Boolean))].slice(0, 4);
       add(record.count ? 'OPEN_JOBS' : 'OPEN_JOBS_NONE', { name: row.name, count: record.count, places: places.join(', ') }, s);
     }
-    const outside = checks.filter((c) => c.match === 'not_on_lists').map((c) => c.value).slice(0, 3);
+    const outside = [...checks.filter((c) => c.match === 'not_on_lists').map((c) => c.value), ...desk].slice(0, 3);
     if (outside.length) gap('CONTACT_NOT_LISTED', { given: outside.join(', ') });
     if (!official.length) gap('NO_OFFICIAL_NUMBER', { name: row.name });
     else if (!checks.some((c) => c.kind === 'phone')) gap('NO_CONTACT', { name: row.name });

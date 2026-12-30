@@ -79,6 +79,10 @@ const CODE = { BD: '880', NP: '977', ID: '62', PH: '63' };
 /** Written with another country's code, so it can't be the listed number, however its last digits read. */
 const abroad = (v, country) => { const m = /^(?:\+|00)\s*(\d[\d\s().-]*)$/.exec(asciiDigits(v).trim()); return !!m && !!CODE[country] && !m[1].replace(/\D/g, '').startsWith(CODE[country]); };
 
+/** Fixed lines in the capitals, where the agencies' offices are. Nobody can take one of these with a cheap SIM card. */
+const DESK_LINE = { NP: /^(?:9770?)?1?[45]\d{6}$/, PH: /^(?:630?)?2[378]\d{7}$/, BD: /^(?:8800?)?2\d{7,9}$/ };
+export const officeLine = (v, country) => !!DESK_LINE[country]?.test(digits(v)) && !abroad(v, country);
+
 const FREE_MAIL = /^(?:gmail|googlemail|yahoo|ymail|hotmail|outlook|live|icloud|aol|proton|protonmail|mail|gmx|zoho|rocketmail)\./;
 const mailHost = (m) => m.split('@')[1] ?? '';
 /** Same address, or the same company domain as the listed address or website. A free mail domain proves nothing. */

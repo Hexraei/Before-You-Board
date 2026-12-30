@@ -1,5 +1,5 @@
 // The government recruiter lists: where each one lives, how to read it, and how to search the saved copy.
-import { nameKey, strictKey, licenceKey, formerName, similarity } from './text.js';
+import { nameKey, strictKey, licenceKey, sameLicence, formerName, similarity } from './text.js';
 
 /** @typedef {{name:string, licence:string|null, status:string, state:'active'|'inactive'|'unclear', validTo:string|null, phone:string|null}} Agency */
 
@@ -78,9 +78,9 @@ export async function listNames(db, country, info) {
   const id = `${country}:${info.readAt}`;
   const hit = cache.get(id);
   if (hit && hit.db === db) return hit.value;
-  const { results: saved } = await db.prepare('SELECT norm, former FROM agencies WHERE country = ?').bind(country).all();
+  const { results: saved } = await db.prepare('SELECT name, norm, former FROM agencies WHERE country = ?').bind(country).all();
   const results = [...saved, ...extra(db, country, () => true)];
-  const value = { names: new Set(results.flatMap((r) => [r.norm, r.former]).filter(Boolean)), rows: results.length };
+  const value = { names: new Set(results.flatMap((r) => [r.name.includes('(') ? nameKey(r.name) : r.norm, r.former]).filter(Boolean)), rows: results.length };
   cache.set(id, { db, value });
   return value;
 }
@@ -89,8 +89,13 @@ export async function listNames(db, country, info) {
 export async function findLicence(db, country, licence) {
   const key = licenceKey(licence);
   if (!key || !/\d/.test(key)) return { kind: 'none', rows: [] };
-  const { results } = await db.prepare('SELECT * FROM agencies WHERE country = ? AND lic_norm = ? LIMIT 5').bind(country, key).all();
-  const rows = [...results, ...extra(db, country, (r) => r.lic_norm === key)].map(row);
+  const no = country === 'NP' ? /^\d+/.exec(key)?.[0] : null;
+  const short = /^\d+[LS]B\d{6,8}$/.test(key);
+  const keys = short ? [`DMW${key}`, `POEA${key}`] : [key, key];
+  const { results } = no
+    ? await db.prepare("SELECT * FROM agencies WHERE country = ? AND (lic_norm = ? OR lic_norm LIKE ?) LIMIT 5").bind(country, no, `${no}/%`).all()
+    : await db.prepare('SELECT * FROM agencies WHERE country = ? AND lic_norm IN (?, ?) LIMIT 5').bind(country, ...keys).all();
+  const rows = [...results.filter((r) => !no || sameLicence(r.licence, licence)), ...extra(db, country, (r) => (no ? sameLicence(r.licence, licence) : keys.includes(r.lic_norm)))].map(row);
   return { kind: rows.length === 1 ? 'one' : rows.length ? 'several' : 'none', rows };
 }
 
@@ -101,7 +106,9 @@ export async function findLicence(db, country, licence) {
 export async function findAgency(db, country, name) {
   const key = nameKey(name);
   if (key.length < 3) return { kind: 'none', rows: [], similar: [] };
-  const { results } = await db.prepare('SELECT * FROM agencies WHERE country = ? AND (norm = ? OR former = ?) LIMIT 10').bind(country, key, key).all();
+  // A name saved with its older name still attached is cut again here, so an ad that gives only today's name finds it.
+  const held = await db.prepare("SELECT * FROM agencies WHERE country = ? AND (norm = ? OR former = ? OR (norm LIKE ? AND name LIKE '%(%')) LIMIT 40").bind(country, key, key, `${key.replace(/[%_]/g, '')}%`).all();
+  const results = held.results.filter((r) => r.norm === key || r.former === key || nameKey(r.name) === key);
   let rows = [...results, ...extra(db, country, (r) => r.norm === key || r.former === key)].map(row);
   // The legal ending settles it only when the offer writes one. Recruiters often leave it out.
   if (rows.length > 1 && strictKey(name) !== key) {

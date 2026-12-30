@@ -19,10 +19,24 @@ export function strictKey(name) {
   return String(name ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, 'and').replace(/[^\p{L}\p{N}]+/gu, '');
 }
 
-/** An older name printed in brackets, such as "ABC INC (FORMERLY XYZ INC)". */
+const PLACE = /^(?:bd|bangladesh|nepal|phils?|philippines|indonesia|manila|asia|overseas|international|int[`'’]?l)\.?$/i;
+const LEGAL_ONLY = /^(?:p|pvt|private|ltd|limited|inc|corp|co)[\s.]*(?:ltd|limited)?[\s.]*$/i;
+
+/**
+ * Governments print an agency's older or other name after the one it uses now: "ABC INC (FORMERLY XYZ INC)",
+ * "ABC PVT. LTD.(XYZ PVT. LTD.)", "ABC INC.( FOR:XYZ INC.)", "ABC LTD (ABCL)". Its own ads write only the first.
+ */
+export function splitName(name) {
+  const s = String(name ?? '').trim();
+  const said = /^(.*?)\(?\s*\b(?:formerly|former)\b[.:]?\s*(.*)$/i.exec(s) ?? /^(.*?\S)\s*(?:\(\s*for\b[.:]?|\bfor\s*:)\s*(.*)$/i.exec(s);
+  const last = said ?? /^(.*[^\s(])\s*\(([^()]*(?:\([^()]*\)[^()]*)?)\)?[\s.]*$/.exec(s);
+  if (!last || !last[1].trim() || (!said && (PLACE.test(last[2].trim()) || LEGAL_ONLY.test(last[2].trim())))) return { now: s, other: null };
+  return { now: last[1].trim(), other: last[2].replace(/^[\s(:]+|[\s)]+$/g, '') || null };
+}
+/** The other name, when it is long enough to be a name and not only initials. */
 export function formerName(name) {
-  const m = /\((?:formerly|former|for)\b[.:]?\s*:?\s*([^()]+)/i.exec(name) || /\bformerly\s+(.+)$/i.exec(name);
-  return m ? m[1].trim() : null;
+  const { other } = splitName(name);
+  return other && keyWords(other).join('').length >= 6 && /\s/.test(other) ? other : null;
 }
 
 /** Cleans words the same way for a listed name and for a whole offer. */
@@ -43,7 +57,7 @@ function keyWords(text) {
 
 /** The name without its legal ending, for finding "X Pvt. Ltd." when the offer says "X". */
 export function nameKey(name) {
-  return keyWords(String(name ?? '').replace(/\((?:formerly|former|for)\b.*$/i, ' ').replace(/\bformerly\s.*$/i, ' ')).join('');
+  return keyWords(splitName(name).now).join('');
 }
 
 /** Finds listed agency names inside an offer with no AI. "names" is a Set of name keys. */
@@ -88,11 +102,20 @@ export function cleanText(input) {
 export function licenceKey(licence) {
   const s = asciiDigits(licence).toUpperCase().replace(/[^A-Z0-9/]+/g, '');
   // Philippine numbers end in a type letter that offers often leave out: DMW-661-LB-10162025-R.
-  const ph = /^(DMW|POEA)0*(\d+?)([LS]B)(\d{6,8})/.exec(s);
+  // Ads often write "DMW License No. 661-LB-10162025-R", without the office's letters in the number itself.
+  const ph = /^(DMW|POEA|)0*(\d+?)([LS]B)(\d{6,8})/.exec(s);
   if (ph) return ph.slice(1).join('');
   const m = /^([A-Z]*)0*(\d+)((?:\/\d+)*)$/.exec(s);
   if (!m) return s.replace(/\//g, '');
   return m[1] + m[2] + m[3];
+}
+
+/** Nepal writes the same licence as 821/066/67 on its list and 821/066/067 in ads: a running number, then two year ends. */
+export function sameLicence(a, b) {
+  const parts = (l) => { const p = asciiDigits(l).trim().replace(/\|/g, '/').match(/^0*(\d+)(?:\/(\d{2,3})\/?(\d{2,3}))?$/); return p && { no: p[1], years: p[2] ? [p[2], p[3]].map((y) => y.slice(-2)).join('/') : null }; };
+  const x = parts(a); const y = parts(b);
+  if (!x || !y) return licenceKey(a) === licenceKey(b);
+  return x.no === y.no && (!x.years || !y.years || x.years === y.years); // the running number is never used twice, so an ad may give it alone
 }
 
 /** The last 8 digits of a phone number, enough to compare numbers with and without a country code. */

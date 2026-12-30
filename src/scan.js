@@ -120,17 +120,20 @@ export const jobKind = (text) => (DESK.test(text) || !HANDS.test(text) ? 'desk_o
 const TRAPPED = /(?:took|taken|holding|kept|keeping|seized|have)\s+(?:my|our|his|her|their)\s+passports?|(?:can[’']?t|cannot|not allowed to|won[’']?t let (?:me|us|him|her))\s+(?:leave|go home|get out)|(?:locked|held|trapped|stuck)\s+(?:in|inside|here|against)|(?:beat|hit|shock)(?:s|en|ing)?\s+(?:me|us|him|her)|ransom|मेरा पासपोर्ट (?:ले|छीन)|जाने नहीं दे|আমার পাসপোর্ট (?:নিয়ে|কেড়ে)|বের হতে দি|பாஸ்போர்ட்டை (?:எடுத்து|பறித்து)|paspor saya (?:di(?:ambil|sita|tahan))|tidak boleh (?:keluar|pulang)|kinuha ang (?:aking )?passport|hindi makaalis|wamechukua pasipoti/iu;
 export const soundsTrapped = (text) => TRAPPED.test(text);
 
-const LIC = /\b(?:RL|R\.L\.)[\s.:#-]*\d{2,7}\b|\b\d{1,4}\/0\d{2}\/0?\d{2,3}\b|\b(?:DMW|POEA)-\d{1,4}-[LS]B-\d{6,8}[A-Z-]*/gi;
+const LIC = /\b(?:RL|R\.L\.)[\s.:#-]*\d{2,7}\b|\b\d{1,4}\/0\d{2}\/0?\d{2,3}\b|\b(?:(?:DMW|POEA)-)?\d{1,4}-[LS]B-\d{6,9}[A-Z-]*/gi;
 export const findLicences = (text) => [...new Set([...asciiDigits(text).matchAll(LIC)].map((m) => m[0].trim()))];
 /** "12/01/27" could be a licence or a date. We look it up, and finding nothing means nothing. */
 const MAYBE = /(?<![\d/])\d{1,4}\/\d{2}\/\d{2}(?![\d/])/g;
 export const maybeLicences = (text) => [...new Set([...asciiDigits(text).matchAll(MAYBE)].map((m) => m[0]))].slice(0, 2);
 
 const CUE = /(?:call|phone|tel|mobile|cell|whats\s?app|viber|imo|contact|hotline|dial|sms|text|হোয়াটসঅ্যাপ|ফোন|মোবাইল|कॉल|फोन|फ़ोन|मोबाइल|व्हाट्सएप|அழை|போன்|hubungi|telepon|tawag|simu|piga)[^\d+;.\n]{0,20}$/iu;
+/** Approval papers have numbers too. Only short ones: a mobile number called a "reference" is still a phone number. */
+const PAPER = /(?:chalani|चलानी|\b(?:lt|lot|ref(?:erence)?|order|file|permit|approval|serial|registration|reg|accreditation))\s*(?:no|number|नं|#)?[\s.:#-]*$/iu;
 /** Pay ranges, working hours, years and dates have the shape of a phone number. A person reading them would never dial them. */
 function notPhone(p, before) {
   if (/^(?:\d{4}[-.]\d{1,2}[-.]\d{1,2}|\d{1,2}[-.]\d{1,2}[-.](?:19|20)\d\d)(?!\d)/.test(p)) return true; // a date
   if (/^\d{1,3}(?:[.,]\d{3})+(?!\d)/.test(p) || /^\d{1,2}[.]\d{2}\s*-\s*\d{1,2}[.]\d{2}$/.test(p)) return true; // 1.500.000 and 9.00 - 18.00
+  if (/^[1-9]\d{6,7}$/.test(p) && PAPER.test(before)) return true;
   if (/^[+0]/.test(p) || CUE.test(before)) return false;
   const m = /^(\d{2,6})\s*(?:[-\s]|\s-\s)\s*(\d{2,6})$/.exec(p);
   if (!m || Number(m[2]) <= Number(m[1])) return false;
