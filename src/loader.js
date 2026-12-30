@@ -51,7 +51,7 @@ export async function load(db, country) {
 const DMW = LISTS.PH.url;
 /** The Philippine directory has no download, only pages of 25 behind a form. The form's token comes with each page. */
 async function dmw(fields, jar = {}) {
-  const r = await fetch(DMW, fields ? { method: 'POST', headers: { 'user-agent': UA, 'content-type': 'application/x-www-form-urlencoded', referer: DMW, ...(jar.cookie ? { cookie: jar.cookie } : {}) }, body: new URLSearchParams({ context: jar.context, ...fields }) } : { headers: { 'user-agent': UA } });
+  const r = await fetch(DMW, fields ? { method: 'POST', headers: { 'user-agent': UA, 'content-type': 'application/x-www-form-urlencoded', referer: DMW, ...(jar.cookie ? { cookie: jar.cookie } : {}) }, body: new URLSearchParams({ context: jar.context, ...fields }), signal: AbortSignal.timeout(40000) } : { signal: AbortSignal.timeout(40000), headers: { 'user-agent': UA } });
   if (r.status !== 200) throw new Error(`the site answered ${r.status}`);
   const set = r.headers.getSetCookie?.().map((c) => c.split(';')[0]) ?? [];
   if (set.length) jar.cookie = set.join('; ');
@@ -67,15 +67,19 @@ export async function phBlock(from) {
   await dmw(null, jar);
   let html = await dmw({ action: 'agencies' }, jar);
   const siteCount = LISTS.PH.siteCount(html);
-  const last = Math.ceil((siteCount ?? 0) / 25);
+  if (!siteCount) throw new Error('the first page had no count');
+  const last = Math.ceil(siteCount / 25);
   const rows = [];
-  for (let p = from; p < Math.min(from + PAGES_PER_STEP, last); p++) {
-    if (p > 0) { html = await dmw({ action: 'page', page: String(p) }, jar); await new Promise((ok) => setTimeout(ok, 800)); }
-    const got = LISTS.PH.parse(html);
-    if (!got.length) throw new Error(`page ${p + 1} had no rows`);
-    rows.push(...got);
-  }
-  return { rows, siteCount, last };
+  let p = from;
+  try {
+    for (; p < Math.min(from + PAGES_PER_STEP, last); p++) {
+      if (p > 0) { html = await dmw({ action: 'page', page: String(p) }, jar); await new Promise((ok) => setTimeout(ok, 800)); }
+      const got = LISTS.PH.parse(html);
+      if (!got.length) throw new Error(`page ${p + 1} had no rows`);
+      rows.push(...got);
+    }
+  } catch (e) { if (p === from) throw e; } // keep the pages that did arrive and go on from there
+  return { rows, siteCount, last, next: p };
 }
 
 /** Live look-up of approved overseas jobs. Returns how many match and the first few agencies. */

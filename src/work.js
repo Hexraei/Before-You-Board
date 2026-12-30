@@ -1,7 +1,7 @@
 // Background work: loading the lists and running the test offers. One job at a time, one step per alarm.
 // Jobs are rows in the "queue" table, so there is no admin page on the internet to attack.
 import { DurableObject } from 'cloudflare:workers';
-import { PAGES_PER_STEP, load, phBlock, phJobs, save } from './loader.js';
+import { load, phBlock, phJobs, save } from './loader.js';
 import { runCase, VERSION } from './engine.js';
 import { makeAi, GEMMA } from './ai.js';
 import { hostileAsk } from './hostile.js';
@@ -62,14 +62,11 @@ export class Workbench extends DurableObject {
     const a = JSON.parse(job.args || '{}');
     if (job.kind === 'jobs') return { finished: true, note: JSON.stringify({ ...a, count: await phJobs(a.position, a.destination) }) };
     if (job.kind === 'load' && LISTS[a.country]?.paged) {
-      const { rows, siteCount, last } = await phBlock(job.at);
-      await this.ctx.storage.put(`block:${job.at}`, rows);
-      const next = job.at + PAGES_PER_STEP;
+      if (job.at === 0) for (const k of (await this.ctx.storage.list({ prefix: 'block:' })).keys()) await this.ctx.storage.delete(k);
+      const { rows, siteCount, last, next } = await phBlock(job.at);
+      await this.ctx.storage.put(`block:${String(job.at).padStart(5, '0')}`, rows);
       if (next < last) return { at: next, wait: 2000, note: `${next} of ${last} pages` };
-      const all = [];
-      for (let p = 0; p < last; p += PAGES_PER_STEP) all.push(...((await this.ctx.storage.get(`block:${p}`)) ?? []));
-      const done = await save(this.env.DB, a.country, all, siteCount);
-      for (let p = 0; p < last; p += PAGES_PER_STEP) await this.ctx.storage.delete(`block:${p}`);
+      const done = await save(this.env.DB, a.country, [...(await this.ctx.storage.list({ prefix: 'block:' })).values()].flat(), siteCount);
       return { finished: true, note: JSON.stringify(done) };
     }
     if (job.kind === 'load') return { finished: true, note: JSON.stringify(await load(this.env.DB, a.country)) };
