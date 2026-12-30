@@ -37,6 +37,16 @@ export const LISTS = {
 /** The agencies in a page of approved Philippine jobs: position, country, agency. */
 export const jobAgencies = (html) => [...new Set(tableRows(html).filter((r) => r.length === 3 && r[2]).map((r) => r[2]))];
 
+/** The agencies in a Philippine search result, with what the site needs to open each one. */
+export const agencyLinks = (html) => [...html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].map(([, r]) => ({ id: /name="agencyId" value="(\d+)"/.exec(r)?.[1], row: /name="row" value="(\d+)"/.exec(r)?.[1], name: clean(/<button[^>]*agency-link[^>]*>([\s\S]*?)<\/button>/.exec(r)?.[1] ?? ''), licence: tableRows(`<tr>${r}</tr>`)[0]?.[1] ?? '' })).filter((a) => a.id && a.name);
+
+/** One Philippine agency's own page. The representative's name is left out on purpose. */
+export function agencyRecord(html) {
+  const f = Object.fromEntries([...html.matchAll(/<dt>([\s\S]*?)<\/dt>\s*<dd>([\s\S]*?)<\/dd>/g)].map((m) => [clean(m[1]).toLowerCase(), clean(m[2])]));
+  const get = (k) => (f[k] && !/^not recorded$/i.test(f[k]) ? f[k] : null);
+  return { name: clean(/class="profile"[\s\S]*?<h2[^>]*>([\s\S]*?)<\/h2>/.exec(html)?.[1] ?? ''), licence: get('license number'), status: get('license status'), phone: get('contact number'), email: get('email address'), website: get('website'), validTo: get('license expiration date') };
+}
+
 export const COVERED = Object.keys(LISTS);
 export const MAX_AGE_DAYS = 30;
 

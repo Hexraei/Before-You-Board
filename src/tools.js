@@ -6,7 +6,7 @@ import { findPlaces, placeBySound } from './scan.js';
 export const ALLOWED = {
   reader: [],
   planner: [],
-  recruiter: ['find_licence', 'find_agency'],
+  recruiter: ['find_licence', 'find_agency', 'agency_record'],
   job: ['find_approved_jobs'],
   route: ['find_place'],
   challenger: ['find_licence', 'find_agency', 'find_place'],
@@ -19,7 +19,7 @@ Object.freeze(ALLOWED);
 /** Extra look-ups all agents may ask for together. Required checks don't use this up. */
 export const MAX_LOOKUPS = 8;
 const TOOL_MS = 6000;
-const inTime = (p) => { let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(new Error('timeout')), TOOL_MS); })]).finally(() => clearTimeout(t)); };
+const inTime = (p, ms = TOOL_MS) => { let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(new Error('timeout')), ms); })]).finally(() => clearTimeout(t)); };
 
 export const TOOLS = {
   find_licence: {
@@ -55,6 +55,16 @@ export const TOOLS = {
       return count === null || count === undefined ? { ok: false, why: 'list is down' } : { ok: true, count, agencies, title: a.name, destination: a.destination };
     },
   },
+  agency_record: {
+    codeOnly: true, // no agent can ask for this one; code runs it for a listed agency the offer names
+    ms: 15000,
+    async run({ live, off }, a) {
+      const c = String(a.country ?? '').toUpperCase();
+      if (!Object.hasOwn(live ?? {}, c)) return { ok: false, why: 'no live record for that country' };
+      if (off.has(`list:${c}`) || off.has('live')) return { ok: false, why: 'site is down' };
+      return { ok: true, live: true, country: c, record: await live[c]({ name: a.name, licence: a.licence }), readAt: new Date().toISOString() };
+    },
+  },
   find_place: {
     about: 'find_place {"name":"English spelling of the place","quote":"the exact words for it in the offer"}: is this place named in reports about scam compounds',
     async run(_, a) {
@@ -83,6 +93,7 @@ export function makeToolbox(ctx, onCall) {
     async call(agent, tool, raw, { required = false } = {}) {
       const args = Object.fromEntries(['country', 'licence', 'name', 'destination', 'quote'].filter((k) => raw?.[k] !== undefined && raw[k] !== null).map((k) => [k, str(raw[k])]));
       if (!Object.hasOwn(ALLOWED, agent) || !ALLOWED[agent].includes(tool)) { refusals++; onCall?.({ agent, tool: str(tool).slice(0, 40), args, refused: 'not one of its tools' }); return { ok: false, why: 'this agent may not use that tool' }; }
+      if (TOOLS[tool].codeOnly && !required) { refusals++; onCall?.({ agent, tool, args, refused: 'only our own code may run it' }); return { ok: false, why: 'this agent may not use that tool' }; }
       if (!args.licence && !args.name) { refusals++; onCall?.({ agent, tool, args, refused: 'nothing to look up' }); return { ok: false, why: 'nothing to look up' }; }
       const key = JSON.stringify([tool, args.country?.toUpperCase(), args.licence?.toUpperCase(), args.name?.toLowerCase(), args.destination?.toLowerCase()]);
       if (seen.has(key)) { if (!required) onCall?.({ agent, tool, args, repeat: true }); return seen.get(key); }
@@ -92,8 +103,9 @@ export function makeToolbox(ctx, onCall) {
       }
       const t = Date.now();
       let result;
-      if (hung) result = { ok: false, why: 'list is down' };
-      else try { result = await inTime(TOOLS[tool].run(ctx, args)); } catch (e) { hung = e?.message === 'timeout'; result = { ok: false, why: 'list is down' }; }
+      const slow = TOOLS[tool].ms; // a slow government site mustn't stop the look-ups in our own copy
+      if (hung && !slow) result = { ok: false, why: 'list is down' };
+      else try { result = await inTime(TOOLS[tool].run(ctx, args), slow); } catch (e) { if (!slow) hung = e?.message === 'timeout'; result = { ok: false, why: slow ? 'site is down' : 'list is down' }; }
       seen.set(key, result);
       onCall?.({ agent, tool, args, result, required, ms: Date.now() - t });
       return result;

@@ -7,7 +7,7 @@ import { AiDown } from './ai.js';
 import * as agents from './agents.js';
 import { grounded } from './agents.js';
 import { compareContacts, findContacts, officialNumbers } from './contacts.js';
-import { COVERED, LISTS, listInfo, listNames } from './lists.js';
+import { COVERED, LISTS, listInfo, listNames, stateOf } from './lists.js';
 import { PLACES, findFee, findVisa, redact, scan } from './scan.js';
 import { LEVEL, decide } from './decide.js';
 import { asciiDigits, cleanText, licenceKey, nameKey, namesInText, squash, textHasName } from './text.js';
@@ -23,7 +23,7 @@ export const MAX_TEXT = 40000;
 /** Languages in our test set. In any other language the answer says it is untested. */
 export const TESTED = ['English', 'Bengali', 'Nepali', 'Hindi', 'Tamil', 'Indonesian', 'Filipino', 'Tagalog', 'Swahili'];
 
-const brief = (r) => (!r.ok ? r.why : r.count !== undefined ? `${r.count.toLocaleString('en')} approved jobs` : r.places ? (r.places.length ? `named in reports: ${PLACES.filter((p) => r.places.includes(p.id)).map((p) => p.name).join(', ')}` : 'not named in the reports we hold') : r.kind === 'one' ? `listed as ${r.rows[0].status}` : r.kind === 'several' ? 'more than one agency has this name' : 'not on the list');
+const brief = (r) => (!r.ok ? r.why : r.live ? (!r.record ? 'not found there' : r.record.jobs ? `${r.record.count} open approved jobs` : `${r.record.status ?? 'no status'}, ${r.record.phone ? 'with' : 'without'} a phone number`) : r.count !== undefined ? `${r.count.toLocaleString('en')} approved jobs` : r.places ? (r.places.length ? `named in reports: ${PLACES.filter((p) => r.places.includes(p.id)).map((p) => p.name).join(', ')}` : 'not named in the reports we hold') : r.kind === 'one' ? `listed as ${r.rows[0].status}` : r.kind === 'several' ? 'more than one agency has this name' : 'not on the list');
 
 /**
  * @param {{db:any, ask:Function, off?:Set<string>, emit?:(e:object)=>void, now?:()=>number}} env
@@ -80,11 +80,11 @@ export async function runCase(env, offer, prior) {
   let facts = prior ? { ...prior.facts, noticed: [] } : { job_type: 'unknown', noticed: [], language: null };
   let told = {};
   const results = [];
-  const box = makeToolbox({ db: env.db, jobs: env.jobs, off }, (c) => {
+  const box = makeToolbox({ db: env.db, jobs: env.jobs, live: env.live, off }, (c) => {
     if (c.repeat) { say(c.agent, `Asked again for something already looked up. Used the first answer.`, { guard: 'repeat' }); return; }
     if (c.refused) { say(c.agent, `Asked for “${c.tool}” and was refused: ${c.refused}.`, { guard: 'refused' }); return; }
     results.push(c);
-    say(c.agent, `Looked up “${c.args.licence || (seenNames.includes(c.args.name) && c.result.rows?.[0]?.name) || c.args.name}”${c.args.country ? ` in ${LISTS[c.args.country.toUpperCase()]?.country ?? c.args.country}` : ''}: ${brief(c.result)}.`, { tool: c.tool, args: c.args, required: c.required, lookupMs: c.ms, list: c.result.info?.authority, readAt: c.result.info?.readAt });
+    say(c.agent, `${c.tool === 'agency_record' ? 'Asked the government’s own site about' : 'Looked up'} “${(c.tool !== 'agency_record' && c.args.licence) || (seenNames.includes(c.args.name) && c.result.rows?.[0]?.name) || c.args.name}”${c.args.country ? ` in ${LISTS[c.args.country.toUpperCase()]?.country ?? c.args.country}` : ''}: ${brief(c.result)}.`, { tool: c.tool, args: c.args, required: c.required, lookupMs: c.ms, list: c.result.info?.authority, readAt: c.result.info?.readAt });
   });
   const done = () => results.map((r) => ({ tool: r.tool, args: r.args, result: brief(r.result) }));
   const licences = () => [...new Map([facts.licence?.value, ...code.licences, ...(prior?.licences ?? []), ...code.maybe].filter(Boolean).map((l) => [licenceKey(l), l])).values()].slice(0, 4);
@@ -99,6 +99,12 @@ export async function runCase(env, offer, prior) {
     if (LISTS[country].hasLicence) for (const l of licences()) await box.call('recruiter', 'find_licence', { country, licence: l }, { required: true });
     if (facts.agency) await box.call('recruiter', 'find_agency', { country, name: facts.agency.value }, { required: true });
     for (const n of seenNames) await box.call('recruiter', 'find_agency', { country, name: n }, { required: true });
+  }
+  /** For a listed agency the offer names, code asks the government's site itself: its phone and email, or its open jobs. */
+  async function askLive() {
+    if (!Object.hasOwn(env.live ?? {}, country)) return;
+    const rows = results.filter((r) => r.tool !== 'agency_record' && r.result?.ok && r.result.country === country).flatMap((r) => r.result.rows ?? []).filter((w) => w.state !== 'inactive' && (textHasName(all, w.name) || (w.former && textHasName(all, w.former))));
+    await Promise.all([...new Map(rows.map((w) => [`${w.name}|${w.licence}`, w])).values()].slice(0, 2).map((w) => box.call('recruiter', 'agency_record', { country, name: w.name, ...(w.licence ? { licence: w.licence } : {}) }, { required: true })));
   }
   /** Rules turn facts and look-ups into findings. It runs more than once, so its own findings start clean each time. */
   function build() {
@@ -120,6 +126,8 @@ export async function runCase(env, offer, prior) {
   build();
   const early = decide(findings, gaps, prior?.answer);
   if (early.answer === 'stop' || early.answer === 'doesnt_match') env.emit?.({ type: 'early', answer: early.answer, view: view(early, facts, findings, []) });
+
+  const live = askLive(); // runs while the Reader reads
 
   // 4. The Reader turns the offer into facts, each with the exact words it came from.
   let readerUp = true;
@@ -169,6 +177,8 @@ export async function runCase(env, offer, prior) {
     },
   };
   await required();
+  await live;
+  await askLive(); // the Reader may have found the agency's name. An answer we already have isn't asked for twice.
   build();
   if (readerUp) {
     await Promise.all(plan.map(async (p) => {
@@ -295,9 +305,13 @@ function recruiterFindings({ facts, country, covered, homeName, info, partial, r
   const key = claimed ? nameKey(claimed) : null;
   const active = [];
   let resolved = false;
+  const liveOf = (row) => results.find((x) => x.tool === 'agency_record' && x.result.ok && x.args.name === row.name && (x.args.licence ?? null) === (row.licence ?? null))?.result;
   /** Every record we met that the offer really names or numbers counts. The most careful one wins later. */
-  const meet = (row, r, byLicence) => {
-    const s = sourceOf(r);
+  const meet = (listed, r, byLicence) => {
+    // Where the government's own page answered just now, its phone, email and status are newer than our copy.
+    const now = liveOf(listed);
+    const row = now?.record && !now.record.jobs ? { ...listed, phone: now.record.phone ?? listed.phone, ...(now.record.status ? { status: now.record.status, state: stateOf(country, now.record.status) } : {}) } : listed;
+    const s = now?.record ? { ...sourceOf(r), url: now.record.jobs ? 'https://foreignjob.dofe.gov.np/Home/Index' : sourceOf(r).url, readAt: now.readAt } : sourceOf(r);
     const d = { name: row.name, licence: row.licence, status: row.status };
     if (row.state === 'inactive') add('LICENCE_NOT_ACTIVE', d, s);
     else if (row.state === 'unclear') add('STATUS_UNCLEAR', d, s);
@@ -308,7 +322,8 @@ function recruiterFindings({ facts, country, covered, homeName, info, partial, r
 
   /** The offer names a real agency. Anyone can do that, so each contact is held against the government's record. */
   function whoSentIt(row, s) {
-    const checks = compareContacts(row.phone, contacts, country);
+    const record = liveOf(row)?.record;
+    const checks = compareContacts(row.phone, contacts, country, record);
     const of = (m, k = 'phone') => checks.filter((c) => c.match === m && c.kind === k).map((c) => c.value);
     const official = officialNumbers(row.phone);
     const known = of('listed');
@@ -316,6 +331,12 @@ function recruiterFindings({ facts, country, covered, homeName, info, partial, r
     for (const n of of('other').slice(0, 2)) add(known.length ? 'PHONE_ADDED' : 'PHONE_DIFFERENT', { name: row.name, given: n }, s);
     for (const n of [...of('other', 'wallet'), ...of('close', 'wallet')].slice(0, 2)) add('PAY_ELSEWHERE', { name: row.name, given: n }, s);
     if (known.length) add('PHONE_SAME', { name: row.name, given: known[0] }, s);
+    for (const e of of('other', 'email').slice(0, 2)) add('EMAIL_DIFFERENT', { name: row.name, given: e }, s);
+    if (of('listed', 'email').length) add('EMAIL_SAME', { name: row.name, given: of('listed', 'email')[0] }, s);
+    if (record?.jobs) {
+      const places = [...new Set(record.jobs.map((j) => j.country).filter(Boolean))].slice(0, 4);
+      add(record.count ? 'OPEN_JOBS' : 'OPEN_JOBS_NONE', { name: row.name, count: record.count, places: places.join(', ') }, s);
+    }
     const outside = checks.filter((c) => c.match === 'not_on_lists').map((c) => c.value).slice(0, 3);
     if (outside.length) gap('CONTACT_NOT_LISTED', { given: outside.join(', ') });
     if (!official.length) gap('NO_OFFICIAL_NUMBER', { name: row.name });

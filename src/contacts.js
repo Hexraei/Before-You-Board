@@ -27,7 +27,8 @@ export function findContacts(text) {
 /** Lists hold stand-ins too: 123 agencies on Bangladesh's list have "1234567890". Those are no number at all. */
 const standIn = (n) => { const d = asciiDigits(n).replace(/\D/g, ''); return /^0*(?:1234567|9876543|7654321)/.test(d) || /^(\d)\1+$/.test(d.slice(-8)); };
 /** The numbers on a list, as the government writes them, ready to be called. */
-export const officialNumbers = (cell) => [...new Set(String(cell ?? '').split(/[,;/]|\bor\b/).map((s) => s.trim()).filter((s) => phoneKey(s) && !standIn(s)))].slice(0, 4);
+export const officialNumbers = (cell) => allNumbers(cell).slice(0, 4);
+const allNumbers = (cell) => [...new Set(String(cell ?? '').split(/[,;/]|\bor\b/).map((s) => s.trim()).filter((s) => phoneKey(s) && !standIn(s)))];
 
 const digits = (v) => asciiDigits(v).replace(/\D/g, '').replace(/^0+/, '');
 /** One wrong digit, or two swapped. The kind of difference nobody notices on a phone screen. */
@@ -44,10 +45,24 @@ const CODE = { BD: '880', NP: '977', ID: '62', PH: '63' };
 /** Written with another country's code, so it can't be the listed number, however its last digits read. */
 const abroad = (v, country) => { const m = /^(?:\+|00)\s*(\d[\d\s().-]*)$/.exec(asciiDigits(v).trim()); return !!m && !!CODE[country] && !m[1].replace(/\D/g, '').startsWith(CODE[country]); };
 
-/** Holds each number in the offer against the government's record: listed, close or other. */
-export function compareContacts(listCell, contacts, country) {
-  const official = officialNumbers(listCell);
+const FREE_MAIL = /^(?:gmail|googlemail|yahoo|ymail|hotmail|outlook|live|icloud|aol|proton|protonmail|mail|gmx|zoho|rocketmail)\./;
+const mailHost = (m) => m.split('@')[1] ?? '';
+/** Same address, or the same company domain as the listed address or website. A free mail domain proves nothing. */
+function compareEmail(value, { email, website } = {}) {
+  const listed = (String(email ?? '').toLowerCase().match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g) ?? []);
+  if (!listed.length) return 'unknown';
+  const v = value.toLowerCase();
+  if (listed.includes(v)) return 'listed';
+  const site = /(?:https?:\/\/)?(?:www\.)?([\w-]+(?:\.[\w-]+)+)/.exec(String(website ?? '').toLowerCase())?.[1];
+  const own = [...listed.map(mailHost), site].filter((h) => h && !FREE_MAIL.test(h));
+  return own.includes(mailHost(v)) ? 'listed' : 'other';
+}
+
+/** Holds each contact in the offer against the government's record: listed, close or other. Emails only where the record has them. */
+export function compareContacts(listCell, contacts, country, record) {
+  const official = allNumbers(listCell);
   return contacts.map((c) => {
+    if (c.kind === 'email' && record?.email) { const match = compareEmail(c.value, record); return { ...c, match: match === 'unknown' ? 'not_on_lists' : match }; }
     if (c.kind !== 'phone' && c.kind !== 'wallet') return { ...c, match: 'not_on_lists' };
     if (!official.length || !phoneKey(c.value)) return { ...c, match: 'unknown' };
     if (abroad(c.value, country)) return { ...c, match: 'other' };

@@ -12,7 +12,7 @@ import { redact } from '../src/scan.js';
 import { FINDING, GAP, PROMISES, QUESTION } from '../src/words.js';
 import { BOOK } from '../src/phrasebook.js';
 import { readFileSync } from 'node:fs';
-import { deadAsk, fakeAsk, makeDb, q, seeded } from './helpers.js';
+import { AGENCIES, deadAsk, fakeAsk, makeDb, q, seeded } from './helpers.js';
 
 const OFFERS = JSON.parse(readFileSync(new URL('./offers.json', import.meta.url), 'utf8'));
 const GOOD = 'Testwing Overseas Ltd, licence RL9001, needs a cook for a hotel in Doha. Work visa, contract given before travel. Call 01700000001.';
@@ -368,6 +368,40 @@ test('real-name: Philippine approved jobs show whether this agency has any', asy
   assert.ok(codes(await at({ count: 3, agencies: ['PAPER BOAT INTERNATIONAL MANPOWER CORP'] })).includes('JOBS_FROM_AGENCY'));
   const many = codes(await at({ count: 90, agencies: ['OTHER AGENCY INC'] }));
   assert.ok(!many.includes('JOBS_NOT_FROM_AGENCY'));
+});
+
+test('real-name: the government site is asked live for a listed agency, and its answer beats our copy', async () => {
+  const PB = 'PAPER BOAT INTERNATIONAL MANPOWER CORP';
+  const rec = { name: PB, licence: null, status: 'Valid License', phone: '(02) 55501234/09175550100', email: 'jobs@paperboat.test/paperboat@gmail.com', website: null };
+  const at = (text, record = rec, more = {}) => runCase({ db: makeDb(), ask: fakeAsk(), off: new Set(more.off ?? []), live: { PH: async () => { if (record instanceof Error) throw record; return record; } } }, { text: `Paper Boat International Manpower Corp, welder in Qatar, work visa. ${text}`, home: 'PH' });
+  const good = await at('Call 0917 555 0100 or jobs@paperboat.test');
+  assert.ok(codes(good).includes('PHONE_SAME') && codes(good).includes('EMAIL_SAME') && !gapCodes(good).includes('NO_OFFICIAL_NUMBER'), `${codes(good)} ${gapCodes(good)}`);
+  assert.deepEqual(good.caller.numbers, ['(02) 55501234', '09175550100']);
+  assert.ok(!codes(await at('Write to maria@paperboat.test')).includes('EMAIL_DIFFERENT')); // same company domain
+  const bad = await at('Call +855 12 345 678 or paperboat.jobs@gmail.com');
+  assert.equal(bad.answer, 'doesnt_match');
+  assert.ok(codes(bad).includes('PHONE_DIFFERENT') && codes(bad).includes('EMAIL_DIFFERENT'));
+  assert.ok(codes(await at('', { ...rec, status: 'Cancelled' })).includes('LICENCE_NOT_ACTIVE')); // struck off since our copy was read
+  for (const r of [await at('Call +855 12 345 678', new Error('timeout')), await at('Call +855 12 345 678', null)]) assert.ok(gapCodes(r).includes('NO_OFFICIAL_NUMBER') && r.lookups.length >= 2);
+});
+
+test('real-name: Nepal’s job search adds a note and never lifts an answer', async () => {
+  const name = AGENCIES.NP.find((a) => a.status === 'Active').name;
+  const at = (record) => runCase({ db: makeDb(), ask: fakeAsk(), live: { NP: async () => record } }, { text: `${name}, cook in Qatar, work visa.`, home: 'NP' });
+  const some = await at({ count: 2, jobs: [{ title: 'Cook', employer: 'X', country: 'Qatar' }, { title: 'Cook', employer: 'Y', country: 'Kuwait' }] });
+  const none = await at({ count: 0, jobs: [] });
+  assert.ok(codes(some).includes('OPEN_JOBS') && codes(none).includes('OPEN_JOBS_NONE'));
+  assert.equal(some.answer, none.answer);
+  assert.match(some.view.findings.find((f) => f.code === 'OPEN_JOBS').text, /Qatar, Kuwait/);
+});
+
+test('real-name: no agent can start a live look-up, and a slow site doesn’t stop the other checks', async () => {
+  const seen = [];
+  const box = makeToolbox({ db: makeDb(), live: { PH: async () => { throw new Error('timeout'); } }, off: new Set() }, (c) => seen.push(c));
+  assert.equal((await box.call('recruiter', 'agency_record', { country: 'PH', name: 'x' })).ok, false);
+  assert.ok(seen[0].refused);
+  assert.equal((await box.call('recruiter', 'agency_record', { country: 'PH', name: 'x' }, { required: true })).why, 'site is down');
+  assert.equal((await box.call('recruiter', 'find_agency', { country: 'PH', name: 'Paper Moon Agency' }, { required: true })).ok, true);
 });
 
 test('real-name: the six borrowed-name offers come out right with every AI switched off', async () => {

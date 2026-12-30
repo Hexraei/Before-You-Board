@@ -56,3 +56,14 @@ test('list-changed: the Philippine pages are walked one at a time, and a repeate
     await assert.rejects(phBlock({ ...state, next: 5 }), /same page|522/);
   } finally { globalThis.fetch = real; }
 });
+
+test('one Philippine agency’s own page is read field by field, without the representative’s name', async () => {
+  const { agencyLinks, agencyRecord } = await import('../src/lists.js');
+  const list = '<table><tr><th>Agency</th></tr><tr> <td><form method="post"><input type="hidden" name="agencyId" value="77"><input type="hidden" name="row" value="0"> <button class="agency-link" name="action" value="detail" >PAPER BOAT INT`L</button></form><span class="cell-meta">Land-based</span></td> <td>DMW-1</td><td><span>Valid License</span></td></tr></table>';
+  assert.deepEqual(agencyLinks(list), [{ id: '77', row: '0', name: 'PAPER BOAT INT`L', licence: 'DMW-1' }]);
+  const page = '<div class="profile"><p>Agency details</p><h2 tabindex="-1" autofocus>PAPER BOAT INT`L</h2><dl> <div><dt>License number</dt><dd>DMW-1</dd></div> <div><dt>License status</dt><dd><span>Valid License</span></dd></div> <div><dt>Representative</dt><dd>A PERSON</dd></div> <div><dt>Contact number</dt><dd>(02) 55501234/09175550100</dd></div> <div><dt>Email address</dt><dd>a@b.test</dd></div> <div><dt>Website</dt><dd> Not recorded </dd></div></dl></div>';
+  const r = agencyRecord(page);
+  assert.equal(r.phone, '(02) 55501234/09175550100');
+  assert.equal(r.website, null);
+  assert.ok(!JSON.stringify(r).includes('PERSON'));
+});

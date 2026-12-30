@@ -1,5 +1,6 @@
 // Reads the government lists and saves a clean copy. A load that looks wrong is refused and the old copy stays.
-import { LISTS, toRow, jobAgencies } from './lists.js';
+import { LISTS, agencyLinks, agencyRecord, jobAgencies, toRow } from './lists.js';
+import { licenceKey, nameKey } from './text.js';
 
 export const UA = 'BeforeYouBoard/1.0 (reads public recruiter lists once a day)';
 /** Fewer rows than this means the page changed or was cut short. */
@@ -115,20 +116,53 @@ export async function phJobs(position, country) {
   return { count: Number(count.replace(/,/g, '')), agencies };
 }
 
+/**
+ * Live look-up of one Philippine agency. The saved list has no phone numbers, but each agency's own page does.
+ * Returns null when the site has no agency with exactly this name and licence.
+ */
+export async function phAgency({ name, licence }) {
+  const jar = {};
+  await dmw(null, jar);
+  await dmw({ action: 'agencies' }, jar);
+  const hit = agencyLinks(await dmw({ action: 'searchAgencies', agencyQuery: String(licence || name).slice(0, 160) }, jar))
+    .find((a) => nameKey(a.name) === nameKey(name) && (!licence || licenceKey(a.licence) === licenceKey(licence)));
+  if (!hit) return null;
+  const r = agencyRecord(await dmw({ action: 'detail', agencyId: hit.id, row: hit.row }, jar));
+  if (nameKey(r.name) !== nameKey(name)) throw new Error('the page shows another agency');
+  return r;
+}
+
 const NP_JOBS = 'https://foreignjob.dofe.gov.np';
 /**
  * Live look-up of Nepal's approved jobs, by recruiting agency. The public search page gives every visitor a short-lived
  * anonymous pass and its own script sends that pass with the search, so we ask for a fresh one each time, the same way.
+ * Returns null when the search doesn't know the agency.
  */
-export async function npJobs(agency, country = '') {
-  const opt = { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(20000) };
-  const html = await (await fetch(`${NP_JOBS}/Home/Index`, opt)).text();
+export async function npJobs({ name }) {
+  const signal = AbortSignal.timeout(20000);
+  const html = await (await fetch(`${NP_JOBS}/Home/Index`, { headers: { 'user-agent': UA }, signal })).text();
   const pass = /accessToken\s*=\s*'([\w.-]+)'/.exec(html)?.[1];
   if (!pass) throw new Error('the search page has changed');
-  const form = new FormData();
-  form.append('postdata', JSON.stringify({ Offset: '1', Limit: '50', Country: country, SkillType: '', SkillName: '', CompanyName: '', SearchText: '', SalaryFrom: '0', SalaryTo: '0', Gender: 'Male', SortBy: 'Deadline', OrderBy: '0', RaName: agency, InterviewVenue: '', InterviewDateFrom: '', InterviewDateTo: '', TodayOnly: 'false' }));
-  form.append('isSearched', 'true');
-  const r = await fetch(`${NP_JOBS}/api/LotSearch/GetLotList`, { method: 'POST', body: form, headers: { 'user-agent': UA, authorization: `Bearer ${pass}`, referer: `${NP_JOBS}/Home/Index` }, signal: AbortSignal.timeout(20000) });
-  if (!r.ok) throw new Error(`the site answered ${r.status}`);
-  return r.json();
+  const ask = async (path, init = {}) => {
+    const r = await fetch(`${NP_JOBS}/api/LotSearch/${path}`, { ...init, headers: { 'user-agent': UA, authorization: `Bearer ${pass}`, referer: `${NP_JOBS}/Home/Index` }, signal });
+    if (!r.ok) throw new Error(`the site answered ${r.status}`);
+    const j = await r.json();
+    if (!j.success || !Array.isArray(j.result)) throw new Error('the search gave no list');
+    return j.result;
+  };
+  // The page suggests agency names as you type. The search only works with a name it suggested.
+  const start = name.split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2)[0] ?? name;
+  const known = (await ask(`GetRAName/${encodeURIComponent(start)}`)).map((x) => String(x.raName ?? '')).find((n) => nameKey(n) === nameKey(name));
+  if (!known) return null;
+  const search = (gender) => {
+    const form = new FormData();
+    form.append('postdata', JSON.stringify({ Offset: '1', Limit: '50', Country: '', SkillType: '', SkillName: '', CompanyName: '', SearchText: '', SalaryFrom: '0', SalaryTo: '0', Gender: gender, SortBy: 'Deadline', OrderBy: '0', RaName: known, InterviewVenue: '', InterviewDateFrom: '', InterviewDateTo: '', TodayOnly: 'false' }));
+    form.append('isSearched', 'true');
+    return ask('GetLotList', { method: 'POST', body: form });
+  };
+  const lots = [...new Map((await Promise.all(['Male', 'Female'].map(search))).flat().map((l) => [l.lotDetailID, l])).values()];
+  return { count: lots.length, jobs: lots.slice(0, 50).map((l) => ({ title: String(l.skillName ?? ''), employer: String(l.companyName ?? ''), country: String(l.countryName ?? '') })) };
 }
+
+/** What we can ask a government site about one agency while the person waits. */
+export const LIVE = { PH: phAgency, NP: npJobs };

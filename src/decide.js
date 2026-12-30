@@ -16,6 +16,7 @@ export const LEVEL = {
   PHONE_DIFFERENT: 'doesnt_match',
   PHONE_CLOSE: 'doesnt_match',
   PHONE_ADDED: 'doesnt_match',
+  EMAIL_DIFFERENT: 'doesnt_match',
   PAY_ELSEWHERE: 'doesnt_match',
   STATUS_UNCLEAR: 'doesnt_match',
   TOURIST_VISA: 'doesnt_match',
@@ -25,7 +26,7 @@ export const LEVEL = {
   STORY_CHANGED: 'doesnt_match',
   ROUTE_ELSEWHERE: 'doesnt_match',
   VISA_OTHER_WORK: 'doesnt_match',
-  LICENCE_ACTIVE: 'note', NAME_ACTIVE: 'note', PHONE_SAME: 'note', FEE_ASKED: 'note', SIMILAR_NAMES: 'note', NOTICED: 'note', GATEWAY_NEAR: 'note', LISTED_ELSEWHERE: 'note', JOBS_APPROVED: 'note', JOBS_NONE: 'note', JOBS_FROM_AGENCY: 'note', JOBS_NOT_FROM_AGENCY: 'note',
+  LICENCE_ACTIVE: 'note', NAME_ACTIVE: 'note', PHONE_SAME: 'note', EMAIL_SAME: 'note', OPEN_JOBS: 'note', OPEN_JOBS_NONE: 'note', FEE_ASKED: 'note', SIMILAR_NAMES: 'note', NOTICED: 'note', GATEWAY_NEAR: 'note', LISTED_ELSEWHERE: 'note', JOBS_APPROVED: 'note', JOBS_NONE: 'note', JOBS_FROM_AGENCY: 'note', JOBS_NOT_FROM_AGENCY: 'note',
 };
 
 /** Checks that did not happen. A hard gap means the best possible answer is "couldn't check". */
