@@ -24,3 +24,11 @@ test('a Reader that forgets to show the exact words is asked once more, and held
   assert.equal(asked, 2);
   assert.ok(stubborn.dropped.length >= 2);
 });
+
+test('a visa is not a place: "tourist visa" can’t be read as somewhere the person is taken', async () => {
+  const { route } = await import('../src/agents.js');
+  const text = 'Office job in Bangkok on a tourist visa. A driver takes you to Mae Sot.';
+  const say = (travel) => route(async () => ({ json: { calls: [], route_elsewhere: { job: 'Office job in Bangkok', travel } } }), text, {}, '');
+  assert.equal((await say('tourist visa')).elsewhere, null);
+  assert.equal((await say('takes you to Mae Sot')).elsewhere.travel, 'takes you to Mae Sot');
+});

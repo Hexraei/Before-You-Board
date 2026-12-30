@@ -19,7 +19,7 @@ button, select, textarea, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 
-.top { display: flex; justify-content: space-between; align-items: flex-start; padding: 18px var(--pad) 0; position: relative; z-index: 2; }
+.top { display: flex; justify-content: space-between; align-items: flex-start; padding: 18px max(var(--pad), calc((100% - 1180px) / 2)) 0; position: relative; z-index: 2; }
 .brand { font-weight: 800; font-stretch: 125%; font-size: 19px; line-height: .95; letter-spacing: -.02em; text-decoration: none; }
 .toplink { font-weight: 600; min-height: 44px; }
 
