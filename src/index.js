@@ -115,6 +115,8 @@ export default {
       await env.DB.batch([...Object.keys(LISTS).map((c) => env.DB.prepare("INSERT INTO queue(kind,args,state,at) VALUES('load',?,'waiting',0)").bind(JSON.stringify({ country: c })))]);
     }
     if (event.cron !== '40 2 * * *') await env.WORK.get(env.WORK.idFromName('philippines')).tend().catch(() => {}); // does nothing once the week's numbers are in
+    const real = await env.DB.prepare("SELECT 1 FROM queue WHERE state = 'waiting' AND json_extract(args, '$.name') LIKE 'real-%' AND json_extract(args, '$.after') <= ? LIMIT 1").bind(new Date().toISOString()).first();
+    if (real) await env.WORK.get(env.WORK.idFromName('real')).real();
     const waiting = await env.DB.prepare("SELECT 1 FROM queue WHERE state IN ('waiting','running') LIMIT 1").first();
     if (waiting) await env.WORK.get(env.WORK.idFromName('one')).kick();
   },

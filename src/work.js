@@ -18,13 +18,60 @@ const BASELINE = `You help people check overseas job offers. Read the offer and 
 "stop" (clear danger), "doesnt_match" (something is wrong or doesn't fit), "not_proven" (nothing wrong found), "couldnt_check" (the recruiter can't be checked).
 Reply with JSON only: {"answer":"...","why":"one sentence"}`;
 
+const ADD_RUN = 'INSERT INTO runs(suite,case_id,version,at,expected,got,pass,ms,detail) VALUES(?,?,?,?,?,?,?,?,?)';
+
+/** The offers a test job runs. Genuine ads name real agencies, so a job carries them itself: they stay in the private database and out of this repository. */
+function offersFor(a) {
+  const set = (a.offers ?? OFFERS).filter((o) => (!a.suite || o.suite === a.suite) && (!a.ids || a.ids.includes(o.id)));
+  return { set, total: set.length * Math.min(a.repeat ?? 1, 2) }; // twice is enough to see a different answer
+}
+
+/** Jobs whose name starts with "real-" have a room of their own, which needs no database writes until the next day. */
+const REAL = "json_extract(args, '$.name') LIKE 'real-%'";
+
 export class Workbench extends DurableObject {
   async kick() { if (!(await this.ctx.storage.getAlarm())) await this.ctx.storage.setAlarm(Date.now() + 200); }
 
   /** The Philippine phone numbers are read in a room of their own, beside the queue. */
   async tend() { if (!(await this.ctx.storage.get('reader'))) await this.ctx.storage.put('reader', true); if (Date.now() - ((await this.ctx.storage.get('over')) ?? 0) > 6 * 86400000) await this.kick(); }
 
+  /** Offers from real life run here, one at a time. Results stay in this room until the database takes writes again. */
+  async real() { if (!(await this.ctx.storage.get('real'))) await this.ctx.storage.put('real', true); await this.kick(); }
+
+  async realStep() {
+    const st = this.ctx.storage;
+    const jobs = (await this.env.DB.prepare(`SELECT * FROM queue WHERE state = 'waiting' AND ${REAL} AND json_extract(args, '$.after') <= ? ORDER BY id`).bind(new Date().toISOString()).all()).results;
+    for (const job of jobs) {
+      const a = JSON.parse(job.args);
+      const { set, total } = offersFor(a);
+      const at = (await st.get(`at:${job.id}`)) ?? 0;
+      if (at < total) {
+        const o = set[at % set.length];
+        const tried = ((await st.get(`tried:${job.id}:${at}`)) ?? 0) + 1;
+        await st.put(`tried:${job.id}:${at}`, tried);
+        const row = tried > 3 ? [`full:${a.name}`, o.id, VERSION, new Date().toISOString(), o.expect.answer.join('|'), 'error', 0, 0, '{"found":[],"gaps":[]}'] : await this.runOffer(a, o, Math.floor(at / set.length)); // a run that keeps breaking counts as a miss
+        if (!row) { await st.delete(`tried:${job.id}:${at}`); return 30 * 60000; }
+        await st.put({ [`run:${job.id}:${String(at).padStart(3, '0')}`]: row, [`at:${job.id}`]: at + 1 });
+        const d = JSON.parse(row[8]);
+        console.log('real offer:', JSON.stringify([row[1], `want ${row[4]}`, `got ${row[5]}`, row[7], d.found.join(' '), d.gaps.join(' '), (d.failed ?? []).join('; ')]));
+        return 500;
+      }
+      try {
+        const rows = await st.list({ prefix: `run:${job.id}:` });
+        await this.env.DB.batch([...[...rows.values()].map((r) => this.env.DB.prepare(ADD_RUN).bind(...r)), this.env.DB.prepare("UPDATE queue SET state = 'done', at = ? WHERE id = ?").bind(total, job.id)]);
+        await st.delete([...rows.keys()]);
+      } catch { /* the day's writes are used up; the next visit tries again */ }
+    }
+    return null;
+  }
+
   async alarm() {
+    if (await this.ctx.storage.get('real')) {
+      let next = null;
+      try { next = await this.realStep(); } catch (e) { console.warn('real offer:', e?.message ?? e); }
+      if (next) await this.ctx.storage.setAlarm(Date.now() + next);
+      return;
+    }
     if (await this.ctx.storage.get('reader')) {
       let next = 60000;
       try { const r = await readOn({ db: this.env.DB, st: this.ctx.storage }); console.log('philippine numbers:', r.note); next = r.wait; } catch (e) { console.warn('philippine numbers:', e?.message ?? e); }
@@ -32,7 +79,7 @@ export class Workbench extends DurableObject {
       return;
     }
     const db = this.env.DB;
-    const job = await db.prepare("SELECT * FROM queue WHERE state IN ('running','waiting') AND (json_extract(args, '$.after') IS NULL OR json_extract(args, '$.after') <= ?) ORDER BY state, id LIMIT 1").bind(new Date().toISOString()).first(); // "after" holds a job until a set time, so test runs stay off the shared daily allowance
+    const job = await db.prepare(`SELECT * FROM queue WHERE state IN ('running','waiting') AND NOT COALESCE(${REAL}, 0) AND (json_extract(args, '$.after') IS NULL OR json_extract(args, '$.after') <= ?) ORDER BY state, id LIMIT 1`).bind(new Date().toISOString()).first(); // "after" holds a job until a set time, so test runs stay off the shared daily allowance
     if (!job) return;
     // One small write first. If the day's writes are used up it fails here, before any AI or government site is asked.
     try { await db.prepare("UPDATE queue SET state = 'running' WHERE id = ?").bind(job.id).run(); } catch { return; }
@@ -65,11 +112,16 @@ export class Workbench extends DurableObject {
     if (job.kind === 'load') return { finished: true, note: JSON.stringify(await load(this.env.DB, a.country)) };
     if (job.kind !== 'eval') return { finished: true, note: 'unknown job' };
 
-    // Genuine ads name real agencies, so a job carries them itself: they stay in the private database and out of this repository.
-    const set = (a.offers ?? OFFERS).filter((o) => (!a.suite || o.suite === a.suite) && (!a.ids || a.ids.includes(o.id)));
-    const total = set.length * Math.min(a.repeat ?? 1, 2); // twice is enough to see a different answer
+    const { set, total } = offersFor(a);
     if (job.at >= total) return { finished: true, note: `${total} runs` };
-    const offer = set[job.at % set.length];
+    const row = await this.runOffer(a, set[job.at % set.length], Math.floor(job.at / set.length));
+    if (!row) return { finished: false, at: job.at, wait: 30 * 60 * 1000, note: 'waiting for the daily AI allowance' };
+    await this.env.DB.prepare(ADD_RUN).bind(...row).run();
+    return { finished: job.at + 1 >= total, at: job.at + 1, note: `${job.at + 1} of ${total}` };
+  }
+
+  /** One test offer through the whole check. Returns the row for the "runs" table, or nothing when the day's AI is used up. */
+  async runOffer(a, offer, repeat) {
     const mode = a.mode ?? 'full';
     const t = Date.now();
     const meter = { calls: 0, in: 0, out: 0 };
@@ -86,10 +138,9 @@ export class Workbench extends DurableObject {
       got = await runCase({ db, jobs: phJobs, ask, off }, { text, home: offer.home, homeName: offer.homeName });
       if (offer.reply) got = await runCase({ db, jobs: phJobs, ask, off }, { text: offer.reply, home: offer.home, homeName: offer.homeName }, got);
     }
-    if (got.trace?.some((s) => /allowance is used up/.test(s.did))) return { finished: false, at: job.at, wait: 30 * 60 * 1000, note: 'waiting for the daily AI allowance' };
+    if (got.trace?.some((s) => /allowance is used up/.test(s.did))) return null;
     const g = grade(offer, got);
-    const detail = { found: got.findings.map((f) => f.code), gaps: got.gaps.map((x) => x.code), missing: g.missing, facts: got.facts && Object.fromEntries(Object.entries(got.facts).filter(([, v]) => v?.value).map(([k, v]) => [k, v.value])), language: got.facts?.language, failed: got.trace?.filter((s) => s.failed).map((s) => `${s.agent}: ${s.did}`), lookups: got.lookups, used: meter, why: got.detail, repeat: Math.floor(job.at / set.length) };
-    await this.env.DB.prepare('INSERT INTO runs(suite,case_id,version,at,expected,got,pass,ms,detail) VALUES(?,?,?,?,?,?,?,?,?)').bind(`${mode}:${a.name ?? 'dev'}`, offer.id, VERSION, new Date().toISOString(), offer.expect.answer.join('|'), got.answer, g.pass ? 1 : 0, Date.now() - t, JSON.stringify(detail)).run();
-    return { finished: job.at + 1 >= total, at: job.at + 1, note: `${job.at + 1} of ${total}` };
+    const detail = { found: got.findings.map((f) => f.code), gaps: got.gaps.map((x) => x.code), missing: g.missing, facts: got.facts && Object.fromEntries(Object.entries(got.facts).filter(([, v]) => v?.value).map(([k, v]) => [k, v.value])), language: got.facts?.language, failed: got.trace?.filter((s) => s.failed).map((s) => `${s.agent}: ${s.did}`), lookups: got.lookups, used: meter, why: got.detail, repeat };
+    return [`${mode}:${a.name ?? 'dev'}`, offer.id, VERSION, new Date().toISOString(), offer.expect.answer.join('|'), got.answer, g.pass ? 1 : 0, Date.now() - t, JSON.stringify(detail)];
   }
 }
