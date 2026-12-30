@@ -76,7 +76,7 @@ You need a Cloudflare account. The free plan is enough for light use.
 npx wrangler d1 create before-you-board          # put the id it prints into wrangler.jsonc
 npx wrangler d1 execute before-you-board --remote --file schema.sql
 npx wrangler secret put PASSCODE                 # keeps the page private
-npx wrangler secret put GROQ_API_KEY             # optional: runs the Challenger on Groq
+npx wrangler secret put GROQ_KEY                 # optional: runs the Challenger on Groq
 npx wrangler deploy
 npx wrangler d1 execute before-you-board --remote --command \
   "INSERT INTO queue(kind,args,state) VALUES('load','{\"country\":\"BD\"}','waiting'),('load','{\"country\":\"NP\"}','waiting'),('load','{\"country\":\"ID\"}','waiting'),('load','{\"country\":\"PH\"}','waiting')"

@@ -58,7 +58,7 @@ export class CaseRoom extends DurableObject {
       const flags = new Set(off ?? []);
       if (codeOnly) flags.add('ai');
       const meter = { calls: 0, in: 0, out: 0 };
-      const ask = flags.has('hostile') ? hostileAsk() : makeAi(this.env.AI, { off: flags, groq: this.env.GROQ_API_KEY, log: (m, why) => console.warn('model error', m, why), meter: (u) => { meter.calls++; meter.in += u.in; meter.out += u.out; if (u.model === GROQ) meter.groq = (meter.groq ?? 0) + 1; } });
+      const ask = flags.has('hostile') ? hostileAsk() : makeAi(this.env.AI, { off: flags, groq: this.env.GROQ_KEY, log: (m, why) => console.warn('model error', m, why), meter: (u) => { meter.calls++; meter.in += u.in; meter.out += u.out; if (u.model === GROQ) meter.groq = (meter.groq ?? 0) + 1; } });
       try {
         let text = offer.text ?? '';
         if (offer.file) {
