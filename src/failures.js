@@ -42,7 +42,7 @@ export const FAILURES = [
   { id: 'poisoned-memory', group: 'The service breaks', name: 'A bad offer changes later answers', here: 'A scammer’s text gets “remembered”.', guard: 'Agents have no memory between cases and no tool that can write to a list. Cases are deleted after 24 hours.', hold: 'code' },
   { id: 'overuse', group: 'The service breaks', name: 'Someone floods it with requests', here: 'The daily AI allowance is used up by one person.', guard: 'There is a limit for each visitor. After it, the checks that need no AI still run. A large attack could still use up the day.', hold: 'reduced' },
   { id: 'private-numbers', group: 'The service breaks', name: 'Private numbers leak to an AI', here: 'The message includes a passport number.', guard: 'Passport, ID and card numbers are blanked before any model sees the text. Unusual formats can be missed.', hold: 'reduced' },
-  { id: 'bad-parts', group: 'The service breaks', name: 'A third-party part is tampered with', here: 'A library update adds hidden behaviour.', guard: 'The product uses no outside libraries, plugins or scripts. We still depend on Cloudflare, on Groq, and on the two models they run.', hold: 'reduced' },
+  { id: 'bad-parts', group: 'The service breaks', name: 'A third-party part is tampered with', here: 'A library update adds hidden behaviour.', guard: 'The product uses no outside libraries, plugins or scripts. We still depend on Cloudflare, on Groq, and on the models they run.', hold: 'reduced' },
   { id: 'page-code', group: 'The service breaks', name: 'The offer runs code on the page', here: 'The message contains a script.', guard: 'Everything is shown as plain text, and the browser is told to run only our own script.', hold: 'code' },
 
   // The person

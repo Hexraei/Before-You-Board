@@ -58,7 +58,7 @@ This covers every item on the five lists below. It can’t cover failures nobody
 | A bad offer changes later answers | A scammer’s text gets “remembered”. | Agents have no memory between cases and no tool that can write to a list. Cases are deleted after 24 hours. | Holds in code | a hostile offer changes no list and no later answer |
 | Someone floods it with requests | The daily AI allowance is used up by one person. | There is a limit for each visitor. After it, the checks that need no AI still run. A large attack could still use up the day. | Less likely | after the hourly limit the AI is skipped, plain checks still run, and then checks stop |
 | Private numbers leak to an AI | The message includes a passport number. | Passport, ID and card numbers are blanked before any model sees the text. Unusual formats can be missed. | Less likely | passport, ID and card numbers never reach a model or the case |
-| A third-party part is tampered with | A library update adds hidden behaviour. | The product uses no outside libraries, plugins or scripts. We still depend on Cloudflare, on Groq, and on the two models they run. | Less likely | nothing from outside is installed, imported or loaded |
+| A third-party part is tampered with | A library update adds hidden behaviour. | The product uses no outside libraries, plugins or scripts. We still depend on Cloudflare, on Groq, and on the models they run. | Less likely | nothing from outside is installed, imported or loaded |
 | The offer runs code on the page | The message contains a script. | Everything is shown as plain text, and the browser is told to run only our own script. | Holds in code | the page never turns text into code, and the browser is told to refuse other scripts |
 
 ## A person trusts it too much

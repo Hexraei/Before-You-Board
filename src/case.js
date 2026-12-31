@@ -1,7 +1,7 @@
 // One separate store per case. Nothing here is shared with any other case, and it deletes itself after 24 hours.
 import { DurableObject } from 'cloudflare:workers';
 import { runCase } from './engine.js';
-import { GROQ, makeAi } from './ai.js';
+import { makeAi } from './ai.js';
 import { hostileAsk } from './hostile.js';
 import { readFile } from './files.js';
 import { openLink } from './link.js';
@@ -62,7 +62,7 @@ export class CaseRoom extends DurableObject {
       const flags = new Set(off ?? []);
       if (codeOnly) flags.add('ai');
       const meter = { calls: 0, in: 0, out: 0 };
-      const ask = flags.has('hostile') ? hostileAsk() : makeAi(this.env.AI, { off: flags, groq: this.env.GROQ_KEY, log: (m, why) => console.warn('model error', m, why), meter: (u) => { meter.calls++; meter.in += u.in; meter.out += u.out; if (u.model === GROQ) meter.groq = (meter.groq ?? 0) + 1; } });
+      const ask = flags.has('hostile') ? hostileAsk() : makeAi(this.env.AI, { off: flags, groq: this.env.GROQ_KEY, log: (m, why) => console.warn('model error', m, why), meter: (u) => { meter.calls++; meter.in += u.in; meter.out += u.out; if (u.model.startsWith('groq/')) meter.groq = (meter.groq ?? 0) + 1; } });
       try {
         let text = offer.text ?? '';
         if (offer.file) {

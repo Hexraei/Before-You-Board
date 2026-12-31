@@ -39,17 +39,28 @@ test('ai-down: when Groq is full or the key is wrong, Cloudflare does the work a
   groqReset();
 });
 
-test('ai-down: when Cloudflare’s allowance is used up, Groq reads the offer and the other agents stop', async () => {
+test('ai-down: when Cloudflare’s allowance is used up, all seven agents move to Groq, no model getting more than three of them', async () => {
   groqReset();
+  const roles = ['reader', 'planner', 'recruiter', 'job', 'route', 'challenger', 'writer'];
   const [c, g] = [[], []];
   const ask = makeAi(cf(c, true), { groq: 'k', fetch: groq(g) });
-  assert.equal((await go(ask, 'reader')).model, GROQ);
-  await assert.rejects(go(ask, 'planner'), AiDown);
-  assert.equal((await go(ask, 'challenger')).model, GROQ);
-  assert.deepEqual([c.length, g.length], [1, 2]);
-  // Both gone: it ends, and says so.
+  for (const r of roles) assert.match((await go(ask, r)).model, /^groq\//, r);
+  assert.equal(c.length, 1); // Cloudflare is asked once and not again in this check
+  const by = {};
+  for (const [, init] of g) { const m = JSON.parse(init.body).model; by[m] = (by[m] ?? 0) + 1; }
+  assert.equal(g.length, 7);
+  assert.ok(Object.keys(by).length === 3 && Math.max(...Object.values(by)) <= 3, JSON.stringify(by));
+  // A model that is full is left alone, and the next one answers.
+  groqReset();
+  const asked = [];
+  const one = makeAi(cf([], true), { groq: 'k', fetch: async (u, init) => { const m = JSON.parse(init.body).model; asked.push(m); return m.includes('qwen') ? new Response('', { status: 429 }) : Response.json({ choices: [{ message: { content: '{"ok":1}' } }] }); } });
+  assert.equal((await go(one, 'job')).model, 'groq/openai/gpt-oss-20b');
+  assert.equal((await go(one, 'route')).model, 'groq/openai/gpt-oss-20b');
+  assert.equal(asked.filter((m) => m.includes('qwen')).length, 1);
+  // Both gone, or a test run that must stay on Cloudflare: it ends, and says so.
+  groqReset();
   const none = makeAi(cf([], true), { groq: 'k', fetch: groq([], 500) });
-  await assert.rejects(go(none, 'reader'), /allowance is used up|model gave an error/);
-  await assert.rejects(go(none, 'challenger'), AiDown);
+  for (const r of ['reader', 'challenger', 'job']) await assert.rejects(go(none, r), AiDown);
+  await assert.rejects(go(makeAi(cf([], true), { groq: 'k', spare: false, fetch: groq(g) }), 'reader'), /allowance is used up/);
   await assert.rejects(go(makeAi(cf([]), { groq: 'k', fetch: groq(g), off: new Set(['ai']) }), 'challenger'), /switched off/);
 });

@@ -77,7 +77,8 @@ Philippine phone numbers and emails are read in the background, because that sit
 | What breaks | What happens |
 |---|---|
 | A model is slow, blank or returns broken text | The second model tries once, then the step is marked as not done |
-| Every model is down, or the daily allowance is used up | The plain checks still run. The best possible answer is "Couldn't check" |
+| Cloudflare's daily allowance is used up | All seven agents move to Groq's models |
+| Every model is down | The plain checks still run. The best possible answer is "Couldn't check" |
 | A government list can't be opened, is too old or has rows missing | "Not found" is no longer used as evidence, and the answer says why |
 | A daily list load looks wrong | It is refused and the old copy stays |
 | A look-up hangs | It stops after 6 seconds and counts as not checked |
@@ -93,7 +94,7 @@ The full list, with the test that forces each one, is in [FAILURES.md](FAILURES.
 - **Durable Object for background work** (`src/work.js`): loads lists and runs test offers, one step at a time.
 - **D1 database**: the government lists and our test results. No visitor's offer is stored there.
 - **Workers AI**: Gemma 4 26B for reading and translating, gpt-oss-120b for the Challenger and as the backup.
-- **Groq** (optional): runs the Challenger's gpt-oss-120b, which costs more than half of a check on Cloudflare. It also stands in for the Reader when Cloudflare's daily allowance is used up. If Groq refuses, is slow or has no key, Cloudflare does the work. Test runs use Cloudflare only.
+- **Groq** (optional): runs the Challenger's gpt-oss-120b, which costs more than half of a check on Cloudflare. When Cloudflare's daily allowance is used up, all seven agents move there, spread over gpt-oss-120b, gpt-oss-20b and Qwen 3.8 27B, because each model has its own small daily limit. If Groq refuses, is slow or has no key, Cloudflare does the work. Test runs use Cloudflare only, except where the results say otherwise.
 - **The page** (`web/`): plain HTML, CSS and JavaScript with no libraries.
 
 `src/engine.js` has no Cloudflare code in it. The same function runs in the tests, in the test runs and for real visitors.
