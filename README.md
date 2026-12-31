@@ -29,13 +29,15 @@ You can try this yourself. Press **Bribe all seven agents** on the page. It hand
 ## Results
 
 <!-- results:start -->
-**So far (Dec 30).** The final run is on Dec 31, and this section will hold it.
+**Runs on Dec 30 and 31.** Cloudflare's free AI stopped early on Dec 31, so the last runs used Groq's free models and are marked.
 
 | Set | What it is | First try |
 |---|---|---|
 | Practice offers | 46 offers we wrote, used while building | 46 of 46, after fixes along the way |
-| Harder offers | 24 offers in 8 languages, worded by a different AI | 21 of 24 |
-| Sealed offers | 14 offers nobody has run yet | Not run |
+| Harder offers | 24 offers in 8 languages, worded by a different AI | 21 of 24. After the fixes, 24 of 24 |
+| Sealed offers | 14 offers held back until the code was frozen | Not run with AI yet |
+| All 60 of ours, AI switched off | Only the plain code and the lists | 37 of 60. Another 21 got "Couldn't check", and 2 had the right answer with a reason missing |
+| All 60 of ours, every agent working for a scammer | The test behind the "Bribe" button | 49 of 60. No warning that the code had found was lost. In 2 of the 11 misses, a bad offer got "Not proven", because only the AI could have noticed what was wrong with it |
 
 The three misses in the harder set were a Bengali spelling of Myawaddy we didn't know, Mae Sot written in Tamil letters, and an agency name in Bengali letters that we wrongly called a different agency. Each now has a fix and a test. Two passed on the first rerun, and the Tamil one needed a second fix. We keep the first-try score next to any rerun.
 
@@ -48,7 +50,9 @@ We wrote the practice offers and the code, so that score says less than the othe
 | First group: 6 of its 24 scam offers | Warned about 1. Said "Couldn't check" for the other 5 |
 | First group: 17 ads | 13 right. 4 were wrongly marked "Doesn't match" |
 | Second group: 39 scam offers, with the AI switched off | Warned about 17. Said "Couldn't check" for the other 22 |
-| Third group: 18 scam offers and 14 ads, collected after the last fix | Not run yet |
+| Third group: 18 scam offers, collected after the last fix (on Groq) | Warned about 14. Said "Couldn't check" for the other 4 |
+| The same 18, with the AI switched off | Warned about 12. Said "Couldn't check" for the other 6 |
+| Third group: 14 ads, with the AI switched off | The one with an expired licence got "Stop". 3 of the other 13 were wrongly marked "Doesn't match". The best the rest can get without AI is "Couldn't check", and they did |
 
 The misses showed us what invented offers had not:
 
@@ -58,7 +62,7 @@ The misses showed us what invented offers had not:
 - 128 licensed agencies are listed with an older name in brackets, and their ads leave it out. The checker would have said those agencies were not on the list.
 - Ads write licence numbers in shorter forms than the lists do, and print approval numbers that look like phone numbers.
 
-After those fixes the checker warns about 26 of the second group's 39 with the AI switched off. We had read them by then, so that is not a blind score. Some offers give nothing to go on, like a driving job in Russia with good pay and no name, and there the answer stays "Couldn't check".
+After those fixes the checker warns about 26 of the second group's 39 with the AI switched off. We had read them by then, so that is not a blind score. The 4 it missed in the third group were a job for an interpreter with no country named, a meeting at a Vietnamese border gate, a "computer hub" in Thailand, and jobs in Russia and Turkey with money to transfer. All 3 wrongly marked ads print a phone number that isn't the one on the government's list. Some offers give nothing to go on, like a driving job in Russia with good pay and no name, and there the answer stays "Couldn't check".
 <!-- results:end -->
 
 ## Run the tests

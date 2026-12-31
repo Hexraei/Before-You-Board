@@ -32,7 +32,7 @@ const DROPPED = new Set(['full:final-dev']);
 
 /** The other 18 offers of the first group were read before the fixes, so running them says little. The third group, which nobody has run, takes their place. */
 const SWAPPED = { 69: { name: 'real-fake-3', suite: 'real-fake-3', spare: true } };
-/** Cloudflare stopped giving free AI at 00:10 on the day of the final run. This one job may run on Groq's free models instead, slowly enough for their limit per minute. */
+/** Cloudflare stopped giving free AI at 00:10 on the day of the final run. A job marked "spare" may run on Groq's free models instead, slowly enough for their limit per minute. */
 const SPARE_GAP = 40000;
 
 /** Jobs whose name starts with "real-" have a room of their own, which needs no database writes until the next day. */
@@ -132,7 +132,7 @@ export class Workbench extends DurableObject {
     const row = await this.runOffer(a, set[job.at % set.length], Math.floor(job.at / set.length));
     if (!row) return { finished: false, at: job.at, wait: 30 * 60 * 1000, note: 'waiting for the daily AI allowance' };
     await this.env.DB.prepare(ADD_RUN).bind(...row).run();
-    return { finished: job.at + 1 >= total, at: job.at + 1, note: `${job.at + 1} of ${total}` };
+    return { finished: job.at + 1 >= total, at: job.at + 1, wait: a.spare ? SPARE_GAP : 500, note: `${job.at + 1} of ${total}` };
   }
 
   /** One test offer through the whole check. Returns the row for the "runs" table, or nothing when the day's AI is used up. */
@@ -143,7 +143,7 @@ export class Workbench extends DurableObject {
     const off = new Set(a.off ?? []);
     if (mode === 'code') off.add('ai');
     // The offers from real life may use Groq as a visitor's check does. The other test runs stay on Cloudflare, so most of Groq's 100 requests a day are left for people using the page.
-    const groq = a.name?.startsWith('real-') ? this.env.GROQ_KEY : undefined;
+    const groq = a.name?.startsWith('real-') || a.spare ? this.env.GROQ_KEY : undefined;
     const ask = mode === 'hostile' ? hostileAsk() : makeAi(this.env.AI, { off, groq, spare: !!a.spare, log: (m, why) => console.warn('model error', m, why), meter: (u) => { meter.calls++; meter.in += u.in; meter.out += u.out; } });
     let got;
     if (mode === 'baseline') {
