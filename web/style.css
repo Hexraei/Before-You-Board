@@ -175,7 +175,7 @@ footer { background: var(--yellow); padding: 26px var(--pad) 34px; font-weight: 
 .locked main { min-height: 100vh; display: grid; place-content: center; padding: var(--pad); } .locked h1 { font-size: clamp(44px, 11vw, 96px); max-width: 8ch; margin-bottom: 22px; } .locked input { width: 100%; border: 2.5px solid var(--ink); background: var(--paper); border-radius: 6px; padding: 14px 16px; font-size: 20px; margin: 8px 0 12px; } .locked label { font-weight: 650; }
 
 /* The proof page */
-.proof .head { padding: 34px var(--pad) 46px; } .proof .head h1 { font-size: clamp(42px, 7.4vw, 104px); max-width: 13ch; } .proof .head p { font-size: 21px; max-width: 46ch; margin: 16px 0 0; }
+.proof .head { padding: 34px max(var(--pad), (100% - 1180px) / 2) 46px; } .proof .head h1 { font-size: clamp(42px, 7.4vw, 104px); max-width: 13ch; } .proof .head p { font-size: 21px; max-width: 46ch; margin: 16px 0 0; }
 .band { padding: 48px var(--pad); } .band > * { max-width: 1180px; margin-inline: auto; } .band h2 { font-size: clamp(32px, 4.6vw, 60px); margin-bottom: 14px; } .band.dark { background: var(--ink); color: #fff; } .band.white { background: var(--paper); } .band.sun { background: var(--yellow); }
 .band > p { max-width: 1180px; } .band > p > span, .wall-note { max-width: 58ch; display: block; }
 #counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 22px; margin-top: 8px; } #counts strong { display: block; font: 700 clamp(56px, 9vw, 104px)/.9 B612, monospace; letter-spacing: -.08em; }
@@ -213,3 +213,4 @@ footer { background: var(--yellow); padding: 26px var(--pad) 34px; font-weight: 
 .or input { flex: 1 1 240px; min-width: 0; min-height: 46px; background: #ffffffd9; border: 2.5px solid var(--ink); border-radius: 6px; padding: 8px 14px; font-size: 17px; }
 .or input::placeholder { color: var(--soft); opacity: 1; }
 .read-from { display: block; margin-bottom: .5em; font-size: .8em; font-weight: 700; color: var(--soft); }
+#runs-body h3 { margin: 44px 0 16px; font-size: clamp(24px, 3vw, 34px); }
