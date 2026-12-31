@@ -20,7 +20,7 @@
 
 ![A made-up offer for office work in Bangkok, stamped Stop. The tourist visa, the drive to Mae Sot and the fee are marked.](docs/img/result.png)
 
-Built for the Zyrelyx Global AI Hackathon, December 2026.
+Built by Navin.
 
 ## The problem
 
