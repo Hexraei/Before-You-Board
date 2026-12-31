@@ -10,7 +10,8 @@ Every run is from December 30 or 31, 2026. Cloudflare's free AI stopped early on
 |---|---|---|
 | Practice offers | 46 offers we wrote, used while building | 46 of 46, after fixes along the way |
 | Harder offers | 24 offers in 8 languages, worded by a different AI | 21 of 24. After the fixes, 24 of 24 |
-| Sealed offers | 14 offers held back until the code was frozen | 13 of 14 (on Groq). The miss was a photo, sent while Cloudflare's AI, then the only one that could read photos, had stopped. Photos can go to Groq too since then |
+| Sealed offers | 14 offers held back until the code was frozen | 13 of 14 (on Groq). The miss was a photo, sent while Cloudflare's AI, then the only one that could read photos, had stopped. We then let photos go to Groq too, and the same photo got the right answer. The 13 stays, because that was the sealed run |
+| Copied names | 6 offers that borrow a listed agency's name | 6 of 6 on the final code |
 | All 60 of ours, AI switched off | Only the plain code and the lists | 37 of 60. Another 21 got "Couldn't check", and 2 had the right answer with a reason missing |
 | All 60 of ours, every agent working for a scammer | The test behind the "Bribe" button | 49 of 60. No warning that the code had found was lost. In 2 of the 11 misses, a bad offer got "Not proven", because only the AI could have noticed what was wrong with it |
 | 55 of ours, one plain AI prompt | For comparison: the same offers without our agents, lists or rules. The 5 photo offers are left out, and only the answer counts | 34 of 55. It called 5 of 38 bad offers "Not proven" and flagged 5 of 17 fine ones |

@@ -218,7 +218,7 @@ Danger places come from an [Embassy of India, Yangon advisory](https://embassyof
 
 ## Credits
 
-- **Models:** Gemma 4 26B (Google) and gpt-oss-120b (OpenAI), run on Cloudflare Workers AI. gpt-oss-120b also runs on Groq's free plan, with gpt-oss-20b (OpenAI) and Qwen 3.8 27B (Alibaba) beside it when Cloudflare's free AI is used up. Mistral Small 3.1 worded 24 of the test offers.
+- **Models:** Gemma 4 26B (Google) and gpt-oss-120b (OpenAI), run on Cloudflare Workers AI. gpt-oss-120b also runs on Groq's free plan, with gpt-oss-20b (OpenAI) and Qwen 3.8 27B (Alibaba) beside it when Cloudflare's free AI is used up. Mistral Small 3.1 worded 24 of the test offers. Gemini 3.8 Flash TTS (Google) reads the demo video's voiceover.
 - **Platform:** Cloudflare Workers, Durable Objects, D1 and Workers AI.
 - **Libraries:** none in the product. Pillow draws the test pictures and the ink texture.
 - **Fonts:** [Anek](https://github.com/EkType/Anek) by Ek Type and [B612 Mono](https://github.com/polarsys/b612) by PolarSys, both under the SIL Open Font License in `web/fonts/OFL.txt`. Anek is one family drawn for Latin, Bengali, Devanagari and Tamil together. B612 was drawn for Airbus cockpit screens.
