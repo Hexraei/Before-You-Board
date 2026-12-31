@@ -95,3 +95,10 @@ export function makeAi(binding, ctx = {}) {
 
 /** For tests: forget an earlier refusal. */
 export const groqReset = () => { for (const k of Object.keys(groqFrom)) delete groqFrom[k]; };
+
+/** Reads a picture on Groq's Qwen, for when Cloudflare's allowance is gone. Returns the words. */
+export async function groqLook(key, prompt, file, call = fetch) {
+  const r = await call(GROQ_URL, { method: 'POST', signal: AbortSignal.timeout(20000), redirect: 'manual', headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' }, body: JSON.stringify({ ...options[GROQ_QWEN], model: GROQ_QWEN.slice(5), max_completion_tokens: 1500, temperature: 0, messages: [{ role: 'user', content: [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: `data:${file.type};base64,${file.data}` } }] }] }) });
+  if (!r.ok) throw new Error(`Groq answered ${r.status}`);
+  return (await r.json())?.choices?.[0]?.message?.content ?? '';
+}

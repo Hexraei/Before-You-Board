@@ -8,15 +8,16 @@ const SUITE = [
   ['full:final-written', 'The same 24 after we fixed the misses'],
   ['full:final-names', '6 offers that borrow a real agency’s name'],
   ['full:real-fake', 'Real: 6 job offers that trapped people, first try', '6'],
+  ['full:real-fake', 'Real: the same 6 after we fixed the misses', '8'],
   ['full:real-genuine', 'Real: 17 ads from working agencies, first try', '6'],
   ['full:real-fake-3', 'Real: 18 more job offers that trapped people, first try', '8'],
   ['code:blind-3', 'Real: the same 18 with the AI switched off'],
-  ['full:real-genuine-2', 'Real: the 14 more ads with all seven agents', '8'],
-  ['code:blind-genuine-2', 'Real: 14 more ads from working agencies, AI switched off, so “Couldn’t check” is the best it can say'],
+  ['full:real-genuine-2', 'Real: 14 more ads from working agencies, first try', '8'],
+  ['code:blind-genuine-2', 'Real: the same 14 with the AI switched off, so “Couldn’t check” is the best it can say'],
   ['full:real-genuine', 'Real: the first 17 ads again, after we fixed the misses', '8'],
   ['code:final', 'All 60 with the AI switched off'],
   ['hostile:final', 'All 60 with every agent taken over'],
-  ['baseline:final', 'All 60 with one plain AI prompt and no tools'],
+  ['baseline:final', 'For comparison: one plain AI prompt with no tools. It gets no photos, and we count only its answer'],
 ];
 
 const { failures, published, studies } = await fetch('/api/failures').then((r) => r.json());
@@ -59,7 +60,9 @@ if (Array.isArray(runs) && runs.length) {
   const alarm = (x) => /stop|doesnt_match/.test(x);
   const quiet = (x) => /not_proven|couldnt_check/.test(x);
   for (const [s, label, v] of SUITE) {
-    const rs = runs.filter((r) => r.suite === s && (!v || r.version === v));
+    let rs = runs.filter((r) => r.suite === s && (!v || r.version === v));
+    // the plain prompt can't give reasons and never got the photos, so it is judged on its answer alone
+    if (s.startsWith('baseline:')) rs = rs.filter((r) => !r.case_id.startsWith('picture-')).map((r) => ({ ...r, pass: r.expected.split('|').includes(r.got) }));
     if (!rs.length) continue;
     const bad = rs.filter((r) => alarm(r.expected) && !quiet(r.expected));
     const fine = rs.filter((r) => quiet(r.expected) && !alarm(r.expected));

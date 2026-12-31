@@ -64,3 +64,18 @@ test('ai-down: when Cloudflare’s allowance is used up, all seven agents move t
   await assert.rejects(go(makeAi(cf([], true), { groq: 'k', spare: false, fetch: groq(g) }), 'reader'), /allowance is used up/);
   await assert.rejects(go(makeAi(cf([]), { groq: 'k', fetch: groq(g), off: new Set(['ai']) }), 'challenger'), /switched off/);
 });
+
+test('ai-down: a photo is read on Groq when Cloudflare can’t, and the offer text says why when neither can', async () => {
+  const { readFile } = await import('../src/files.js');
+  const file = { type: 'image/jpeg', data: 'AAAA' };
+  const sent = [];
+  const ok = async (u, init) => { sent.push(JSON.parse(init.body)); return Response.json({ choices: [{ message: { content: ' Job in Bangkok ' } }] }); };
+  assert.equal((await readFile(cf([], true), file, new Set(), { groq: 'k', call: ok })).text, 'Job in Bangkok');
+  assert.equal(sent[0].model, 'qwen/qwen3.8-27b');
+  assert.match(sent[0].messages[0].content[1].image_url.url, /^data:image\/jpeg;base64,AAAA$/);
+  assert.equal((await readFile({ run: async () => ({ response: 'Words' }) }, file, new Set(), { groq: 'k', call: ok })).text, 'Words');
+  assert.equal(sent.length, 1);
+  assert.match((await readFile(cf([], true), file)).said, /couldn’t read that file/);
+  assert.match((await readFile(cf([], true), file, new Set(), { groq: 'k', call: async () => new Response('', { status: 429 }) })).said, /couldn’t read that file/);
+  assert.match((await readFile(cf([]), file, new Set(['ai']), { groq: 'k', call: ok })).said, /switched off/);
+});

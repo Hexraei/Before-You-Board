@@ -2,7 +2,7 @@
   "name": "before-you-board",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.5" },
+  "engines": { "node": ">=22.15" },
   "scripts": {
     "test": "node --no-warnings --test tests/*.test.js"
   }

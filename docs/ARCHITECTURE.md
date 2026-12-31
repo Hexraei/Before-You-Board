@@ -77,7 +77,7 @@ Philippine phone numbers and emails are read in the background, because that sit
 | What breaks | What happens |
 |---|---|
 | A model is slow, blank or returns broken text | The second model tries once, then the step is marked as not done |
-| Cloudflare's daily allowance is used up | All seven agents move to Groq's models |
+| Cloudflare's daily allowance is used up | All seven agents move to Groq's models, and photos are read there too. PDFs wait |
 | Every model is down | The plain checks still run. The best possible answer is "Couldn't check" |
 | A government list can't be opened, is too old or has rows missing | "Not found" is no longer used as evidence, and the answer says why |
 | A daily list load looks wrong | It is refused and the old copy stays |

@@ -150,7 +150,7 @@ export class Workbench extends DurableObject {
       try { const { json } = await ask('baseline', BASELINE, `Home country: ${offer.home}\n${offer.text}`, { models: [GEMMA], max: 300 }); got = { answer: json.answer, findings: [], gaps: [], detail: json.why }; } catch (e) { got = { answer: 'error', findings: [], gaps: [], detail: e.message }; }
     } else {
       let text = offer.text ?? '';
-      if (offer.file) text = `${text}\n${(await readFile(this.env.AI, offer.file, off)).text}`.trim();
+      if (offer.file) text = `${text}\n${(await readFile(this.env.AI, offer.file, off, { groq: a.spare ? groq : undefined })).text}`.trim();
       const db = testDb(this.env.DB);
       got = await runCase({ db, jobs: phJobs, ask, off }, { text, home: offer.home, homeName: offer.homeName });
       if (offer.reply) got = await runCase({ db, jobs: phJobs, ask, off }, { text: offer.reply, home: offer.home, homeName: offer.homeName }, got);

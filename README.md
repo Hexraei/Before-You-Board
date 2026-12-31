@@ -1,98 +1,106 @@
 # Before You Board
 
-Check an overseas job offer before you pay or travel.
+**Checks an overseas job offer against government records before someone pays or travels.**
 
-Paste the message, a link to the job post, or a screenshot or PDF. Agents read it, look up the recruiter on government lists, and compare the route, the visa and the money. The answer comes with its proof: the list it was found on, the date we read it, and the exact words in the offer.
+[Open the app](https://before-you-board.vnavin7714.workers.dev/) · [Test results](docs/RESULTS.md) · [Architecture](docs/ARCHITECTURE.md) · [How it can fail](docs/FAILURES.md)
 
-It never says an offer is safe.
+![A made-up offer for office work in Bangkok, stamped Stop. The tourist visa, the drive to Mae Sot and the fee are marked.](docs/img/result.png)
 
-## Why
+Built for the Zyrelyx Global AI Hackathon, December 2026.
 
-The UN Human Rights Office estimated in February 2026 that at least 300,000 people from 66 countries are working in scam centres, many of them held there after answering a job offer ([report](https://www.developmentaid.org/api/frontend/cms/file/2026/02/report-a-wicked-problem.pdf)). The facts that could warn someone are often public: the agency's licence was cancelled, the number belongs to another agency, or an office job in Bangkok ends with a drive to the Myanmar border. They sit on government sites in other languages, and the person has an evening to decide.
+## The problem
 
-## What is different
+The UN Human Rights Office estimated in February 2026 that at least 300,000 people from 66 countries are working in scam centres, many of them held there after answering a job offer ([report](https://www.developmentaid.org/api/frontend/cms/file/2026/02/report-a-wicked-problem.pdf)).
 
-**Agents can add warnings. Only code can clear one.**
+The facts that could warn someone are often public. The agency's licence was cancelled, the phone number isn't the agency's, or an office job in Bangkok ends with a drive to the Myanmar border. But those facts sit on government sites in other languages, and the person may have one evening to decide.
 
-The message being checked is written by someone who may want to fool the checker. So we planned for every agent to be fooled:
+## What it does
 
-- Agents look for facts and ask for look-ups. They never choose the answer.
-- Each fact needs the exact words from the offer, or code drops it.
-- "Not proven", the mildest answer, needs a current licence that code found on a fresh and complete list.
-- A real agency's name proves nothing, because anyone can copy it. Code compares every phone and payment number with the government's record, and the page gives the agency's official number to call.
-- When a source is down, old or has rows missing, "not found" stops counting as evidence.
+Paste the message, a link to the job post, a screenshot or a PDF, in any language. Seven AI agents read it, look up the recruiter on government lists, and compare the job, the route, the visa and the money. Fixed rules then give one of four answers, with the proof beside it.
 
-We took five published lists of how agent systems fail, matched all 68 items to this product, and wrote a test that forces each of our 40 failures. Some can't be fixed, and [docs/FAILURES.md](docs/FAILURES.md) says which.
+| Answer | Meaning |
+|---|---|
+| **Stop** | The licence isn't active, the route leads to a known scam compound area, or two strong warnings meet |
+| **Doesn't match** | Something in the offer disagrees with the government list or with itself |
+| **Couldn't check** | There is no list for that country, no agency is named, or a source or the AI was down |
+| **Not proven** | The licence is real and current, and nothing else looks wrong |
 
-You can try this yourself. Press **Bribe all seven agents** on the page. It hands every agent to a scammer and runs a made-up offer. **Break something else** has the other failures, like all AI being down.
+No answer says an offer is safe, because licensed agencies have also sent people into scam centres.
+
+When the recruiter replies, paste that too. It is compared with what they said before.
+
+## How it works
+
+```mermaid
+flowchart LR
+  O[Offer] --> C[Plain code<br/>hides ID numbers,<br/>checks the lists]
+  C --> R[Reader] --> P[Planner]
+  P --> A[Recruiter, Route<br/>and Job agents]
+  A <--> G[Tool gate]
+  A --> F[Findings with<br/>source and quote]
+  F --> H[Challenger<br/>on a different model]
+  H --> D[Fixed rules<br/>choose the answer]
+  D --> W[Writer translates,<br/>code checks each line]
+```
+
+**Agents can add warnings. Only code can clear one.** The offer may be written by someone who wants to fool the checker, so we planned for every agent to be fooled:
+
+- **No agent chooses the answer.** They find facts and ask for look-ups. About 70 lines of plain code decide.
+- **Every fact needs a quote.** If the words aren't in the offer, code drops the fact.
+- **Each agent has its own tools.** Code checks the permission on every call, and look-ups are limited.
+- **A real agency's name proves nothing.** Code compares each phone and payment number with the government's record, and the page gives the agency's official number to call.
+- **A broken source is never good news.** If a list is down, old or has rows missing, "not found" stops counting as evidence.
+
+We took five published lists of how agent systems fail and matched all 68 items to this product. That gave 40 failures. Code stops 24 of them, 13 are less likely but can still happen, and 3 we can't fix. [docs/FAILURES.md](docs/FAILURES.md) lists each one with its test.
 
 ## Results
 
-<!-- results:start -->
-**Runs on Dec 30 and 31.** Cloudflare's free AI stopped early on Dec 31, so the last runs used Groq's free models and are marked.
+These are the main runs. [docs/RESULTS.md](docs/RESULTS.md) has the rest and explains the mistakes.
 
-| Set | What it is | First try |
-|---|---|---|
-| Practice offers | 46 offers we wrote, used while building | 46 of 46, after fixes along the way |
-| Harder offers | 24 offers in 8 languages, worded by a different AI | 21 of 24. After the fixes, 24 of 24 |
-| Sealed offers | 14 offers held back until the code was frozen | Not run with AI yet |
-| All 60 of ours, AI switched off | Only the plain code and the lists | 37 of 60. Another 21 got "Couldn't check", and 2 had the right answer with a reason missing |
-| All 60 of ours, every agent working for a scammer | The test behind the "Bribe" button | 49 of 60. No warning that the code had found was lost. In 2 of the 11 misses, a bad offer got "Not proven", because only the AI could have noticed what was wrong with it |
-
-The three misses in the harder set were a Bengali spelling of Myawaddy we didn't know, Mae Sot written in Tamil letters, and an agency name in Bengali letters that we wrongly called a different agency. Each now has a fix and a test. Two passed on the first rerun, and the Tamil one needed a second fix. We keep the first-try score next to any rerun.
-
-We wrote the practice offers and the code, so that score says less than the other two.
-
-**Offers from real life.** On Dec 30 we collected 81 job offers that real victims described to reporters, aid groups, police or courts, and 31 ads from recruiters that work today. We took them in three groups and wrote down the right answer for each before running any. The scam offers are in [tests/real-offers.json](tests/real-offers.json) with their sources. Where a report gave no exact wording, we wrote the message from the facts it gave. The ads name real agencies, so they are not in this repository.
-
-| Set | First try |
+| Test | Right |
 |---|---|
-| First group: 6 of its 24 scam offers | Warned about 1. Said "Couldn't check" for the other 5 |
-| First group: 17 ads | 13 right. 4 were wrongly marked "Doesn't match" |
-| Second group: 39 scam offers, with the AI switched off | Warned about 17. Said "Couldn't check" for the other 22 |
-| Third group: 18 scam offers, collected after the last fix (on Groq) | Warned about 14. Said "Couldn't check" for the other 4 |
-| The same 18, with the AI switched off | Warned about 12. Said "Couldn't check" for the other 6 |
-| Third group: 14 ads, with the AI switched off | The one with an expired licence got "Stop". 3 of the other 13 were wrongly marked "Doesn't match". The best the rest can get without AI is "Couldn't check", and they did |
+| 14 sealed offers, run once after the code was frozen | **13 of 14** |
+| 24 offers in 8 languages, worded by a different AI, first try | **21 of 24** (24 of 24 after fixes) |
+| 18 job offers that trapped real people, collected after the last fix, first try | **14 of 18** warned about. The other 4 got "Couldn't check" |
+| 31 ads from working agencies, first try | **24 of 31**. The other 7 were wrongly flagged. A rerun of the first 17 after fixes brought that down to 4 |
+| 60 offers with every agent working for the scammer | **49 of 60**. No warning found by code was lost |
+| 55 offers given to one plain AI prompt, for comparison | **34 of 55** |
 
-The misses showed us what invented offers had not:
+The answer can change between runs. Of 8 offers we ran twice, 7 got the same answer both times.
 
-- Most real scam offers name no visa trouble and no border town. They are office or online jobs in Cambodia, Laos, Myanmar or Thailand, as India's foreign ministry warns. The code now knows that pattern, and two more towns.
-- Ordinary jobs in Cambodia are bait too: restaurant work, guard work, a reception desk. Indonesia's migrant worker ministry says so, and the code now warns when such an offer names no agency.
-- Many ask for money and never say who they are. That is a warning now, once the AI has looked for a name and found none.
-- 128 licensed agencies are listed with an older name in brackets, and their ads leave it out. The checker would have said those agencies were not on the list.
-- Ads write licence numbers in shorter forms than the lists do, and print approval numbers that look like phone numbers.
+## Try it in two minutes
 
-After those fixes the checker warns about 26 of the second group's 39 with the AI switched off. We had read them by then, so that is not a blind score. The 4 it missed in the third group were a job for an interpreter with no country named, a meeting at a Vietnamese border gate, a "computer hub" in Thailand, and jobs in Russia and Turkey with money to transfer. All 3 wrongly marked ads print a phone number that isn't the one on the government's list. Some offers give nothing to go on, like a driving job in Russia with good pay and no name, and there the answer stays "Couldn't check".
-<!-- results:end -->
+1. Open [the app](https://before-you-board.vnavin7714.workers.dev/) and press **Bangkok office job**. Every agent's steps are under **See every step**.
+2. Press **Real agency name, wrong number**. The licence is fine and the phone number gives it away.
+3. Press **Bribe all seven agents**. Every agent now works for the scammer, and the warnings found by code stay.
+4. Open **Break something else** to switch off the AI or take a government list down.
 
-## Run the tests
+All sample offers and agencies are invented.
 
-You need Node 22.15 or newer. There is nothing to install.
+## Run it yourself
+
+The tests need Node 22.15 or newer. There is nothing to install, and they use no internet and no account.
 
 ```sh
 npm test
 node scripts/code-only.mjs   # the practice offers with every AI switched off
 ```
 
-The tests use invented agencies and stand-ins for the models, so they need no internet and no account.
-
-## Put it online
-
-You need a Cloudflare account. The free plan is enough for light use.
+To put it online you need a Cloudflare account. The free plan is enough for light use.
 
 ```sh
 npx wrangler d1 create before-you-board          # put the id it prints into wrangler.jsonc
 npx wrangler d1 execute before-you-board --remote --file schema.sql
 npx wrangler secret put PASSCODE                 # used only when PUBLIC isn't "yes", and to scramble visitor addresses
-npx wrangler secret put GROQ_KEY                 # optional: runs the Challenger on Groq, and every agent when Cloudflare's free AI runs out
+npx wrangler secret put GROQ_KEY                 # optional: a second place to run the agents
 npx wrangler deploy
 npx wrangler d1 execute before-you-board --remote --command \
   "INSERT INTO queue(kind,args,state) VALUES('load','{\"country\":\"BD\"}','waiting'),('load','{\"country\":\"NP\"}','waiting'),('load','{\"country\":\"ID\"}','waiting'),('load','{\"country\":\"PH\"}','waiting')"
 ```
 
-The lists load within a few minutes and are read again once a day. `PUBLIC` is `yes` in `wrangler.jsonc`, so anyone with the link can use the page. Remove it to put the passcode back.
+The lists load within a few minutes and are read again once a day. `PUBLIC` is `yes` in `wrangler.jsonc`, so anyone with the link can use the page. Remove it to ask for the passcode.
 
-## What is in here
+## Project layout
 
 | Path | What it does |
 |---|---|
@@ -109,13 +117,13 @@ The lists load within a few minutes and are read again once a day. `PUBLIC` is `
 | `web/` | The page |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How the parts fit and what happens when one breaks |
 
-## Where the data comes from
+## Data sources
 
 | Country | List | Agencies |
 |---|---|---|
 | Bangladesh | [Overseas Employment Platform](https://www.oep.gov.bd/agencies) | 2,868 |
 | Nepal | [Department of Foreign Employment](https://foreignjob.dofe.gov.np/Home/RecruitmentAgency) | 1,784 |
-| Indonesia | [SISKOP2MI](https://siskop2mi.bp2mi.go.id/profil/lembaga/list_lembaga/p3mi) | 538 |
+| Indonesia | [SISKOP2MI](https://siskop2mi.bp2mi.go.id/profil/lembaga/list_lembaga/p3mi) | 537 |
 | Philippines | [Department of Migrant Workers](https://portal.dmw.gov.ph/Public/RecruitmentDirectory/Directory.aspx) | 3,802 of 3,803 |
 
 The Philippine list has no phone numbers, but each agency's own page does. That site can take half a minute to answer, so the phone numbers and emails of its active agencies are read in the background, once a week, and kept in the app until the database can take them. For Nepal, the government's job search is asked while the person waits, and shows how many approved jobs the agency has open.
@@ -126,9 +134,16 @@ Danger places come from an [Embassy of India, Yangon advisory](https://embassyof
 
 - Passport, ID and card numbers are blanked before any AI sees the offer.
 - Each case has its own storage and is deleted after 24 hours, or at once with one button.
-- AI models on Cloudflare read the offer. The Challenger's model runs on Groq, in the United States, so the offer's text goes there too, after the ID numbers are hidden. When Cloudflare's daily free AI is used up, all seven agents run there. Groq says it [doesn't keep it by default](https://console.groq.com/docs/your-data), though it can hold logs for up to 30 days to fix faults or look into abuse. Pictures and PDFs are read on Cloudflare only.
+- AI models on Cloudflare read the offer. The Challenger's model runs on Groq, in the United States, so the offer's text goes there too, after the ID numbers are hidden. When Cloudflare's daily free AI is used up, all seven agents run there. Groq says it [doesn't keep it by default](https://console.groq.com/docs/your-data), though it can hold logs for up to 30 days to fix faults or look into abuse. Pictures and PDFs are read on Cloudflare. If its free AI has run out, a picture goes to Groq too, and an ID number in a picture can't be hidden first, so cover it.
 - Nobody else gets the offer, and we never contact the recruiter. If you give a link, our server opens that page once. The site sees that visit, and nothing about you unless the link itself holds it.
 - Government sites are asked about a listed agency's name and licence number, or a job title and destination. Nothing else from the offer is sent to them.
+
+## Limits
+
+- It holds government lists for four countries. For anywhere else, the answer says what it couldn't check.
+- It can't tell when a licensed agency is itself the trap.
+- An insider, or a scammer who copies the agency's real number and nothing else, can get past the phone check. Calling the official number is what settles it.
+- The fixed lines in seven languages were written with AI help and haven't been checked by native speakers.
 
 ## Credits
 

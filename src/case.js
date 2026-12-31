@@ -66,7 +66,7 @@ export class CaseRoom extends DurableObject {
       try {
         let text = offer.text ?? '';
         if (offer.file) {
-          const got = await readFile(this.env.AI, offer.file, flags);
+          const got = await readFile(this.env.AI, offer.file, flags, { groq: this.env.GROQ_KEY });
           emit({ type: 'step', at: Date.now() - c.startedAt, agent: 'intake', did: got.said });
           text = `${text}\n${got.text}`.trim();
         }
